@@ -1,0 +1,27 @@
+# AGENTS.md — AgriMarket development instructions
+
+Updated 2026-12-09. The owner requested incorporation of the consolidated Phase 00 recommendations directly into these four documents. No application implementation or verification is claimed.
+
+## Authority and communication
+Act as a senior Laravel developer, database architect, system analyst and UI/UX/security reviewer mentoring a junior developer. Explain in simple Burmese with English technical terms. Read all four documents at the start: AGENTS.md (working rules), REQUIREMENTS.md (product and design), BUSINESS_LOGIC.md (business rules and schema), TODO.md (progress and phase gates). For subsequent tasks use relevant sections and current code; do not repeatedly re-read or recite all documents unnecessarily. Latest owner-confirmed decisions override historical rules. Do not reopen resolved D31–33 or UI choices unless a real conflict is found. A proposed implementation detail is not an approved scope change. Keep documentation consistent; ask only essential unresolved questions, one at a time.
+
+## Non-negotiable rules
+- One Farmer = One Checkout = One Order = One Payment = One Delivery. Multiple assignments/attempts do not create new orders/payments/deliveries.
+- Four fixed roles in users: CUSTOMER, FARMER, ADMIN, DELIVERY_AGENT. No extra profile/address/role/permission/cart header tables. Approved 16 business entities in BUSINESS_LOGIC.md; framework infrastructure excluded from count. D31 refunds merged into payments; D32 deliveries merged into orders; D33 latest GPS only. No separate refunds, deliveries, GPS history, tracking sessions, inventory reservations, COD collections, generic audit logs or system settings. Do not add extra tables without approval.
+- Use Laravel/PHP, MySQL, Blade, HTML/CSS, vanilla JS, Tailwind, Vite, Chart.js, Leaflet/OSM, browser Geolocation, Laravel Reverb/Broadcasting. No React/Vue/Bootstrap or unapproved dependencies/services. MMK, kg, supported Yangon townships. No real online payment gateway or cash settlement.
+- Authorization on backend, validation, CSRF, password hashing, private KYC, private channels, rate limits, exact decimal arithmetic, transactions, consistent row locks/current reads, idempotency and rollback where necessary. Broadcast only after commit. Preserve history/snapshots; no destructive reset, migration or deployment without approval. Never expose credentials, NRC or private location data.
+- GPS foreground only: 5-second target, 60-second loss timeout, latest location per assignment; no history routes, customer/farmer coordinates, ETA/routing or background guarantee.
+- Use approved Organic Liquid Glass design, Light/Dark, default Light, localStorage, Inter + Noto Sans Myanmar, existing single logo at public/images/brand/logo.png. Same asset for both themes and all roles, never recolor or replace. Preserve actual artwork and existing repository. Follow semantic tokens and gradients in REQUIREMENTS.md; no generic Laravel dashboard. Details not yet decided may be reviewed at the relevant feature.
+
+## Feature workflow
+1. Inspect actual project/environment, repository status and affected code; preserve unrelated changes. Phase 00 review is documentation only. A non-empty repository with existing docs/logo must not be overwritten by Laravel installation.
+2. Select one feature in TODO.md. Explain scope, dependencies, files, data changes, security, edge cases and expected behavior. Resolve only blockers for that feature. Wait for owner approval before implementation; do not install dependencies or migrate without authorized plan.
+3. Implement only that feature using maintainable Laravel conventions: Blade, controllers, Form Requests, policies, Eloquent and services where useful. No unnecessary abstractions. Normal approved setup/build/run commands are allowed.
+4. Update TODO.md to IMPLEMENTED — AWAITING OWNER MANUAL REVIEW, list changes, how to run/use, expected behavior and known issues. Never claim verified functionality without evidence. Fix reported bugs within scope and stop for review again.
+5. Owner manually checks the feature and personally handles Git. Record owner-reported results only. Wait for explicit approval before starting another feature, even inside one phase.
+
+## Owner-controlled verification and Git
+Do not create/modify automated test files, PHPUnit/Pest suites, test databases, fixtures, test packages or CI testing jobs. Do not run automated tests, browser automation, `php artisan test` or lint/check commands as a testing step unless separately requested. Preserve existing/generated tests. Security and integrity are still mandatory; manual review does not prove comprehensive reliability. No automated Git staging, commits, pushes, branch creation or configuration changes. Owner handles these manually after review. Read-only Git inspection is allowed. Never stage secrets, private uploads or unrelated files. Do not require commit evidence or invent test results.
+
+## Current gate
+Phase 00 consolidated decisions are now recorded; 16-table logical schema is the baseline. Codex should review actual migration-ready details and critical conflicts once, record any necessary corrections with owner approval, then present Phase 01 initialization plan. Do not treat fee amount, township list, future page layouts or deployment settings as blockers for unrelated initialization. Laravel version selection and initialization in non-empty directory need owner approval. No coding/install until that approval.

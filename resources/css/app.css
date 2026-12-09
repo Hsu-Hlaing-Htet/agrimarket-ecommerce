@@ -1,0 +1,278 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Inter', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+    color-scheme: light;
+    --brand-deep-forest: #122b1e;
+    --brand-forest: #24543a;
+    --brand-natural: #5f8f68;
+    --brand-sage: #a9c8ad;
+    --brand-harvest-gold: #e6b94f;
+    --warm-cream: #f7f6ef;
+    --page: var(--warm-cream);
+    --surface: #ffffff;
+    --surface-muted: var(--warm-cream);
+    --surface-selected: var(--border);
+    --elevated-surface: #ffffff;
+    --action: var(--brand-forest);
+    --action-hover: var(--brand-deep-forest);
+    --on-action: #ffffff;
+    --accent: var(--brand-harvest-gold);
+    --on-accent: var(--brand-deep-forest);
+    --text: var(--brand-deep-forest);
+    --text-muted: #647467;
+    --border: #e3e7dc;
+    --focus: var(--brand-forest);
+    --navigation: rgb(18 43 30 / 94%);
+    --navigation-text: var(--warm-cream);
+    --navigation-border: rgb(169 200 173 / 30%);
+    --navigation-action: var(--brand-forest);
+    --navigation-action-hover: var(--brand-sage);
+    --navigation-action-text: var(--warm-cream);
+    --navigation-action-hover-text: var(--brand-deep-forest);
+    --logo-surface: var(--warm-cream);
+    --hero-eyebrow: var(--brand-forest);
+    --glass: var(--navigation);
+    --shadow: 0 20px 55px rgb(18 43 30 / 9%);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: var(--brand-deep-forest);
+    --surface: #1b3528;
+    --surface-muted: var(--brand-forest);
+    --surface-selected: #355442;
+    --elevated-surface: var(--brand-forest);
+    --action: var(--brand-natural);
+    --action-hover: var(--brand-sage);
+    --on-action: var(--brand-deep-forest);
+    --accent: var(--brand-harvest-gold);
+    --on-accent: var(--brand-deep-forest);
+    --text: var(--warm-cream);
+    --text-muted: #b7c8b9;
+    --border: #355442;
+    --focus: var(--brand-sage);
+    --navigation: rgb(18 43 30 / 94%);
+    --navigation-text: var(--warm-cream);
+    --navigation-border: rgb(169 200 173 / 30%);
+    --navigation-action: var(--brand-forest);
+    --navigation-action-hover: var(--brand-sage);
+    --navigation-action-text: var(--warm-cream);
+    --navigation-action-hover-text: var(--brand-deep-forest);
+    --logo-surface: var(--warm-cream);
+    --hero-eyebrow: var(--accent);
+    --glass: var(--navigation);
+    --shadow: 0 20px 55px rgb(0 0 0 / 24%);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    background: var(--page);
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: Inter, 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    transition: background-color 180ms ease, color 180ms ease;
+}
+
+button,
+a {
+    color: inherit;
+    font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.site-header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    border-bottom: 1px solid var(--navigation-border);
+    background: var(--glass);
+    color: var(--navigation-text);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.site-header__inner,
+.page-shell {
+    width: min(100% - 32px, 1200px);
+    margin-inline: auto;
+}
+
+.site-header__inner {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand-logo {
+    display: inline-flex;
+    width: 92px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--logo-surface);
+}
+
+.brand-logo img {
+    display: block;
+    width: 88px;
+    height: 50px;
+    object-fit: contain;
+}
+
+.theme-toggle {
+    min-height: 44px;
+    padding: 9px 16px;
+    border: 1px solid var(--navigation-border);
+    border-radius: 999px;
+    background: var(--navigation-action);
+    color: var(--navigation-action-text);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: var(--navigation-action-hover);
+    color: var(--navigation-action-hover-text);
+}
+
+.page-shell {
+    padding-block: 40px 72px;
+}
+
+.brand-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(32px, 7vw, 88px);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background: linear-gradient(180deg, var(--page) 0%, var(--border) 100%);
+    box-shadow: var(--shadow);
+}
+
+:root[data-theme='dark'] .brand-hero {
+    background: linear-gradient(180deg, var(--page) 0%, var(--surface) 100%);
+}
+
+.brand-hero__content {
+    max-width: 720px;
+}
+
+.brand-hero__eyebrow {
+    margin: 0 0 14px;
+    color: var(--hero-eyebrow);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.brand-hero h1 {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+}
+
+.brand-hero__copy {
+    max-width: 56ch;
+    margin: 22px 0 0;
+    color: var(--text-muted);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+}
+
+.content-surface {
+    margin-top: 24px;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--surface);
+}
+
+.content-surface h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.content-surface p {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.site-footer {
+    padding: 24px 16px 36px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .site-header__inner,
+    .page-shell {
+        width: min(100% - 24px, 1200px);
+    }
+
+    .site-header__inner {
+        min-height: 68px;
+    }
+
+    .brand-logo {
+        width: 76px;
+        height: 48px;
+    }
+
+    .brand-logo img {
+        width: 72px;
+        height: 42px;
+    }
+
+    .theme-toggle {
+        min-height: 44px;
+        padding-inline: 13px;
+    }
+
+    .page-shell {
+        padding-block: 24px 48px;
+    }
+
+    .brand-hero {
+        border-radius: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
