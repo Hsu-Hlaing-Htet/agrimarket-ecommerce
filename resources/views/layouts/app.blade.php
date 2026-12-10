@@ -11,39 +11,43 @@
 </head>
 <body>
     <x-toast-container />
-    <header class="site-header">
-        <div class="site-header__inner">
-            <x-brand-logo />
-            <nav class="site-nav" aria-label="Main navigation">
-                <a class="site-nav__link" href="{{ route('home') }}">Home</a>
-                <a class="site-nav__link" href="{{ route('marketplace') }}">Shop</a>
-                <a class="site-nav__link site-nav__optional" href="{{ route('about') }}">About</a>
-                <a class="site-nav__link site-nav__optional" href="{{ route('how-it-works') }}">How it works</a>
-                <a class="site-nav__link site-nav__optional" href="{{ route('contact') }}">Contact</a>
-                @auth
-                    @php
-                        $portalRouteName = match (auth()->user()->role) {
-                            'CUSTOMER' => 'portal.customer',
-                            'FARMER' => 'portal.farmer',
-                            'ADMIN' => 'portal.admin',
-                            'DELIVERY_AGENT' => 'portal.delivery-agent',
-                        };
-                    @endphp
-                    <a class="site-nav__link" href="{{ route($portalRouteName) }}">My Portal</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="site-nav__link site-nav__button site-nav__optional" type="submit">Sign out</button>
-                    </form>
-                @else
-                    <a class="site-nav__link" href="{{ route('login') }}">Login</a>
-                    <a class="site-nav__register" href="{{ route('register') }}">Register</a>
-                @endauth
-                @if (($portalTheme ?? false) && auth()->check())
-                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">Dark mode</button>
-                @endif
-            </nav>
-        </div>
-    </header>
+    @if (($portalTheme ?? false) && auth()->check())
+        <x-portal.header
+            :context="$portalTitle ?? 'AgriMarket Portal'"
+            :has-sidebar="$portalHasSidebar ?? false"
+        />
+    @else
+        <header class="site-header">
+            <div class="site-header__inner">
+                <x-brand-logo />
+                <nav class="site-nav" aria-label="Main navigation">
+                    <a class="site-nav__link" href="{{ route('home') }}">Home</a>
+                    <a class="site-nav__link" href="{{ route('marketplace') }}">Shop</a>
+                    <a class="site-nav__link site-nav__optional" href="{{ route('about') }}">About</a>
+                    <a class="site-nav__link site-nav__optional" href="{{ route('how-it-works') }}">How it works</a>
+                    <a class="site-nav__link site-nav__optional" href="{{ route('contact') }}">Contact</a>
+                    @auth
+                        @php
+                            $portalRouteName = match (auth()->user()->role) {
+                                'CUSTOMER' => 'portal.customer',
+                                'FARMER' => 'portal.farmer',
+                                'ADMIN' => 'portal.admin',
+                                'DELIVERY_AGENT' => 'portal.delivery-agent',
+                            };
+                        @endphp
+                        <a class="site-nav__link" href="{{ route($portalRouteName) }}">My Portal</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="site-nav__link site-nav__button site-nav__optional" type="submit">Sign out</button>
+                        </form>
+                    @else
+                        <a class="site-nav__link" href="{{ route('login') }}">Login</a>
+                        <a class="site-nav__register" href="{{ route('register') }}">Register</a>
+                    @endauth
+                </nav>
+            </div>
+        </header>
+    @endif
 
     <main>
         @yield('content')

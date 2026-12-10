@@ -16,9 +16,10 @@
         <button class="admin-sidebar-overlay" type="button" aria-label="Close navigation" data-sidebar-overlay tabindex="-1"></button>
 
         <div class="admin-workspace">
-            <x-admin.header :breadcrumbs="$breadcrumbs ?? ['Admin', $pageTitle ?? 'Dashboard']" />
+            <x-admin.header />
 
             <main class="admin-content" id="admin-content">
+                <x-admin.breadcrumb :items="$breadcrumbs ?? ['Admin', $pageTitle ?? 'Dashboard']" />
                 @yield('content')
             </main>
         </div>

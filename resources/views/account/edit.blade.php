@@ -3,7 +3,11 @@
     $accountLayout = $adminAccount ? 'layouts.admin' : 'layouts.app';
     $accountLayoutData = $adminAccount
         ? ['pageTitle' => 'Edit Profile', 'breadcrumbs' => ['Admin', 'Account', 'Edit Profile']]
-        : ['title' => 'Edit profile · AgriMarket'];
+        : [
+            'title' => 'Edit profile · AgriMarket',
+            'portalTheme' => true,
+            'portalTitle' => str_replace('_', ' ', ucfirst(strtolower($user->role))).' Portal',
+        ];
 @endphp
 
 @extends($accountLayout, $accountLayoutData)

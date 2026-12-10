@@ -18,47 +18,75 @@ document.querySelectorAll('dialog[data-close-on-backdrop]').forEach((dialog) => 
     });
 });
 
-const adminShell = document.querySelector('[data-admin-shell]');
+const initializeSidebar = (shell, sidebarSelector, openClass, collapsedClass) => {
+    const sidebar = shell.querySelector(sidebarSelector);
+    if (!sidebar) return;
 
-if (adminShell) {
-    const sidebarToggle = adminShell.querySelector('[data-sidebar-toggle]');
-    const sidebarOverlay = adminShell.querySelector('[data-sidebar-overlay]');
+    const toggles = [...document.querySelectorAll(`[data-sidebar-toggle][aria-controls="${sidebar.id}"]`)];
+    const overlay = shell.querySelector('[data-sidebar-overlay]');
     const mobileSidebar = window.matchMedia('(max-width: 900px)');
 
-    sidebarToggle?.setAttribute('aria-expanded', String(!mobileSidebar.matches));
+    const syncToggleState = () => {
+        const expanded = mobileSidebar.matches
+            ? shell.classList.contains(openClass)
+            : !shell.classList.contains(collapsedClass);
 
-    const closeMobileSidebar = () => {
-        adminShell.classList.remove('admin-shell--sidebar-open');
-        sidebarToggle?.setAttribute('aria-expanded', 'false');
+        toggles.forEach((toggle) => {
+            toggle.setAttribute('aria-expanded', String(expanded));
+
+            const label = toggle.hasAttribute('data-sidebar-toggle-desktop')
+                ? (expanded ? 'Collapse sidebar' : 'Expand sidebar')
+                : (expanded ? 'Close navigation' : 'Open navigation');
+
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+        });
+
+        const showNavigationTooltips = !mobileSidebar.matches && shell.classList.contains(collapsedClass);
+
+        shell.querySelectorAll('[data-sidebar-tooltip]').forEach((item) => {
+            if (showNavigationTooltips) {
+                item.setAttribute('title', item.dataset.sidebarTooltip);
+            } else {
+                item.removeAttribute('title');
+            }
+        });
     };
 
-    sidebarToggle?.addEventListener('click', () => {
-        if (mobileSidebar.matches) {
-            const isOpen = adminShell.classList.toggle('admin-shell--sidebar-open');
-            sidebarToggle.setAttribute('aria-expanded', String(isOpen));
-        } else {
-            const isCollapsed = adminShell.classList.toggle('admin-shell--sidebar-collapsed');
-            sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
-        }
+    const closeMobileSidebar = () => {
+        shell.classList.remove(openClass);
+        syncToggleState();
+    };
+
+    toggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            shell.classList.toggle(mobileSidebar.matches ? openClass : collapsedClass);
+            syncToggleState();
+        });
     });
 
-    sidebarOverlay?.addEventListener('click', closeMobileSidebar);
+    overlay?.addEventListener('click', closeMobileSidebar);
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && adminShell.classList.contains('admin-shell--sidebar-open')) {
-            closeMobileSidebar();
-            sidebarToggle?.focus();
-        }
+        if (event.key !== 'Escape' || !shell.classList.contains(openClass)) return;
+
+        closeMobileSidebar();
+        toggles.find((toggle) => getComputedStyle(toggle).display !== 'none')?.focus();
     });
 
-    mobileSidebar.addEventListener('change', (event) => {
+    mobileSidebar.addEventListener('change', () => {
         closeMobileSidebar();
-        sidebarToggle?.setAttribute(
-            'aria-expanded',
-            String(!event.matches && !adminShell.classList.contains('admin-shell--sidebar-collapsed')),
-        );
+        syncToggleState();
     });
-}
+
+    syncToggleState();
+};
+
+const adminShell = document.querySelector('[data-admin-shell]');
+const portalShell = document.querySelector('[data-portal-shell]');
+
+if (adminShell) initializeSidebar(adminShell, '.admin-sidebar', 'admin-shell--sidebar-open', 'admin-shell--sidebar-collapsed');
+if (portalShell) initializeSidebar(portalShell, '.portal-sidebar', 'portal-shell--sidebar-open', 'portal-shell--sidebar-collapsed');
 
 const toastContainer = document.querySelector('[data-toast-container]');
 
