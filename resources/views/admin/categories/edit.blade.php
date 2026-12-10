@@ -1,12 +1,10 @@
-@extends('layouts.portal', ['title' => 'Edit category · AgriMarket'])
+@extends('layouts.admin', ['pageTitle' => 'Edit Category', 'breadcrumbs' => ['Admin', 'Catalog', 'Categories', 'Edit Category']])
 
-@section('portal-content')
-    <header class="portal-welcome">
-        <div><p class="eyebrow">Admin management</p><h1>Edit category</h1><p>Update its name, description or availability.</p></div>
-    </header>
+@section('content')
+    <x-admin.page-heading title="Edit Category" description="Update {{ $category->name }} and its availability." />
 
-    <section class="portal-progress" aria-labelledby="category-form-title">
-        <div class="section-heading"><div><p class="eyebrow">Crop catalogue</p><h2 id="category-form-title">{{ $category->name }}</h2></div></div>
+    <section class="admin-card admin-form-card" aria-labelledby="category-form-title">
+        <div class="admin-card__header"><div><h2 id="category-form-title">Category details</h2><p>Update the name, description or active status.</p></div></div>
         @include('admin.categories._form')
     </section>
 @endsection

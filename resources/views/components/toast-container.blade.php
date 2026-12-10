@@ -1,0 +1,63 @@
+@php
+    $notifications = [];
+    $statusMessages = [
+        'signed-out' => ['variant' => 'info', 'title' => 'Signed out', 'message' => 'You have signed out.'],
+        'account-created' => ['variant' => 'success', 'title' => 'Account created', 'message' => 'Verify your email before using checkout.'],
+        'email-verified' => ['variant' => 'success', 'title' => 'Email verified', 'message' => 'Your email address is verified.'],
+        'email-changed' => ['variant' => 'warning', 'title' => 'Verify your new email', 'message' => 'Verify your new email address to continue.'],
+        'profile-updated' => ['variant' => 'success', 'title' => 'Profile updated', 'message' => 'Your account details were saved.'],
+        'verification-link-sent' => ['variant' => 'success', 'title' => 'Verification link sent', 'message' => 'Check your email for the verification link.'],
+        'Category created.' => ['variant' => 'success', 'title' => 'Category created', 'message' => 'The new category was saved.'],
+        'Category updated.' => ['variant' => 'success', 'title' => 'Category updated', 'message' => 'Your category changes were saved.'],
+        'Password updated. You can sign in now.' => ['variant' => 'success', 'title' => 'Password updated', 'message' => 'You can now sign in with your new password.'],
+        'If an account matches that email, a password reset link has been sent.' => ['variant' => 'info', 'title' => 'Password reset request received', 'message' => 'If an account matches that email, a password reset link has been sent.'],
+    ];
+
+    $status = session('status');
+
+    if (is_string($status) && trim($status) !== '') {
+        $notifications[] = $statusMessages[$status] ?? [
+            'variant' => 'info',
+            'title' => 'Information',
+            'message' => $status,
+        ];
+    }
+
+    foreach ([
+        'success' => ['variant' => 'success', 'title' => 'Success'],
+        'error' => ['variant' => 'error', 'title' => 'Something went wrong'],
+        'warning' => ['variant' => 'warning', 'title' => 'Please note'],
+        'info' => ['variant' => 'info', 'title' => 'Information'],
+    ] as $sessionKey => $notificationDefaults) {
+        $message = session($sessionKey);
+
+        if (is_string($message) && trim($message) !== '') {
+            $notifications[] = array_merge($notificationDefaults, ['message' => $message]);
+        }
+    }
+
+    $uniqueNotifications = [];
+    $seenNotifications = [];
+
+    foreach ($notifications as $notification) {
+        $fingerprint = hash('sha256', $notification['variant']."\0".$notification['title']."\0".$notification['message']);
+
+        if (isset($seenNotifications[$fingerprint])) {
+            continue;
+        }
+
+        $seenNotifications[$fingerprint] = true;
+        $notification['message'] = \Illuminate\Support\Str::limit($notification['message'], 320);
+        $uniqueNotifications[] = $notification;
+    }
+@endphp
+
+<div class="toast-stack" data-toast-container aria-label="Notifications">
+    @foreach ($uniqueNotifications as $notification)
+        <x-toast
+            :variant="$notification['variant']"
+            :title="$notification['title']"
+            :message="$notification['message']"
+        />
+    @endforeach
+</div>

@@ -1,47 +1,91 @@
-@extends('layouts.portal', ['title' => 'Category Management · AgriMarket'])
+@extends('layouts.admin', ['pageTitle' => 'Category Management', 'breadcrumbs' => ['Admin', 'Catalog', 'Categories']])
 
-@section('portal-content')
-    <header class="portal-welcome">
-        <div>
-            <p class="eyebrow">Admin management</p>
-            <h1>Categories</h1>
-            <p>Manage the crop categories used by AgriMarket.</p>
-        </div>
-        <x-button href="{{ route('admin.categories.create') }}">Add category</x-button>
-    </header>
+@section('content')
+    <x-admin.page-heading title="Category Management" description="Manage product categories on AgriMarket.">
+        <x-button href="{{ route('admin.categories.create') }}">
+            <span class="admin-button-icon" aria-hidden="true">+</span> Add Category
+        </x-button>
+    </x-admin.page-heading>
 
-    <section class="portal-progress" aria-labelledby="categories-list-title">
-        <div class="section-heading">
-            <div><p class="eyebrow">Crop catalogue</p><h2 id="categories-list-title">All categories</h2></div>
+    <section class="admin-summary-grid" aria-label="Category summary">
+        <x-admin.summary-card label="Total Categories" :value="number_format($summary->total_count)" icon="folder" />
+        <x-admin.summary-card label="Active Categories" :value="number_format($summary->active_count)" icon="category" tone="success" />
+        <x-admin.summary-card label="Inactive Categories" :value="number_format($summary->inactive_count)" icon="category" tone="muted" />
+    </section>
+
+    <section class="admin-card" aria-labelledby="category-table-title">
+        <div class="admin-card__header">
+            <div>
+                <h2 id="category-table-title">Categories</h2>
+                <p>{{ number_format($summary->total_count) }} total categories</p>
+            </div>
+
+            <form class="admin-category-filters" method="GET" action="{{ route('admin.categories.index') }}">
+                <label class="sr-only" for="category-search">Search categories</label>
+                <div class="admin-search-field">
+                    <x-admin.icon name="search" size="18" />
+                    <input id="category-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search categories" maxlength="120">
+                </div>
+
+                <label class="sr-only" for="category-status">Filter by status</label>
+                <select id="category-status" name="status">
+                    <option value="">All statuses</option>
+                    <option value="ACTIVE" @selected(($filters['status'] ?? '') === 'ACTIVE')>Active</option>
+                    <option value="INACTIVE" @selected(($filters['status'] ?? '') === 'INACTIVE')>Inactive</option>
+                </select>
+
+                <x-button type="submit" variant="quiet">Filter</x-button>
+                @if (($filters['search'] ?? '') !== '' || ($filters['status'] ?? '') !== '')
+                    <a class="admin-clear-filter" href="{{ route('admin.categories.index') }}">Clear</a>
+                @endif
+            </form>
         </div>
 
         @if ($categories->isEmpty())
-            <x-empty-state title="No categories yet" message="Add the approved crop categories to prepare the catalogue for product management.">
-                <x-button href="{{ route('admin.categories.create') }}">Add the first category</x-button>
-            </x-empty-state>
+            <div class="admin-table-empty">
+                <x-empty-state
+                    :title="(int) $summary->total_count === 0 ? 'No categories yet' : 'No matching categories'"
+                    :message="(int) $summary->total_count === 0 ? 'Add an approved crop category to begin organizing marketplace products.' : 'Try a different search or status filter.'"
+                >
+                    @if ((int) $summary->total_count === 0)
+                        <x-button href="{{ route('admin.categories.create') }}">Add the first category</x-button>
+                    @endif
+                </x-empty-state>
+            </div>
         @else
-            <x-table>
-                <thead>
-                    <tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
-                </thead>
-                <tbody>
-                    @foreach ($categories as $category)
+            <div class="admin-table-scroll">
+                <x-table>
+                    <thead>
                         <tr>
-                            <th scope="row">{{ $category->name }}</th>
-                            <td>{{ $category->description ?: '—' }}</td>
-                            <td>
-                                <x-status-indicator
-                                    :label="ucfirst(strtolower($category->status))"
-                                    :tone="$category->status === 'ACTIVE' ? 'success' : 'neutral'"
-                                />
-                            </td>
-                            <td><x-button variant="quiet" href="{{ route('admin.categories.edit', $category) }}">Edit</x-button></td>
+                            <th scope="col">Name</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Updated</th>
+                            <th scope="col">Actions</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </x-table>
+                    </thead>
+                    <tbody>
+                        @foreach ($categories as $category)
+                            <tr>
+                                <th scope="row">{{ $category->name }}</th>
+                                <td class="admin-category-description">{{ $category->description ?: '—' }}</td>
+                                <td><x-admin.status-badge :status="$category->status" /></td>
+                                <td><time datetime="{{ $category->updated_at->toAtomString() }}">{{ $category->updated_at->format('M j, Y') }}</time></td>
+                                <td>
+                                    <a class="admin-table-action" href="{{ route('admin.categories.edit', $category) }}" aria-label="Edit {{ $category->name }}">
+                                        <x-admin.icon name="edit" size="16" /><span>Edit</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </x-table>
+            </div>
 
-            <div class="pagination-links">{{ $categories->links() }}</div>
+            <div class="admin-table-footer">
+                <p>Showing {{ $categories->firstItem() }}–{{ $categories->lastItem() }} of {{ $categories->total() }}</p>
+                <div class="admin-pagination">{{ $categories->links() }}</div>
+            </div>
         @endif
     </section>
 @endsection

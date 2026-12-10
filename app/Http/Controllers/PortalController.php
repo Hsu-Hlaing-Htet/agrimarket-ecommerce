@@ -11,6 +11,11 @@ class PortalController extends Controller
     public function show(Request $request): View
     {
         $user = $request->user();
+
+        if ($user->hasRole(User::ROLE_ADMIN)) {
+            return view('admin.dashboard', ['admin' => $user]);
+        }
+
         $portal = self::dataFor($user);
 
         return view('portals.show', [

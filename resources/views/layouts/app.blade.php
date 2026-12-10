@@ -6,24 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#F7F6EF">
     <title>{{ $title ?? 'AgriMarket' }}</title>
-    <script>
-        const root = document.documentElement;
-        const themeColor = document.querySelector('meta[name="theme-color"]');
-
-        if (root.dataset.themeScope === 'portal') {
-            try {
-                const savedTheme = localStorage.getItem(root.dataset.themeStorageKey);
-                if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
-            } catch {}
-        } else {
-            root.dataset.theme = 'light';
-        }
-
-        themeColor?.setAttribute('content', root.dataset.theme === 'dark' ? '#122B1E' : '#F7F6EF');
-    </script>
+    <x-theme-initializer />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+    <x-toast-container />
     <header class="site-header">
         <div class="site-header__inner">
             <x-brand-logo />
@@ -59,19 +46,6 @@
     </header>
 
     <main>
-        @if (session('status'))
-            <div class="site-notice" role="status">
-                @switch(session('status'))
-                    @case('signed-out') You have signed out. @break
-                    @case('account-created') Your account was created. Verify your email to use checkout later. @break
-                    @case('email-verified') Your email is verified. @break
-                    @case('email-changed') Verify your new email address to continue. @break
-                    @case('profile-updated') Your profile was updated. @break
-                    @case('verification-link-sent') A new verification link was sent. @break
-                    @default {{ session('status') }}
-                @endswitch
-            </div>
-        @endif
         @yield('content')
     </main>
 

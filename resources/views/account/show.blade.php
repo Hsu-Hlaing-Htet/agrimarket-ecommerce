@@ -1,4 +1,12 @@
-@extends('layouts.app', ['title' => 'My account · AgriMarket'])
+@php
+    $adminAccount = $user->hasRole('ADMIN');
+    $accountLayout = $adminAccount ? 'layouts.admin' : 'layouts.app';
+    $accountLayoutData = $adminAccount
+        ? ['pageTitle' => 'My Account', 'breadcrumbs' => ['Admin', 'Account']]
+        : ['title' => 'My account · AgriMarket'];
+@endphp
+
+@extends($accountLayout, $accountLayoutData)
 
 @section('content')
     <div class="page-shell account-shell">

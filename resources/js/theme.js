@@ -3,17 +3,30 @@ const toggle = document.querySelector('[data-theme-toggle]');
 const isPortalTheme = root.dataset.themeScope === 'portal';
 const storageKey = root.dataset.themeStorageKey;
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const lightThemeColor = root.dataset.themeLightColor || '#F7F6EF';
+const darkThemeColor = root.dataset.themeDarkColor || '#122B1E';
 
 function applyTheme(theme) {
     const selectedTheme = theme === 'dark' ? 'dark' : 'light';
 
     root.dataset.theme = selectedTheme;
-    themeColor?.setAttribute('content', selectedTheme === 'dark' ? '#122B1E' : '#F7F6EF');
+    themeColor?.setAttribute('content', selectedTheme === 'dark' ? darkThemeColor : lightThemeColor);
 
     if (toggle) {
         const nextTheme = selectedTheme === 'dark' ? 'light' : 'dark';
-        toggle.setAttribute('aria-label', `Switch to ${nextTheme} mode`);
-        toggle.textContent = `${nextTheme === 'dark' ? 'Dark' : 'Light'} mode`;
+        const nextAction = `Switch to ${nextTheme} mode`;
+        toggle.setAttribute('aria-label', nextAction);
+        toggle.setAttribute('title', nextAction);
+        toggle.setAttribute('aria-pressed', String(selectedTheme === 'dark'));
+
+        const label = toggle.querySelector('[data-theme-toggle-label]');
+        const labelText = `${nextTheme === 'dark' ? 'Dark' : 'Light'} mode`;
+
+        if (label) {
+            label.textContent = labelText;
+        } else {
+            toggle.textContent = labelText;
+        }
     }
 }
 
