@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app-shell="admin" data-theme="light" data-theme-scope="portal" data-theme-storage-key="agrimarket-theme" data-theme-light-color="#F5F6F2" data-theme-dark-color="#101412">
+<html lang="en" data-app-shell="admin" data-theme="light" data-theme-scope="portal" data-theme-storage-key="agrimarket-theme" data-theme-light-color="#F5F6F2" data-theme-dark-color="#0D0F10">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
