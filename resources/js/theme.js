@@ -1,11 +1,14 @@
-const storageKey = 'agrimarket-theme';
 const root = document.documentElement;
 const toggle = document.querySelector('[data-theme-toggle]');
+const isPortalTheme = root.dataset.themeScope === 'portal';
+const storageKey = root.dataset.themeStorageKey;
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function applyTheme(theme) {
     const selectedTheme = theme === 'dark' ? 'dark' : 'light';
 
     root.dataset.theme = selectedTheme;
+    themeColor?.setAttribute('content', selectedTheme === 'dark' ? '#122B1E' : '#F7F6EF');
 
     if (toggle) {
         const nextTheme = selectedTheme === 'dark' ? 'light' : 'dark';
@@ -14,26 +17,20 @@ function applyTheme(theme) {
     }
 }
 
-if (toggle) {
-    toggle.addEventListener('click', () => {
-        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+if (isPortalTheme) {
+    applyTheme(root.dataset.theme);
 
-        applyTheme(nextTheme);
+    if (toggle) {
+        toggle.addEventListener('click', () => {
+            const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
 
-        try {
-            window.localStorage.setItem(storageKey, nextTheme);
-        } catch {
-            // The selected theme still works for this page if storage is unavailable.
-        }
-    });
-}
+            applyTheme(nextTheme);
 
-try {
-    const savedTheme = window.localStorage.getItem(storageKey);
-
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-        applyTheme(savedTheme);
+            try {
+                window.localStorage.setItem(storageKey, nextTheme);
+            } catch {
+                // The selected theme still works for this page if storage is unavailable.
+            }
+        });
     }
-} catch {
-    // The default light theme remains available if storage is unavailable.
 }

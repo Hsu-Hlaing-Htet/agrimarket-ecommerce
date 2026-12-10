@@ -2,24 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment('local')) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(CategorySeeder::class);
+
+        if (filter_var(config('agrimarket.seed_demo_users'), FILTER_VALIDATE_BOOL)) {
+            $this->call([
+                AdminSeeder::class,
+                CustomerSeeder::class,
+                FarmerSeeder::class,
+                DeliveryAgentSeeder::class,
+            ]);
+        }
     }
 }

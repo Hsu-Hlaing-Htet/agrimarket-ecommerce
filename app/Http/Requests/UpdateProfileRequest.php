@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateProfileRequest extends FormRequest
+{
+    protected function prepareForValidation(): void
+    {
+        $email = $this->input('email');
+
+        $this->merge([
+            'email' => is_string($email) ? mb_strtolower(trim($email)) : $email,
+        ]);
+    }
+
+    public function authorize(): bool
+    {
+        return $this->user() !== null;
+    }
+
+    public function rules(): array
+    {
+        $isMarketplaceUser = $this->user()->hasRole('CUSTOMER', 'FARMER');
+
+        return [
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['nullable', 'string', 'max:120'],
+            'email' => [
+                'required',
+                'string',
+                'email:rfc',
+                'max:254',
+                Rule::unique('users', 'email')->ignore($this->user()->id),
+            ],
+            'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s().-]{6,30}$/'],
+            'address' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:2000'],
+            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:100'],
+        ];
+    }
+}

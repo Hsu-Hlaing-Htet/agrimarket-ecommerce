@@ -1,6 +1,6 @@
 # REQUIREMENTS.md — AgriMarket product and UI/UX specification
 
-Status: consolidated Phase 00 scope and design choices incorporated at owner request. See BUSINESS_LOGIC.md for authoritative rules and 16-table logical schema; implementation-specific details remain reviewable.
+Status: consolidated Phase 00 scope and design choices incorporated at owner request. See BUSINESS_LOGIC.md for authoritative rules and 16-table logical schema; implementation-specific details remain reviewable. The architecture and existing shared UI system are confirmed foundations; refine UI progressively with each feature and owner manual review.
 
 ## Purpose and scope
 Responsive web marketplace connecting farmers directly to customers. Crop products only, kg, MMK. Yangon Region supported townships only (exact list pending). Core rule: one farmer = one checkout = one order = one payment = one delivery. Distinctive features: stock reservation, farmer acceptance-triggered mock payment and foreground live GPS. No real payment or cash settlement.
@@ -8,7 +8,7 @@ Responsive web marketplace connecting farmers directly to customers. Crop produc
 ## Functional requirements by actor
 | ID | Actor | Required capability |
 |---|---|---|
-| R01 | Guest | Browse, search, filter, product details; contact form; no cart/favourites/notifications. |
+| R01 | Guest | Browse, search, filter, product details; public informational pages; contact form; no cart/favourites/notifications. |
 | R02 | Customer/Farmer | Self-register, login, profile, single registration address; email verification before customer checkout. Password reset; optional last_name. |
 | R03 | Admin | Manage accounts/suspension, farmer selling permission, manual KYC, agent accounts, categories, editable fixed delivery fee; dashboard metrics pending. |
 | R04 | Farmer | Submit NRC number + one PDF (max 5 MB) containing both sides; resubmit after rejection; private admin review. |
@@ -26,11 +26,62 @@ Responsive web marketplace connecting farmers directly to customers. Crop produc
 | R16 | All four roles | Own persisted in-app notifications and real-time updates, unread count, mark one/all read. |
 | R17 | Guest/registered/Admin | Contact messages with optional owned order reference for registered users; admin inbox/read/email follow-up. |
 
+## Public-facing website requirements
+
+The guest-facing site includes Home/Landing Page, Marketplace, Product Details, About Us, How It Works, Contact Us, FAQ, Privacy Policy, Terms & Conditions, Login, Registration and Password Recovery. Authentication pages follow the account workflow above; Contact Us submits through R17 when that feature is implemented.
+
+The responsive landing page uses the shared AgriMarket navigation and footer and contains, in order: Hero with **Explore Products** and **Become a Farmer** actions; agricultural product categories; fresh product listings; How It Works; Why AgriMarket; farmer registration call to action; FAQs; and a footer with navigation, support and legal links. All public website pages, including Login, Registration and Password Recovery, always render Light Mode and omit the theme switcher. They must ignore any saved portal preference. Navigation adapts for mobile while preserving the approved brand system and universal logo.
+
+- Reuse Blade layouts and components. About Us, How It Works, FAQ, Privacy Policy and Terms & Conditions are static Blade content; do not add a CMS, content tables or unnecessary dependencies. Privacy and Terms copy must be owner-reviewed before publication.
+- The Marketplace, Product Details, landing categories and product listings, and any review summaries load real categories, products, images, availability, prices and visible reviews from their corresponding database features. ProductSeeder supplies development products only after Product Management is implemented. Until real records exist, show honest empty states; do not fabricate catalogue items, ratings or claims.
+- Explain How It Works and Why AgriMarket using only approved workflows and requirements. Do not invent ratings, statistics, testimonials, company history, certifications, freshness guarantees or product claims.
+- Keep public pages connected to their actual routes and operations. Explore Products opens the Marketplace; Become a Farmer opens registration with FARMER selected; Contact Us uses the R17 form when available. Do not present placeholders as working features.
+
+## Shared authentication and role portal foundations
+
+- Use one login flow for all four fixed roles and redirect successful sign-ins directly to the matching Customer, Farmer, Admin or Delivery Agent portal. Enforce active-account and role middleware on the server; never rely on hidden navigation for access control.
+- Authentication pages remain public Light Mode pages without a theme switcher. Restore a saved portal theme only after successful navigation to the authenticated portal.
+- Customer and Farmer public registration, Admin/Delivery Agent provisioning, email verification, password recovery, account suspension and profile management remain part of the shared account workflow.
+- Portal layouts share the same Blade design system. Show only implemented destinations as working links. Future destinations may be visible as disabled navigation, with a clear “not available yet” state; do not render fake statistics, actions, messages or business states.
+- Keep portal foundations separate from business operations. Customer marketplace/order/payment/review actions, Farmer KYC/product/order actions, Admin management/review actions, Delivery Agent availability/assignment/delivery actions, and persisted notifications become functional only with their respective complete feature workflows.
+- The Delivery Agent portal is mobile-first. Its foundation contains no GPS operation or delivery-state mutation. Future notification UI may show an honest empty/disabled state until R16 storage and Reverb integration exist.
+
 ## Technical and nonfunctional requirements
-- Laravel/PHP, Blade, HTML/CSS/JS, Tailwind, Vite, MySQL, Chart.js, Leaflet/OSM, browser Geolocation API, Laravel Reverb/Broadcasting. Compatible Windows/macOS/Linux; Composer, Node/npm, PHP/MySQL environment. Owner-provided Codex inspection: PHP 8.4.20, Composer 2.9.5, Node 24.14.0, npm 11.9.0, MySQL 8.0.45. Laravel not installed; choose a supported compatible version and explain before installation. Recheck environment at setup. .env for secrets/environment configuration. No hardcoded OS-specific paths.
+- Laravel/PHP, Blade, HTML/CSS/JS, Tailwind, Vite, MySQL, Chart.js, Leaflet/OSM, browser Geolocation API, Laravel Reverb/Broadcasting. Compatible Windows/macOS/Linux; Composer, Node/npm, PHP/MySQL environment. Current setup recorded in TODO.md: PHP 8.4.20, Composer 2.10.2, Node 24.14.0, npm 11.9.0, MySQL 8.0.45, Laravel Framework 13.46.0. Recheck the environment when setup changes. Use `.env` for secrets/environment configuration. No hardcoded OS-specific paths.
 - Security: authenticated and verified access where required; role/ownership policies; password hashing, CSRF and backend validation; private KYC files, restricted GPS, rate limiting for sensitive/public actions, no secrets or NRC data in logs. Suspension blocks protected access including existing sessions.
 - Integrity: unique constraints, FK, immutable order snapshots, product soft delete, atomic operations and concurrency control. Do not delete transaction history.
-- Responsive web UX, meaningful validation/error/loading/empty states. Confirmed Apple-inspired glassmorphism, Light/Dark modes, single universal symbolic logo and Soft Sage/Deep Forest hero color direction; see REQUIREMENTS.md (UI/UX) and UI-01–UI-06. Inter + Noto Sans Myanmar, default Light and localStorage selected. Detailed page layouts reviewed at feature time. Use existing owner-supplied logo. No native app requirement. GPS foreground browser only, permission/HTTPS/network required; actual device behavior is not guaranteed; owner manual review, formal verification deferred. OSM tile limits and hosting/mail/WebSocket costs must be considered. Reverb, scheduler and queue worker where required; exact deployment pending.
+- Responsive web UX, meaningful validation/error/loading/empty states. Confirmed Apple-inspired glassmorphism, public Light-only pages, portal-only Light/Dark modes, single universal symbolic logo and Deep Forest Green/Warm Cream palette; see UI-01–UI-06. Inter + Noto Sans Myanmar; public pages remain Light regardless of portal preference, portals default Light and persist selection in localStorage. Detailed page layouts are reviewed at feature time. Use the existing owner-supplied logo. No native app requirement. GPS foreground browser only, permission/HTTPS/network required; actual device behavior is not guaranteed; owner manual review, formal verification deferred. OSM tile limits and hosting/mail/WebSocket costs must be considered. Reverb, scheduler and queue worker where required; exact deployment pending.
+
+## Approved application architecture
+
+- **Modular Monolithic Architecture** using the **MVC pattern**.
+- One Laravel application, with Laravel Blade as its frontend.
+- One shared MySQL database for the application.
+- Laravel Reverb for real-time communication.
+- No microservices and no separate frontend application.
+- Follow standard Laravel folder conventions and keep module responsibilities clear. Avoid unnecessary architectural layers and dependencies.
+
+## Process-oriented feature implementation
+
+Implement work in the development order in TODO.md, one owner-approved feature at a time. Treat each feature as part of its complete business workflow, not as an isolated module or disconnected page.
+
+Before implementation, document and review the feature's related actors, prerequisites, database relationships, business rules, status transitions, dependent features, failure/edge cases and expected end-to-end outcomes. Confirm how it integrates with existing features and preserves the approved business state model in BUSINESS_LOGIC.md.
+
+Implement the approved feature coherently across the corresponding UI, backend, database operations, validation, authorization, business logic and required integrations. Connect relevant Customer, Farmer, Admin and Delivery Agent actions through the complete workflow. Do not add fake behavior, placeholder operations presented as functional, disconnected UI pages or inconsistent business states. Refine UI progressively on the existing approved design foundation; the owner reviews changes manually.
+
+## Development and demonstration seed data
+
+Use Laravel Database Seeders to prepare realistic development/demo data as the related modules and tables are implemented. Prepare `AdminSeeder`, `CategorySeeder`, `FarmerSeeder`, `CustomerSeeder`, `DeliveryAgentSeeder`, `ProductSeeder` and `DatabaseSeeder` at the appropriate feature stages; do not create seeders ahead of their required schema and business rules.
+
+- Product samples must be realistic agricultural crop products in approved categories. Each must have a valid farmer and category, product name and description, price per kg in MMK, stock quantity and availability, plus one to three valid product images with exactly one main image.
+- Seed data must obey the approved relationships, KYC eligibility, farmer selling permissions, quantity rules and other business logic. Use synthetic identities and documents only; never include real personal information, real NRC documents or insecure production credentials.
+- Seeders must be safely repeatable: identify only their own stable sample records, avoid duplicates, and do not overwrite unrelated user-created data. Development/demo sample data must remain separate from production initialization and production seeding must not create demo accounts or sample catalogue data.
+- Owner-configured local demo account values may be stored only in ignored `.env`. Seeders must refuse non-local execution and require `MAIL_MAILER=log`; mark demo accounts verified only during local seeding. Any weak-password exception is limited to this local seeder path and does not change public registration or password-reset validation. Never send mail to demo addresses or copy their credentials into tracked files.
+- Provide the appropriate `php artisan db:seed --class=...` or `php artisan db:seed` command for the owner to run manually when each seeder is ready. Never automatically invoke destructive commands such as `migrate:fresh` or `db:wipe`.
+
+## Current UI implementation gate
+
+Use the existing approved UI design system as the foundation. Progressively improve layout, spacing, visual hierarchy and reusable component design as each feature is implemented. Preserve existing business logic and functionality, public Light-only/portal Light-Dark behavior, design tokens and the supplied universal logo. The owner will review feature UI during manual testing and request refinements. Do not replace the brand identity or build disconnected pages.
 
 ## Excluded scope
 No role/profile/address/cart header, separate COD collections or reservation table; no general settings/audit logs. No wallet, withdrawals, settlement, real online gateway, partial refund, normal COD refund, multiple units, livestock, routing/geocoding/ETA/route optimization, background GPS guarantee, SMS/mobile push, advanced disputes/live chat, price tracking alerts. No customer/farmer GPS coordinates. Separate refunds, deliveries, GPS history and tracking session tables removed (D31–33); 16 business tables. No new feature without explicit approval.
@@ -44,81 +95,57 @@ This file defines product scope, technical requirements and UI/UX. The decision 
 
 ## Complete UI/UX design system and page specification
 
-Updated 2026-12-09 after the brand and gradient discussion. **Confirmed design direction:** Apple-inspired glassmorphism, light and dark modes, selected single universal symbolic logo, Soft Sage Light and refined Deep Forest Dark hero color direction with Harvest Gold accent. Typography, theme behavior, spacing and motion direction selected. Detailed component dimensions/layouts are working guidance for review at feature time. This is not permission to implement code or finalize the database. See BUSINESS_LOGIC.md (decision register) (UI-01–UI-06). Preserve the approved scope and use Blade, Tailwind, CSS and vanilla JavaScript.
+Updated 2026-12-10 to align with the approved Deep Forest Green + Warm Cream palette and public/portal theme split. **Confirmed design direction:** Apple-inspired glassmorphism, Light-only public/authentication pages, portal-only Light/Dark modes, one universal symbolic logo, approved shared color tokens, typography, theme behavior and restrained motion. Detailed component dimensions/layouts remain working guidance for owner review during feature implementation. This section does not alter business scope or database decisions. See BUSINESS_LOGIC.md (UI-01–UI-06). Preserve the approved scope and use Blade, Tailwind, CSS and vanilla JavaScript.
 
 ### 1. Brand identity (confirmed)
 - Name: AgriMarket. Design direction: Organic Liquid Glass, natural, premium, minimal, functional; Apple-inspired, not an Apple clone.
-- **UI-06 (CONFIRMED): Single Universal Logo.** Use one symbolic market stall + crops + leaf + circular emblem across Guest, Customer, Farmer, Admin and Delivery Agent. The same logo must appear in Light and Dark Mode. This supersedes the dual-logo portion of UI-03; the original farmer-character logo remains superseded.
+- **UI-06 (CONFIRMED): Single Universal Logo.** Use one symbolic market stall + crops + leaf + circular emblem across Guest, Customer, Farmer, Admin and Delivery Agent. The same logo file appears on Light-only public pages and in both portal themes. This supersedes the dual-logo portion of UI-03; the original farmer-character logo remains superseded.
 - Production asset: `public/images/brand/logo.png`, a clean transparent PNG supplied or explicitly approved by the owner. No separate light/dark files, theme-dependent logo selection, automatic recoloring or inversion. Preserve approved artwork, proportions and colors. No generic store/sprout replacement, stretching, new logo gradients, blur or glass effects.
-- Keep the logo legible on both themes and branding gradients by adjusting its surrounding surface/clear space if needed, not by changing the logo. Proposed desktop height 40–48px, mobile 32–36px. Any future favicon is optional and requires owner review; it is not a second theme logo.
-- Codex reported an existing 1731×909 PNG at the production asset path. Use that owner-supplied artwork unchanged; its appearance/transparency has not been independently inspected in this update. Do not use the old two-panel reference. Both website themes remain confirmed; only the logo-selection rule changes.
+- Keep the logo legible on public Light pages and both portal themes by adjusting its surrounding surface/clear space if needed, not by changing the logo. Proposed desktop height 40–48px, mobile 32–36px. Any future favicon is optional and requires owner review; it is not a second theme logo.
+- Codex reported an existing 1731×909 PNG at the production asset path. Use that owner-supplied artwork unchanged; its appearance/transparency has not been independently inspected in this update. Do not use the old two-panel reference. Public pages use Light Mode; the four authenticated portals support both themes.
 
 
 ### 2. Color direction and semantic tokens
-Confirmed direction: Deep Green + Harvest Gold, Soft Sage Light and Deep Forest Dark. The following exact semantic mappings are the discussed working palette; validate each component on its final background. Use central CSS variables, not page-specific hardcoded colors. The original palette remains the reference; secondary neutrals/white are working UI values, not changes to the logo artwork.
+Confirmed direction: Deep Forest Green + Warm Cream, with Natural/Sage Green and restrained Harvest Gold accents. Use the approved tokens consistently through shared CSS variables; do not substitute older palettes or invent page-specific colors. Validate component contrast on its final background. These tokens do not change the logo artwork.
 
 | Semantic role | Light | Dark |
 |---|---|---|
-| Page background | `#FAFBF9` | `#171D19` |
-| Content surface | `#FFFFFF` | `#202820` |
-| Secondary surface | `#F4F6F3` | `#344138` |
-| Selected/active surface | `#E8F0E7` | `#183A29` |
-| Primary action | `#24543A` | `#A9C8AD` |
-| Primary hover | `#183A29` | `#D1E2D1` |
+| Page background | `#F7F6EF` | `#122B1E` |
+| Content surface | `#FFFFFF` | `#1B3528` |
+| Secondary surface | `#F7F6EF` | `#24543A` |
+| Elevated surface | `#FFFFFF` | `#24543A` |
+| Selected/active surface | `#E3E7DC` | `#355442` |
+| Primary action | `#24543A` | `#5F8F68` |
+| Primary hover | `#122B1E` | `#A9C8AD` |
 | On primary | `#FFFFFF` | `#122B1E` |
 | Accent | `#E6B94F` | `#E6B94F` |
-| On accent | `#171D19` | `#171D19` |
-| Primary text | `#171D19` | `#E8F0E7` |
-| Secondary text | `#46544A` | `#B3C1B5` |
-| Subtle decorative border | `#D1E2D1` | `#46544A` |
+| On accent | `#122B1E` | `#122B1E` |
+| Primary text | `#122B1E` | `#F7F6EF` |
+| Secondary text | `#647467` | `#B7C8B9` |
+| Border | `#E3E7DC` | `#355442` |
 
-Core brand greens: `#122B1E`, `#24543A`, `#326B47`, `#5F8F68`, `#A9C8AD`. Gold is an accent, not the default action everywhere. Approximate visual balance: 75% neutral surfaces, 20% greens, 5% gold, not a strict percentage. Earth, tomato and berry from the supplied palette are limited supporting colors (e.g., charts); do not add them to primary controls indiscriminately. For accessible control outlines/focus use stronger contrast than decorative borders.
+Core brand tokens are `#122B1E`, `#24543A`, `#5F8F68`, `#A9C8AD`, and `#E6B94F`. Harvest Gold is a restrained accent, not the default action everywhere. Keep cream/neutral surfaces visually dominant, use forest greens for branding and primary navigation, and reserve gold for small highlights and important indicators. Use a visible, sufficiently contrasting focus outline; decorative borders may remain softer.
 
-Status colors (working light-mode pairs, dark-specific treatment to validate):
+Status colors remain secondary to the approved palette. Include text/icon cues, keep GPS connection status distinct from order failure, and maintain readable contrast in both themes. Do not use neon colors or turn Harvest Gold into a large background. No unsupported organic certification, discount or fabricated ratings.
 
-| Meaning | Foreground | Soft background |
-|---|---|---|
-| Success | `#226B3B` | `#E6F4EA` |
-| Warning | `#8A5A12` | `#FFF4D9` |
-| Danger | `#AB3E3B` | `#FBEAE8` |
-| Info | `#326B8E` | `#EBF2F8` |
-
-Use text/icon as well as color. Keep GPS connection status distinct from order failure. Validate status badges in dark mode before release; do not merely invert colors. No unsupported organic certification, discount or fabricated ratings.
-
-### 3. Hero gradient (confirmed direction; refined version requested for update)
-Original owner-provided concept, preserved for reference:
+### 3. Hero surface
+Use a restrained gradient only on the brand hero where it improves depth; keep navigation translucent and content surfaces solid. Reuse the approved colors:
 
 ```css
-/* Deep Forest Hero (Dark & Moody) — original concept */
-background: linear-gradient(180deg, #122B1E 0%, #24543A 55%, #5F8F68 100%);
+/* Light */
+background: linear-gradient(180deg, #F7F6EF 0%, #E3E7DC 100%);
+
+/* Dark */
+background: linear-gradient(180deg, #122B1E 0%, #1B3528 100%);
 ```
 
-Selected working gradients after review:
-
-```css
-/* Soft Sage — Light Hero */
-background: linear-gradient(180deg, #FAFBF9 0%, #E8F0E7 55%, #D1E2D1 100%);
-
-/* Deep Forest — Dark Hero (refined) */
-background: linear-gradient(180deg, #122B1E 0%, #24543A 65%, #326B47 100%);
-```
-
-The refined dark gradient replaces the original for text-bearing hero surfaces. `#5F8F68` remains a brand/support color. Light hero: dark heading/text, green CTA with white text. Dark hero: off-white heading/text, gold CTA with dark text. Check final text/background contrast including gradient stops, transparency, image overlays and actual text location.
-
-Recomputed white-text contrast against solid stops (WCAG relative-luminance calculation, rounded):
-
-| Background | White text contrast |
-|---|---:|
-| `#122B1E` | 15.11:1 |
-| `#24543A` | 8.73:1 |
-| `#5F8F68` | 3.74:1 |
-| `#326B47` | 6.31:1 |
-
-Use gradients for homepage hero and approved branding sections (login/registration branding panel, occasional existing informational banner; dashboard welcome banner optional). No gradient on data tables, checkout forms, product cards, payment panels, map or full page background. Promotional banner is a visual pattern only, not approval of discount/promotion features. **Gradient for branding; glass for navigation; solid surfaces for content.**
+Light hero uses Deep Forest text and the Forest Green primary action. Dark hero uses Warm Cream text with approved action/accent tokens. Review contrast on the rendered hero surface. Do not add decorative gradients to data tables, checkout forms, product cards, payment panels, maps or the full page background. **Restrained hero surface; glass for navigation; solid surfaces for content.**
 
 ### 4. Theme behavior
-- Light and Dark are confirmed for all roles and guests. Default: Light. Sun/moon toggle and browser `localStorage` persistence across reloads; no new database table, no cross-device sync requirement.
-- Use shared Blade layouts and CSS semantic tokens, no duplicated theme-specific page templates. Avoid flash of incorrect theme. Use a solid fallback when backdrop blur is unavailable. Do not invert images/brand or map tiles automatically; ensure map controls are readable in both modes.
+- All public website and authentication pages are always Light Mode. Remove the theme switcher from these layouts, force Light regardless of localStorage, and do not read or clear the saved portal preference on these pages.
+- Customer, Farmer, Admin and Delivery Agent portals support Light and Dark. Default to Light when no valid preference is stored. Keep one theme switcher in the shared portal navigation and preserve the selected value in the existing `agrimarket-theme` localStorage key.
+- Apply a saved portal theme in the document head before styles render to prevent flashing. After login, restore the saved portal preference. Logout returns to the public Light website without deleting the saved preference. No new database table or cross-device sync is required.
+- Use shared Blade layouts and CSS semantic tokens, with no duplicated theme-specific page templates. Use a solid fallback when backdrop blur is unavailable. Do not invert images/brand or map tiles automatically; ensure map controls are readable in both portal themes.
 
 ### 5. Typography (selected)
 Inter for English and Noto Sans Myanmar for Myanmar text fallback. System font fallback, use only necessary weights (400, 500, 600, 700). Use approved fonts with system fallback; no unnecessary packages. Owner reviews actual Myanmar glyph rendering. Proposed scale: hero 40–48px desktop/28–36px mobile; H1 32px; H2 24px; H3 18px; body 16px; supporting 14px; labels 12px; line height 1.5–1.7 (adapt for Myanmar); tabular numerals for prices/tables. Avoid illegible tiny text and excessive font variety. No requirement to translate the full application into Burmese has been approved.
