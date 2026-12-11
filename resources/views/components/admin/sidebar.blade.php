@@ -11,26 +11,26 @@
     </div>
 
     <nav class="admin-nav" aria-label="Admin sections">
-        <div class="admin-nav-group">
-            <p class="admin-nav-group__label">Main</p>
+        <div class="admin-nav-standalone">
             <x-admin.nav-item label="Dashboard" icon="dashboard" :href="route('portal.admin')" :active="request()->routeIs('portal.admin')" />
+        </div>
+
+        <x-admin.nav-group id="user-management" label="User Management">
             <x-admin.nav-item label="Customers" icon="users" :disabled="true" />
             <x-admin.nav-item label="Farmers" icon="farmer" :disabled="true" />
             <x-admin.nav-item label="Farmer KYC" icon="kyc" :disabled="true" />
             <x-admin.nav-item label="Delivery Agents" icon="delivery" :disabled="true" />
-        </div>
+        </x-admin.nav-group>
 
-        <div class="admin-nav-group">
-            <p class="admin-nav-group__label">Catalog</p>
+        <x-admin.nav-group id="catalog" label="Catalog" :active="request()->routeIs('admin.categories.*')">
             <x-admin.nav-item label="Categories" icon="category" :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')" />
             <x-admin.nav-item label="Products" icon="product" :disabled="true" />
-        </div>
+        </x-admin.nav-group>
 
-        <div class="admin-nav-group">
-            <p class="admin-nav-group__label">Operations</p>
+        <x-admin.nav-group id="operations" label="Operations">
             <x-admin.nav-item label="Orders" icon="order" :disabled="true" />
             <x-admin.nav-item label="Payments & Refunds" icon="payment" :disabled="true" accessible-label="Payments and Refunds — unavailable" />
             <x-admin.nav-item label="Delivery Assignments" icon="assignment" :disabled="true" />
-        </div>
+        </x-admin.nav-group>
     </nav>
 </aside>

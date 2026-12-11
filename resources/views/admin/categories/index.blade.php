@@ -86,8 +86,8 @@
                             <x-admin.table-heading label="Name" column="name" min-width="150" default-sort="asc" />
                             <x-admin.table-heading label="Description" column="description" min-width="240" />
                             <x-admin.table-heading label="Status" column="status" min-width="112" />
-                            <x-admin.table-heading label="Updated" column="updated" type="number" min-width="138" />
-                            <x-admin.table-heading label="Actions" column="actions" :sortable="false" min-width="100" />
+                            <x-admin.table-heading label="Updated" column="updated" type="number" min-width="160" />
+                            <x-admin.table-heading label="Actions" column="actions" :sortable="false" min-width="160" />
                         </tr>
                     </thead>
                     <tbody>
