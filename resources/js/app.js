@@ -1,5 +1,152 @@
 import './theme.js';
 
+const initializeYangonClock = () => {
+    const clocks = [...document.querySelectorAll('[data-yangon-clock]')];
+    if (!clocks.length) return;
+
+    const timeFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Yangon',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+    });
+    const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Yangon',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    });
+    const isoDateFormatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Yangon',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    });
+
+    const render = () => {
+        const now = new Date();
+        const isoDate = Object.fromEntries(
+            isoDateFormatter.formatToParts(now).map(({ type, value }) => [type, value]),
+        );
+
+        clocks.forEach((clock) => {
+            const time = clock.querySelector('[data-yangon-clock-time]');
+            const date = clock.querySelector('[data-yangon-clock-date]');
+
+            if (time) {
+                time.textContent = timeFormatter.format(now);
+                time.dateTime = now.toISOString();
+            }
+
+            if (date) {
+                date.textContent = dateFormatter.format(now);
+                date.dateTime = `${isoDate.year}-${isoDate.month}-${isoDate.day}`;
+            }
+        });
+
+        window.setTimeout(render, 60_000 - (Date.now() % 60_000));
+    };
+
+    render();
+};
+
+const initializeNotificationMenus = () => {
+    document.querySelectorAll('[data-notification-menu]').forEach((menu) => {
+        const button = menu.querySelector('[data-notification-toggle]');
+        const panel = menu.querySelector('[data-notification-panel]');
+        const profileMenu = menu.parentElement?.querySelector('.portal-profile-menu');
+
+        if (!(button instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) return;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let closeTimeout = null;
+        const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+
+        const hidePanel = () => {
+            panel.hidden = true;
+            panel.inert = false;
+            panel.dataset.state = 'closed';
+            panel.removeAttribute('aria-hidden');
+            closeTimeout = null;
+        };
+
+        const close = (restoreFocus = false, immediate = false) => {
+            if (!isOpen()) return;
+
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-label', 'Open notifications');
+            button.title = 'Open notifications';
+            panel.dataset.state = 'closing';
+            panel.inert = true;
+            panel.setAttribute('aria-hidden', 'true');
+
+            if (closeTimeout !== null) window.clearTimeout(closeTimeout);
+
+            if (immediate || prefersReducedMotion.matches) {
+                hidePanel();
+            } else {
+                closeTimeout = window.setTimeout(hidePanel, 160);
+            }
+
+            if (restoreFocus) button.focus();
+        };
+
+        const open = () => {
+            if (isOpen()) return;
+
+            if (closeTimeout !== null) {
+                window.clearTimeout(closeTimeout);
+                closeTimeout = null;
+            }
+
+            if (profileMenu instanceof HTMLDetailsElement) profileMenu.open = false;
+
+            panel.hidden = false;
+            panel.inert = false;
+            panel.removeAttribute('aria-hidden');
+            button.setAttribute('aria-expanded', 'true');
+            button.setAttribute('aria-label', 'Close notifications');
+            button.title = 'Close notifications';
+
+            window.requestAnimationFrame(() => {
+                if (isOpen()) panel.dataset.state = 'open';
+            });
+        };
+
+        button.addEventListener('click', () => {
+            if (isOpen()) {
+                close();
+            } else {
+                open();
+            }
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            if (isOpen() && !menu.contains(event.target)) close();
+        });
+
+        document.addEventListener('focusin', (event) => {
+            if (isOpen() && !menu.contains(event.target)) close();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && isOpen()) {
+                event.preventDefault();
+                close(true);
+            }
+        });
+
+        if (profileMenu instanceof HTMLDetailsElement) {
+            profileMenu.addEventListener('toggle', () => {
+                if (profileMenu.open) close(false, true);
+            });
+        }
+    });
+};
+
+initializeYangonClock();
+initializeNotificationMenus();
+
 document.querySelectorAll('[data-dialog-open]').forEach((button) => {
     button.addEventListener('click', () => {
         const dialog = document.getElementById(button.dataset.dialogOpen);

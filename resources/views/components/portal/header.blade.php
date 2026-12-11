@@ -25,11 +25,21 @@
         </div>
 
         <div class="portal-header__actions">
+            @if ($admin)
+                <x-portal.yangon-clock />
+                <span class="portal-header__separator" aria-hidden="true"></span>
+            @endif
+
             <button class="portal-icon-button portal-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
                 <span class="portal-theme-toggle__moon"><x-admin.icon name="moon" size="19" /></span>
                 <span class="portal-theme-toggle__sun"><x-admin.icon name="sun" size="19" /></span>
                 <span class="sr-only" data-theme-toggle-label>Dark mode</span>
             </button>
+
+            @if ($admin)
+                <x-portal.notification-menu />
+                <span class="portal-header__separator" aria-hidden="true"></span>
+            @endif
 
             <details class="portal-profile-menu">
                 <summary aria-label="Open profile menu">

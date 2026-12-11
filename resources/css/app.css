@@ -389,6 +389,151 @@ button:focus-visible {
     color: var(--danger);
 }
 
+.portal-header--admin .portal-header__actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+}
+
+.portal-header--admin .portal-icon-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.portal-header--admin .portal-icon-button:hover {
+    border-color: var(--admin-interactive-border);
+    background: var(--admin-hover-surface);
+    color: var(--text);
+}
+
+.portal-header--admin .portal-theme-toggle,
+.portal-header--admin .portal-notification-button {
+    border-radius: 9px;
+}
+
+.portal-header__separator {
+    width: 1px;
+    height: 26px;
+    flex: 0 0 1px;
+    background: var(--admin-interactive-border);
+}
+
+.portal-yangon-clock {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 9px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.portal-yangon-clock > svg {
+    flex: 0 0 auto;
+}
+
+.portal-yangon-clock__values {
+    display: grid;
+    gap: 1px;
+}
+
+.portal-yangon-clock__time {
+    display: inline-block;
+    min-width: 8ch;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.portal-yangon-clock__date-line {
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.25;
+}
+
+.portal-yangon-clock__date {
+    display: inline-block;
+    min-width: 17ch;
+    font-variant-numeric: tabular-nums;
+}
+
+.portal-notification-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.portal-notification-panel {
+    position: absolute;
+    z-index: 60;
+    top: calc(100% + 10px);
+    right: 0;
+    display: grid;
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(480px, calc(100dvh - var(--portal-header-height) - 24px));
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--admin-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease, visibility 160ms;
+}
+
+.portal-notification-panel[data-state='open'] {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.portal-notification-panel[hidden] {
+    display: none;
+}
+
+.portal-notification-panel__header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.portal-notification-panel__header h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.portal-notification-panel__empty {
+    display: grid;
+    min-height: 176px;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 20px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.portal-notification-panel__empty-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+.portal-notification-panel__empty p {
+    margin: 0;
+    font-size: 13px;
+}
+
 .brand-logo {
     display: inline-flex;
     width: 112px;
@@ -2002,45 +2147,66 @@ a.portal-nav__item:hover {
 /* Dedicated AgriMarket admin system */
 :root[data-app-shell='admin'] {
     color-scheme: light;
-    --page: #f5f6f2;
+    --page: #f7f7f5;
     --surface: #ffffff;
-    --surface-muted: #f5f6f2;
-    --surface-selected: #edf1ea;
+    --surface-muted: #f1f2f0;
+    --surface-selected: #e0f0e4;
     --elevated-surface: #ffffff;
-    --action: #245c38;
-    --action-hover: #19472c;
+    --action: #15803d;
+    --action-hover: #166534;
     --on-action: #ffffff;
-    --accent: #15803d;
+    --accent: #166534;
     --on-accent: #ffffff;
-    --text: #17291f;
-    --text-muted: #64748b;
-    --border: #e2e8e0;
+    --text: #18181b;
+    --text-muted: #52525b;
+    --text-subtle: #71717a;
+    --text-disabled: #a1a1aa;
+    --border: #e2e5e2;
     --danger: #dc2626;
-    --focus: #245c38;
-    --brand-deep-forest: #142e20;
-    --brand-forest: #245c38;
+    --focus: #16a34a;
+    --brand-deep-forest: #18181b;
+    --brand-forest: #166534;
     --brand-natural: #15803d;
-    --admin-sidebar: #142e20;
-    --admin-sidebar-active: #3d6945;
-    --admin-sidebar-active-text: #ffffff;
-    --admin-sidebar-text: #e8efe9;
-    --admin-sidebar-muted: #aab9ad;
-    --admin-disabled-opacity: 0.58;
-    --admin-sidebar-hover: rgb(255 255 255 / 8%);
-    --admin-sidebar-hover-text: #ffffff;
-    --admin-sidebar-edge: rgb(255 255 255 / 7%);
-    --admin-sidebar-border: rgb(255 255 255 / 9%);
-    --admin-header-surface: #ffffff;
-    --admin-table-header: #f5f6f2;
-    --admin-input-surface: #ffffff;
-    --admin-hover-surface: #edf1ea;
-    --admin-interactive-border: #d6ddd5;
-    --admin-overlay: rgb(15 23 42 / 42%);
-    --modal-backdrop: rgb(18 43 30 / 55%);
+    --admin-sidebar: #f1f2f0;
+    --admin-sidebar-active: #e0f0e4;
+    --admin-sidebar-active-text: #166534;
+    --admin-sidebar-text: #52525b;
+    --admin-sidebar-muted: #71717a;
+    --admin-disabled-opacity: 1;
+    --admin-sidebar-hover: #e9ece9;
+    --admin-sidebar-hover-text: #18181b;
+    --admin-sidebar-edge: #e2e5e2;
+    --admin-sidebar-border: #e2e5e2;
+    --admin-header-surface: #fafaf9;
+    --admin-table-header: #f1f3f2;
+    --admin-table-separator: #e8ebe8;
+    --admin-input-surface: #fafafa;
+    --admin-hover-surface: #e9ece9;
+    --admin-interactive-border: #ccd3ce;
+    --admin-primary-button-bg: #fafcfa;
+    --admin-primary-button-hover: #f0fdf4;
+    --admin-primary-button-text: #166534;
+    --admin-primary-button-border: #16a34a;
+    --admin-primary-glow: rgb(22 163 74 / 6%);
+    --admin-primary-glow-hover: rgb(22 163 74 / 12%);
+    --admin-primary-glow-focus: rgb(22 163 74 / 18%);
+    --admin-status-success: #166534;
+    --admin-status-success-surface: #e7f5ea;
+    --admin-status-warning: #a16207;
+    --admin-status-error: #dc2626;
+    --admin-status-info: #2563eb;
+    --admin-overlay: rgb(24 24 27 / 42%);
+    --modal-backdrop: rgb(24 24 27 / 42%);
+    --shadow: 0 8px 24px rgb(24 24 27 / 6%);
+    --admin-shadow: 0 2px 8px rgb(24 24 27 / 4%);
+    --toast-shadow: 0 6px 20px rgb(24 24 27 / 8%);
+    --toast-success: #166534;
+    --toast-error: #dc2626;
+    --toast-warning: #a16207;
+    --toast-info: #2563eb;
     --admin-sidebar-width: 250px;
     --admin-sidebar-collapsed-width: 112px;
     --admin-header-height: 64px;
-    --admin-shadow: 0 8px 24px rgb(20 46 32 / 5%);
 }
 
 :root[data-app-shell='admin'][data-theme='dark'] {
@@ -2399,6 +2565,55 @@ a.portal-nav__item:hover {
     color: var(--on-action);
 }
 
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary {
+    border-color: var(--admin-primary-button-border);
+    background: var(--admin-primary-button-bg);
+    color: var(--admin-primary-button-text);
+    box-shadow: 0 0 0 2px var(--admin-primary-glow);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:hover {
+    border-color: var(--action-hover);
+    background: var(--admin-primary-button-hover);
+    color: var(--admin-primary-button-text);
+    box-shadow: 0 0 0 3px var(--admin-primary-glow-hover);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 2px var(--admin-primary-glow);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 2px var(--admin-primary-glow-focus);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--quiet {
+    border-color: var(--admin-interactive-border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--quiet:hover {
+    border-color: var(--border);
+    background: var(--admin-hover-surface);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button:disabled,
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button[aria-disabled='true'],
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button[aria-busy='true'] {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-disabled);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+}
+
 :root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary {
     border-color: var(--admin-primary-button-border);
     background: var(--admin-primary-button-bg);
@@ -2638,6 +2853,11 @@ a.portal-nav__item:hover {
     vertical-align: middle;
 }
 
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .ui-table th,
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .ui-table td {
+    border-bottom-color: var(--admin-table-separator);
+}
+
 .admin-body .ui-table thead th {
     height: 44px;
     background: var(--admin-table-header);
@@ -2697,6 +2917,11 @@ a.portal-nav__item:hover {
 .admin-status-badge--active {
     background: color-mix(in srgb, var(--accent) 11%, var(--surface));
     color: var(--accent);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-status-badge--active {
+    background: var(--admin-status-success-surface);
+    color: var(--admin-status-success);
 }
 
 .admin-status-badge--inactive {
@@ -3193,6 +3418,36 @@ a.portal-nav__item:hover {
 
     .admin-dashboard-card__link {
         margin-left: 60px;
+    }
+}
+
+@media (max-width: 900px) {
+    .portal-header--admin .portal-header__actions {
+        gap: 10px;
+    }
+
+    .portal-yangon-clock {
+        gap: 7px;
+    }
+
+    .portal-yangon-clock__time {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .portal-header--admin .portal-yangon-clock,
+    .portal-header--admin .portal-header__separator {
+        display: none;
+    }
+
+    .portal-header--admin .portal-notification-panel {
+        position: fixed;
+        top: calc(var(--portal-header-height) + 8px);
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-height: calc(100dvh - var(--portal-header-height) - 24px);
     }
 }
 
