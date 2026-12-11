@@ -10,6 +10,11 @@
         'verification-link-sent' => ['variant' => 'success', 'title' => 'Verification link sent', 'message' => 'Check your email for the verification link.'],
         'Category created.' => ['variant' => 'success', 'title' => 'Category created', 'message' => 'The new category was saved.'],
         'Category updated.' => ['variant' => 'success', 'title' => 'Category updated', 'message' => 'Your category changes were saved.'],
+        'user-deactivated' => ['variant' => 'warning', 'title' => 'Account deactivated', 'message' => 'The account was suspended and can be reactivated later.'],
+        'user-reactivated' => ['variant' => 'success', 'title' => 'Account reactivated', 'message' => 'The account can access its protected portal again.'],
+        'delivery-agent-created' => ['variant' => 'success', 'title' => 'Delivery Agent created', 'message' => 'The new agent account is ready for sign-in.'],
+        'delivery-agent-updated' => ['variant' => 'success', 'title' => 'Delivery Agent updated', 'message' => 'The agent account changes were saved.'],
+        'delivery-agent-email-updated' => ['variant' => 'warning', 'title' => 'Email updated', 'message' => 'The agent must verify the new email address.'],
         'Password updated. You can sign in now.' => ['variant' => 'success', 'title' => 'Password updated', 'message' => 'You can now sign in with your new password.'],
         'If an account matches that email, a password reset link has been sent.' => ['variant' => 'info', 'title' => 'Password reset request received', 'message' => 'If an account matches that email, a password reset link has been sent.'],
     ];

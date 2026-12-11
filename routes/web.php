@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DeliveryAgentController as AdminDeliveryAgentController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -60,5 +62,9 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
 
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
         Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
+        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
+        Route::post('delivery-agents', [AdminDeliveryAgentController::class, 'store'])->name('delivery-agents.store');
+        Route::put('delivery-agents/{deliveryAgent}', [AdminDeliveryAgentController::class, 'update'])->name('delivery-agents.update');
     });
 });

@@ -89,6 +89,11 @@
     color: var(--text-muted);
 }
 
+.admin-status-badge--suspended {
+    background: color-mix(in srgb, var(--admin-status-error) 12%, var(--surface));
+    color: var(--admin-status-error);
+}
+
 .admin-table-action {
     display: inline-flex;
     min-height: 34px;

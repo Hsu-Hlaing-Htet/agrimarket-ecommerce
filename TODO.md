@@ -140,6 +140,20 @@ That refinement review describes the prior theme scope. The confirmed 2026-12-10
 
 **Known verification gap:** Rendered Light Mode appearance and Dark Mode regression have not been visually confirmed in an authenticated Admin session.
 
+### Admin User Management
+**Status:** IMPLEMENTED — AWAITING OWNER MANUAL REVIEW
+
+- [x] Add server-side search, role/status filters, pagination, account details and activate/deactivate actions for Customer, Farmer and Delivery Agent accounts.
+- [x] Add Admin-only Delivery Agent create/view/edit modals using the shared modal, form, table, alert icon and toast components. Agent creation is not exposed through public registration; role changes and hard deletion are prohibited.
+- [x] Deactivation sets the existing account status to SUSPENDED; reactivation restores ACTIVE. Existing account middleware blocks login and protected requests for suspended users; Delivery Agents are set offline when suspended.
+- [ ] Phase 10: implement and verify the active-assignment guard before deactivating a Delivery Agent, using the approved active predicate (`ended_at IS NULL` and status `PENDING`/`ACCEPTED`). No assignment table or placeholder model was added in this feature.
+
+**Changed files:** Admin User and Delivery Agent controllers/requests, `routes/web.php`, `app/Models/User.php`, Admin user-management Blade view, sidebar navigation, toast feedback, Admin CSS aggregator/status styles, `BUSINESS_LOGIC.md`, and this section.
+
+**Run and review:** With the existing users migration applied, run `php artisan serve` and `npm run dev`, then sign in as Admin and open `/admin/users`. Use the sidebar role links or role/status filters; search by name, email or phone; open account details; create/edit Delivery Agents; deactivate and reactivate accounts. Confirm a suspended account cannot sign in or continue a protected portal request. Review the page and modals in Light/Dark themes and narrow viewports.
+
+**Known limitation:** Delivery assignment schema and active-assignment validation remain deferred to Phase 10. Customer/Farmer account fields are viewable and their access can be suspended/reactivated; only Delivery Agent account details are editable here. Owner manual review is pending.
+
 ### Shared error-page redesign
 **Status:** IMPLEMENTED — AWAITING OWNER MANUAL REVIEW
 
