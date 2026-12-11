@@ -1,4 +1,5 @@
 @php
+    $toastDefaults = config('toasts.variants');
     $notifications = [];
     $statusMessages = [
         'signed-out' => ['variant' => 'info', 'title' => 'Signed out', 'message' => 'You have signed out.'],
@@ -18,21 +19,24 @@
     if (is_string($status) && trim($status) !== '') {
         $notifications[] = $statusMessages[$status] ?? [
             'variant' => 'info',
-            'title' => 'Information',
+            'title' => $toastDefaults['info']['title'],
             'message' => $status,
         ];
     }
 
     foreach ([
-        'success' => ['variant' => 'success', 'title' => 'Success'],
-        'error' => ['variant' => 'error', 'title' => 'Something went wrong'],
-        'warning' => ['variant' => 'warning', 'title' => 'Please note'],
-        'info' => ['variant' => 'info', 'title' => 'Information'],
+        'success' => ['variant' => 'success'],
+        'error' => ['variant' => 'error'],
+        'warning' => ['variant' => 'warning'],
+        'info' => ['variant' => 'info'],
     ] as $sessionKey => $notificationDefaults) {
         $message = session($sessionKey);
 
         if (is_string($message) && trim($message) !== '') {
-            $notifications[] = array_merge($notificationDefaults, ['message' => $message]);
+            $notifications[] = array_merge($notificationDefaults, [
+                'title' => $toastDefaults[$notificationDefaults['variant']]['title'],
+                'message' => $message,
+            ]);
         }
     }
 
@@ -52,7 +56,7 @@
     }
 @endphp
 
-<div class="toast-stack" data-toast-container aria-label="Notifications">
+<div class="toast-stack" data-toast-container data-toast-defaults='@json($toastDefaults)' aria-label="Notifications">
     @foreach ($uniqueNotifications as $notification)
         <x-toast
             :variant="$notification['variant']"
@@ -61,3 +65,7 @@
         />
     @endforeach
 </div>
+
+@foreach (array_keys($toastDefaults) as $variant)
+    <template data-toast-icon-template="{{ $variant }}"><x-toast-icon :variant="$variant" /></template>
+@endforeach
