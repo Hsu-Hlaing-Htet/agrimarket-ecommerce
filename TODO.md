@@ -140,6 +140,19 @@ That refinement review describes the prior theme scope. The confirmed 2026-12-10
 
 **Known verification gap:** Rendered Light Mode appearance and Dark Mode regression have not been visually confirmed in an authenticated Admin session.
 
+### Shared error-page redesign
+**Status:** IMPLEMENTED — AWAITING OWNER MANUAL REVIEW
+
+**Changed files:** `resources/views/errors/{403,404,419,429,500,503,page}.blade.php`, `resources/css/app.css`, `resources/js/app.js`, `resources/js/features/error-page.js`, and this `TODO.md` entry. No routes, exception handling, authentication, authorization, database schema, business logic, dependencies or logo assets changed.
+
+**Expected behavior:** All six Laravel error views use one responsive, branded Blade page with Spotlight-style pointer illumination. Public/authentication errors remain Light Mode; portal errors restore the existing saved Light/Dark preference. Actions use same-origin browser history when available and fall back to AgriMarket navigation; 500/503 never look up authenticated user data, and failed POST requests are not retried.
+
+**Verification:** `npm run build` completed successfully. A production-mode in-process Laravel exception-rendering check returned the expected HTTP codes for 403, 404, 419, 429, 500 and 503, rendered the matching pages, and found no stack/database/framework details. It also confirmed portal theme scope and that a POST 500 does not offer a retry. The running app returned HTTP 404 and 419 for real requests. Automated suites were not run. Visual browser checks could not be completed because the Playwright browser was occupied and the local Computer Use window could not be bound; owner manual review remains pending.
+
+**Run and review:** Start the app with `php artisan serve` and, when needed, Vite with `npm run dev`. Check a not-found URL, a cross-role portal denial, expired-session/rate-limit responses, and controlled local 500/503 responses. Review public Light Mode, each portal's saved Light and Dark themes, mobile/tablet/desktop widths, keyboard focus, back-navigation fallback, and the OS reduced-motion preference.
+
+**Known limitation:** Responsive and theme behavior has implementation-level CSS/Blade coverage but still needs owner visual review in a functioning browser.
+
 ## Phase 05 — Farmer KYC
 - [ ] NRC normalization/cross-farmer uniqueness, one private PDF max 5 MB, manual review/reject reason, resubmit, current status and selling eligibility; notification.
 
@@ -208,3 +221,4 @@ Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in pr
 
 2026-12-10 | Admin neutral charcoal Dark Mode refinement | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner approved the neutral charcoal Admin theme refinement using the supplied dashboard image | `resources/css/app.css`, `resources/views/layouts/admin.blade.php`, `TODO.md`; ignored generated `public/build/*` refreshed | Browser rendering/computed styles reviewed; owner manual review pending | Vite development CSS was confirmed loaded; `npm run build` and `git diff --check` completed; no automated tests, staging, commit or push performed
 2026-12-11 | Admin Light Mode visual refinement | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner approved the Admin Light Mode refinement using the supplied dashboard reference | `resources/css/app.css`, `TODO.md`; ignored generated `public/build/*` refreshed | Awaiting owner | Build succeeded; authenticated browser verification is pending because no local demo Admin credentials are configured; no automated tests or Git operations run
+2026-12-11 | Shared error-page redesign | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner requested a shared branded redesign of all six Laravel error pages | `resources/views/errors/*`, `resources/css/app.css`, `resources/js/app.js`, `resources/js/features/error-page.js`, `TODO.md`; ignored `public/build/*` refreshed | Awaiting owner | Native exception statuses and production-safe content checked; browser visual review remains pending because the browser session was unavailable; no test suite or Git operations run
