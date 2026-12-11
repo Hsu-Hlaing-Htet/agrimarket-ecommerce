@@ -66,11 +66,12 @@
                     </thead>
                     <tbody>
                         @foreach ($categories as $category)
+                            @php($updatedAt = $category->updated_at->copy()->setTimezone(config('app.timezone')))
                             <tr>
                                 <th scope="row">{{ $category->name }}</th>
                                 <td class="admin-category-description">{{ $category->description ?: '—' }}</td>
                                 <td><x-admin.status-badge :status="$category->status" /></td>
-                                <td><time datetime="{{ $category->updated_at->toAtomString() }}">{{ $category->updated_at->format('M j, Y') }}</time></td>
+                                <td><time datetime="{{ $updatedAt->toAtomString() }}">{{ $updatedAt->format('d M Y') }}</time></td>
                                 <td>
                                     <a class="admin-table-action" href="{{ route('admin.categories.edit', $category) }}" aria-label="Edit {{ $category->name }}">
                                         <x-admin.icon name="edit" size="16" /><span>Edit</span>
