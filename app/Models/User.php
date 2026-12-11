@@ -21,6 +21,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const ROLE_DELIVERY_AGENT = 'DELIVERY_AGENT';
 
+    public const MANAGEABLE_ROLES = [
+        self::ROLE_CUSTOMER,
+        self::ROLE_FARMER,
+        self::ROLE_DELIVERY_AGENT,
+    ];
+
     public const STATUS_ACTIVE = 'ACTIVE';
 
     public const STATUS_SUSPENDED = 'SUSPENDED';

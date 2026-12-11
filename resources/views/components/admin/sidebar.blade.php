@@ -16,10 +16,10 @@
         </div>
 
         <x-admin.nav-group id="user-management" label="User Management">
-            <x-admin.nav-item label="Customers" icon="users" :disabled="true" />
-            <x-admin.nav-item label="Farmers" icon="farmer" :disabled="true" />
+            <x-admin.nav-item label="Customers" icon="users" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_CUSTOMER])" :active="request()->routeIs('admin.users.*') && request()->query('role') === \App\Models\User::ROLE_CUSTOMER" />
+            <x-admin.nav-item label="Farmers" icon="farmer" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_FARMER])" :active="request()->routeIs('admin.users.*') && request()->query('role') === \App\Models\User::ROLE_FARMER" />
             <x-admin.nav-item label="Farmer KYC" icon="kyc" :disabled="true" />
-            <x-admin.nav-item label="Delivery Agents" icon="delivery" :disabled="true" />
+            <x-admin.nav-item label="Delivery Agents" icon="delivery" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_DELIVERY_AGENT])" :active="request()->routeIs('admin.users.*') && request()->query('role') === \App\Models\User::ROLE_DELIVERY_AGENT" />
         </x-admin.nav-group>
 
         <x-admin.nav-group id="catalog" label="Catalog" :active="request()->routeIs('admin.categories.*')">
