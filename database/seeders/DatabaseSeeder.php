@@ -3,24 +3,22 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         if (! app()->environment('local')) {
-            return;
+            throw new RuntimeException('Demo seeders are restricted to the local environment.');
         }
 
-        $this->call(CategorySeeder::class);
-
-        if (filter_var(config('agrimarket.seed_demo_users'), FILTER_VALIDATE_BOOL)) {
-            $this->call([
-                AdminSeeder::class,
-                CustomerSeeder::class,
-                FarmerSeeder::class,
-                DeliveryAgentSeeder::class,
-            ]);
-        }
+        $this->call([
+            AdminSeeder::class,
+            CategorySeeder::class,
+            CustomerSeeder::class,
+            FarmerSeeder::class,
+            DeliveryAgentSeeder::class,
+        ]);
     }
 }

@@ -29,8 +29,8 @@ class UserFactory extends Factory
             'last_name' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => '+959'.fake()->numerify('########'),
-            'address' => fake()->address(),
-            'township' => fake()->city(),
+            'address' => 'No. '.fake()->buildingNumber().', '.fake()->streetName().' Demo Street, Yangon',
+            'township' => 'Kamayut',
             'role' => User::ROLE_CUSTOMER,
             'account_status' => User::STATUS_ACTIVE,
             'selling_enabled' => null,
@@ -48,6 +48,37 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function farmer(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_FARMER,
+            'selling_enabled' => false,
+            'is_online' => null,
+        ]);
+    }
+
+    public function deliveryAgent(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_DELIVERY_AGENT,
+            'address' => null,
+            'township' => null,
+            'selling_enabled' => null,
+            'is_online' => false,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_ADMIN,
+            'address' => null,
+            'township' => null,
+            'selling_enabled' => null,
+            'is_online' => null,
         ]);
     }
 }
