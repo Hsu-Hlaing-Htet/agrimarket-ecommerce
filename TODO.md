@@ -1,9 +1,9 @@
 # TODO.md — AgriMarket feature roadmap
 
-Updated 2026-12-10. Phase 01 Laravel setup is implemented and awaiting owner manual review. Laravel 13.11 application skeleton / Laravel Framework 13.46.0, PHP 8.4.20, Composer 2.10.2, Node 24.14.0, npm 11.9.0 and MySQL 8.0.45 were present during setup. The original documentation, Git directory and `public/images/brand/logo.png` were preserved. No business migrations were run. Git remains owner-controlled.
+Updated 2026-12-11. Phase 01 Laravel setup is implemented and awaiting owner manual review. Laravel 13.11 application skeleton / Laravel Framework 13.46.0, PHP 8.4.20, Composer 2.10.2, Node 24.14.0, npm 11.9.0 and MySQL 8.0.45 were present during setup. The original documentation, Git directory and `public/images/brand/logo.png` were preserved. No business migrations were run. Git remains owner-controlled. This file is primarily the feature roadmap and implementation checklist. Treat AGENTS.md, REQUIREMENTS.md, BUSINESS_LOGIC.md and TODO.md as read-only during normal development; update them only when the owner explicitly requests a documentation change. Do not use TODO.md as an automatic implementation or progress log.
 
 ## Mandatory feature gate
-For every independent feature (even within a phase): obtain owner approval of plan → implement → update this file with actual changed files/run instructions/expected behavior/known limitations → mark IMPLEMENTED — AWAITING OWNER MANUAL REVIEW → stop. Owner personally tests, reports bugs or acceptance, then handles Git manually. Record owner-reported outcome only. Wait for explicit next-feature approval. No automated test code, suites, dedicated test DB, CI testing jobs or automatic staging/commit/push. Preserve existing/generated tests. Ordinary authorized app setup/build/run is allowed. Do not claim passing tests.
+For every independent feature (even within a phase): obtain owner approval of the plan where required → implement only the approved task → report actual changes, verification results, known limitations and run instructions in the final chat response → stop for owner manual review and wait for further instructions. Do not automatically update documentation, task statuses or progress records; do so only when the owner explicitly requests a documentation change. The owner personally reviews the feature, reports bugs or acceptance, and handles Git manually. Wait for explicit approval before starting another feature, even inside one phase. No automated test code, suites, dedicated test DB, CI testing jobs or automatic staging/commit/push. Preserve existing/generated tests. Ordinary authorized app setup/build/run is allowed. Do not claim passing tests.
 
 **Feature-based implementation:** Preserve the selected 16-table ERD. Do not implement all tables in one migration batch. Add each migration, Eloquent model/relationship, controller, business logic and corresponding page alongside its approved feature, in dependency order. Use the existing approved design system and improve the UI progressively; the owner reviews and requests refinements during manual testing.
 
@@ -129,6 +129,17 @@ That refinement review describes the prior theme scope. The confirmed 2026-12-10
 
 **Known scope limit:** The existing Dashboard remains its current category-management overview; reference-only analytics and sample figures were not introduced.
 
+### Admin Light Mode visual refinement
+**Status:** IMPLEMENTED — AWAITING OWNER MANUAL REVIEW
+
+**Changed files:** `resources/css/app.css` and this `TODO.md` entry; ignored `public/build/*` refreshed. No route, controller, schema, authentication, authorization, business logic, package, or logo changes.
+
+**Build and verification:** `npm run build` completed successfully. Browser visual verification is pending: `/admin` redirects to `/login`, and no local demo Admin credentials are configured in `.env`. No account or database changes were made, and no automated tests were run. Owner manual review has not occurred.
+
+**Run and review:** Start Vite with `npm run dev` and Laravel with `php artisan serve`, then sign in locally and review `/admin`, `/admin/categories`, and category create/edit pages in Light Mode, Dark Mode, and responsive widths. Light Mode should use neutral surfaces, dark readable text, subtle green active-navigation highlights, outlined green primary actions, and soft neutral table separators. Dark Mode and existing sidebar/theme behavior should remain unchanged.
+
+**Known verification gap:** Rendered Light Mode appearance and Dark Mode regression have not been visually confirmed in an authenticated Admin session.
+
 ## Phase 05 — Farmer KYC
 - [ ] NRC normalization/cross-farmer uniqueness, one private PDF max 5 MB, manual review/reject reason, resubmit, current status and selling eligibility; notification.
 
@@ -181,7 +192,7 @@ Date | Phase/feature | Status | Approval reference | Changed files | Owner-repor
 ---|---|---|---|---|---|---
 2026-12-09 | Documentation | Updated | Owner asked to directly apply consolidated decisions | AGENTS.md, REQUIREMENTS.md, BUSINESS_LOGIC.md, TODO.md | Not run | Codex Phase 00 review and Phase 01 plan/approval outstanding
 
-Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in progress; its account/users migration slice is integrated with Phase 03 Authentication. Phase 03 authentication and role-portal foundation are implemented and awaiting owner manual review. Phase 04's Admin neutral dark theme refinement is implemented and awaiting owner manual review; other Phase 04 work remains pending. Phase 07 public website foundation is implemented and awaiting owner manual review; database-backed marketplace operations remain unimplemented. Phases 05–06 and 08–16 have not started. Keep generated Laravel test files unchanged; no automated tests were authored or run. No Git staging, commit or push was performed.
+Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in progress; its account/users migration slice is integrated with Phase 03 Authentication. Phase 03 authentication and role-portal foundation are implemented and awaiting owner manual review. Phase 04's Admin neutral dark theme and Light Mode refinements are implemented and awaiting owner manual review; Light Mode browser verification remains pending, and other Phase 04 work remains pending. Phase 07 public website foundation is implemented and awaiting owner manual review; database-backed marketplace operations remain unimplemented. Phases 05–06 and 08–16 have not started. Keep generated Laravel test files unchanged; no automated tests were authored or run. No Git staging, commit or push was performed.
 
 2026-12-10 | Phase 01 setup and shared design foundation | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner explicitly authorized retry and completion of Phase 01 | Laravel scaffold/configuration, `.env.example`, Vite/Tailwind setup, shared Blade/CSS/JS foundation, `TODO.md` | Awaiting owner | No migrations or automated tests run; local MySQL database credentials must be configured before database-backed features
 
@@ -196,3 +207,4 @@ Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in pr
 2026-12-10 | Public Light-only / authenticated portal theme split | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner confirmed theme separation by authentication boundary | `resources/views/layouts/app.blade.php`, `resources/views/layouts/portal.blade.php`, `resources/js/theme.js`, AGENTS.md, REQUIREMENTS.md, BUSINESS_LOGIC.md, TODO.md, built `public/build/*` | Awaiting owner | Visual behavior, persisted theme across logout/login and no-flash behavior await owner manual review; no tests or Git operations run
 
 2026-12-10 | Admin neutral charcoal Dark Mode refinement | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner approved the neutral charcoal Admin theme refinement using the supplied dashboard image | `resources/css/app.css`, `resources/views/layouts/admin.blade.php`, `TODO.md`; ignored generated `public/build/*` refreshed | Browser rendering/computed styles reviewed; owner manual review pending | Vite development CSS was confirmed loaded; `npm run build` and `git diff --check` completed; no automated tests, staging, commit or push performed
+2026-12-11 | Admin Light Mode visual refinement | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner approved the Admin Light Mode refinement using the supplied dashboard reference | `resources/css/app.css`, `TODO.md`; ignored generated `public/build/*` refreshed | Awaiting owner | Build succeeded; authenticated browser verification is pending because no local demo Admin credentials are configured; no automated tests or Git operations run

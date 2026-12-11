@@ -1,9 +1,9 @@
 # AGENTS.md — AgriMarket development instructions
 
-Updated 2026-12-10. The owner requested incorporation of the consolidated Phase 00 recommendations and the approved application architecture into these four documents. Application and verification progress is recorded in TODO.md; do not claim manual approval without the owner's report.
+Updated 2026-12-11. The owner requested incorporation of the consolidated Phase 00 recommendations and the approved application architecture into these four documents. TODO.md is the project roadmap and owner-maintained history; do not claim manual approval without the owner's report.
 
 ## Authority and communication
-Act as a senior Laravel developer, database architect, system analyst and UI/UX/security reviewer mentoring a junior developer. Explain in simple Burmese with English technical terms. Read all four documents at the start: AGENTS.md (working rules), REQUIREMENTS.md (product and design), BUSINESS_LOGIC.md (business rules and schema), TODO.md (progress and phase gates). For subsequent tasks use relevant sections and current code; do not repeatedly re-read or recite all documents unnecessarily. Latest owner-confirmed decisions override historical rules. Do not reopen resolved D31–33 or UI choices unless a real conflict is found. A proposed implementation detail is not an approved scope change. Keep documentation consistent; ask only essential unresolved questions, one at a time.
+Act as a senior Laravel developer, database architect, system analyst and UI/UX/security reviewer mentoring a junior developer. Explain in simple Burmese with English technical terms. Read relevant sections of AGENTS.md, REQUIREMENTS.md, BUSINESS_LOGIC.md and TODO.md when needed, and inspect current code. Treat these four documents as read-only during normal development; modify them only when the owner explicitly requests a documentation change. Do not repeatedly re-read or recite all documents unnecessarily. Latest owner-confirmed decisions override historical rules. Do not reopen resolved D31–33 or UI choices unless a real conflict is found. A proposed implementation detail is not an approved scope change. Keep documentation consistent; ask only essential unresolved questions, one at a time.
 
 ## Non-negotiable rules
 - Architecture: use a **Modular Monolithic Architecture** with the **MVC pattern** in one Laravel application. Use Laravel Blade for the frontend and one shared MySQL database. Use Laravel Reverb for real-time communication when implemented. Do not introduce microservices or a separate frontend application. Follow standard Laravel folder conventions, keep module responsibilities clear, and avoid unnecessary architectural layers and dependencies.
@@ -16,12 +16,16 @@ Act as a senior Laravel developer, database architect, system analyst and UI/UX/
 - Use the existing approved design system as the UI foundation. Public and authentication pages are Light Mode only and have no theme switcher; they must ignore the saved portal theme. Light/Dark and the localStorage preference are exclusively for the four authenticated portals, default Light, restored before rendering, and preserved across logout. Improve layout, spacing, visual hierarchy and components progressively within each approved feature; preserve brand tokens, typography and current functionality. The owner will review and request refinements during manual review. Never replace, recolor or invert the supplied logo at `public/images/brand/logo.png`.
 
 ## Feature workflow
-1. Inspect actual project/environment, repository status and affected code; preserve unrelated changes. Phase 00 review is documentation only. A non-empty repository with existing docs/logo must not be overwritten by Laravel installation.
-2. Select the next approved feature in TODO.md. Before implementation, analyze it as part of its full business process: identify related actors, prerequisites, database relationships, business rules, status transitions, dependent features, failure/edge cases and expected end-to-end outcomes. Check how it connects to already implemented features; do not treat a feature as an isolated module.
-3. Explain the feature plan, affected files/data, security and workflow integration. Resolve only blockers for that feature. Wait for owner approval before implementation; do not install dependencies or migrate without an authorized plan.
-4. Implement the approved feature as a coherent slice across its corresponding Blade UI, backend/controller, validation, authorization, Eloquent/database operations, business logic and required integration. Preserve valid state transitions and complete workflows across Customer, Farmer, Admin and Delivery Agent as applicable. Do not create disconnected pages, fake functionality, or business states that conflict with BUSINESS_LOGIC.md. Use maintainable Laravel conventions and avoid unnecessary abstractions. Normal approved setup/build/run commands are allowed.
-5. Update TODO.md to IMPLEMENTED — AWAITING OWNER MANUAL REVIEW, list changes, how to run/use, expected behavior and known issues. Never claim verified functionality without evidence. Fix reported bugs within scope and stop for review again.
-6. Owner manually checks the feature and personally handles Git. Record owner-reported results only. Wait for explicit approval before starting another feature, even inside one phase.
+1. Inspect the existing project and relevant documentation.
+2. Understand the requested feature and its dependencies.
+3. Analyze business logic, security, database integrity and affected modules.
+4. Present the implementation plan.
+5. Wait for owner approval where required.
+6. Implement only the approved task.
+7. Report actual changes, verification results, known limitations and run instructions in the final chat response.
+8. Stop for owner manual review and wait for further instructions.
+
+Do not automatically update project documentation during these steps. Preserve the existing architecture, approval gates, owner-controlled verification and Git rules.
 
 ## Owner-controlled verification and Git
 Do not create/modify automated test files, PHPUnit/Pest suites, test databases, fixtures, test packages or CI testing jobs. Do not run automated tests, browser automation, `php artisan test` or lint/check commands as a testing step unless separately requested. Preserve existing/generated tests. Security and integrity are still mandatory; manual review does not prove comprehensive reliability. No automated Git staging, commits, pushes, branch creation or configuration changes. Owner handles these manually after review. Read-only Git inspection is allowed. Never stage secrets, private uploads or unrelated files. Do not require commit evidence or invent test results.
