@@ -1,4 +1,5 @@
 import './theme.js';
+import './features/error-page.js';
 import { initializeDialogs } from './features/dialogs.js';
 import { initializeNotificationMenus } from './features/notification-menus.js';
 import { initializeSidebars } from './features/sidebar.js';

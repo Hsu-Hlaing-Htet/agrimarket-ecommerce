@@ -5,6 +5,15 @@
         @case('dashboard')
             <rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>
             @break
+        @case('home')
+            <path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>
+            @break
+        @case('refresh')
+            <path d="M20 7v5h-5"/><path d="M4.93 9A8 8 0 0 1 18.5 5.5L20 7M4 17v-5h5"/><path d="M19.07 15A8 8 0 0 1 5.5 18.5L4 17"/>
+            @break
+        @case('login')
+            <path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+            @break
         @case('users')
             <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
             @break
