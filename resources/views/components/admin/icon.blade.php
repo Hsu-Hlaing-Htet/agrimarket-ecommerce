@@ -68,6 +68,9 @@
         @case('sort')
             <path d="m7 14 5 5 5-5"/><path d="m7 10 5-5 5 5"/>
             @break
+        @case('check')
+            <path d="m5 12 4 4L19 6"/>
+            @break
         @case('edit')
             <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
             @break

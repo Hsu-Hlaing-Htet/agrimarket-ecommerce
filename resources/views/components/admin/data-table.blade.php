@@ -12,14 +12,21 @@
     <div class="admin-table-footer admin-data-table__footer flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p>Showing {{ $from ?? 0 }}–{{ $to ?? 0 }} of {{ number_format($total) }}</p>
         <span class="admin-data-table__selection-status" data-table-selection-status aria-live="polite">No rows selected on this page.</span>
-        <label class="admin-data-table__page-size">
+        <div class="admin-data-table__page-size">
             <span>Rows per page</span>
-            <select aria-label="Rows per page" disabled title="Changing page size is not available yet.">
-                <option value="15" @selected((int) $perPage === 15)>15</option>
-                <option value="30" @selected((int) $perPage === 30)>30</option>
-                <option value="50" @selected((int) $perPage === 50)>50</option>
-            </select>
-        </label>
+            <x-admin.dropdown-select
+                id="data-table-page-size"
+                label="Rows per page"
+                :value="$perPage"
+                :options="[
+                    ['value' => 15, 'label' => '15'],
+                    ['value' => 30, 'label' => '30'],
+                    ['value' => 50, 'label' => '50'],
+                ]"
+                :disabled="true"
+                title="Changing page size is not available yet."
+            />
+        </div>
         {{ $pagination ?? '' }}
     </div>
 

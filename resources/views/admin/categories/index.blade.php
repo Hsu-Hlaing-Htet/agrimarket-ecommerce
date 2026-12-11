@@ -26,12 +26,17 @@
                     </div>
 
                     <div class="admin-category-toolbar-form__actions">
-                        <label class="sr-only" for="category-status">Filter by status</label>
-                        <select id="category-status" name="status">
-                            <option value="">All statuses</option>
-                            <option value="ACTIVE" @selected(($filters['status'] ?? '') === 'ACTIVE')>Active</option>
-                            <option value="INACTIVE" @selected(($filters['status'] ?? '') === 'INACTIVE')>Inactive</option>
-                        </select>
+                        <x-admin.dropdown-select
+                            id="category-status"
+                            name="status"
+                            label="Filter by status"
+                            :value="$filters['status'] ?? ''"
+                            :options="[
+                                ['value' => '', 'label' => 'All statuses'],
+                                ['value' => 'ACTIVE', 'label' => 'Active'],
+                                ['value' => 'INACTIVE', 'label' => 'Inactive'],
+                            ]"
+                        />
 
                         <x-button type="submit" variant="quiet">
                             <x-admin.icon name="filter" size="16" /> Filter
