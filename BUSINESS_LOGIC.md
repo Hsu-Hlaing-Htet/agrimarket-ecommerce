@@ -20,7 +20,7 @@ The application uses a Modular Monolithic Architecture, MVC, one Laravel/Blade a
 | D15 | Admin-editable fixed fee, Yangon supported townships, no distance/geocoding/coordinates of customer or farmer. |
 | D16 | Foreground GPS 5s target, 60s loss, private channels, latest location only under D33; prior basic history superseded. |
 | D17–18 | Crops only, kg, MMK, purchase min/step 0.25 kg; low available stock below 10 kg. |
-| D19–20 | Admin categories, deactivate rather than delete in use; 1–3 product photos, exactly one main, JPG/PNG/WebP max 2 MB each. |
+| D19–20 | Category lifecycle is ACTIVE/INACTIVE only; no delete, soft-delete or restore; future product creation/reassignment uses ACTIVE categories only. 1–3 product photos, exactly one main, JPG/PNG/WebP max 2 MB each. |
 | D21–22 | NRC KYC manual approval; one PDF max 5 MB containing both sides; resubmit after rejection; active/KYC/selling permission separate; suspended access denied including sessions. |
 | D23–24 | Contact inbox replaces disputes; delivered-item review once, required comment, rating 1–5, admin hide/restore only. |
 | D25–26 | Persistent cart grouped by farmer; favourites unique; no reserve in cart/favourites. |
@@ -48,7 +48,7 @@ Historical business table count 21 → 19 after D29–30 → 16 after D31–33 (
 - Only ACTIVE, KYC-approved, selling-enabled farmers may list/sell or receive new orders. Selling-disabled farmers can fulfill existing orders but cannot sell new products. Suspended users cannot access protected operations. KYC is identity review, not proof of farming.
 
 ## W03 — Products and inventory
-- Crops only: vegetables, fruits, grains, beans & pulses, spices, oilseed crops. No livestock, eggs/dairy, meat/fish, equipment or multiple units. Admin creates/edits/activates/deactivates uniquely named categories; farmer selects active category. Inactive category blocks new listings and purchases, but existing orders remain valid. No hard deletion of category in use.
+- Crops only: vegetables, fruits, grains, beans & pulses, spices, oilseed crops. No livestock, eggs/dairy, meat/fish, equipment or multiple units. Admin creates/edits/activates/deactivates uniquely named categories; category lifecycle is ACTIVE/INACTIVE only, with no delete, soft-delete or restore operations. In future product forms, only ACTIVE categories may be selected for new products or category reassignment. Deactivating a category keeps existing product references but blocks new listings and purchases through that category; existing orders remain valid.
 - Eligible farmer CRUD own products, active/inactive independent of derived stock status; soft delete products and preserve snapshots. 1–3 images, exactly one main; JPG/PNG/WebP max 2 MB each, paths in DB, safe upload and cleanup. No paid hosting requirement.
 - Store total stock in products.stock_quantity; reserved = SUM(order_items.quantity for PENDING orders), available = total minus reserved. Zero available OUT_OF_STOCK; positive IN_STOCK. Low available <10 kg; notify on crossing below 10 or reaching zero, avoid repeated alerts. Total stock cannot be set below reserved. Customer quantity min and step 0.25 kg; decimal quantities, no float arithmetic. Example: 100 total, 20 pending -> 80 available; accept -> 80 total, 0 reserved; reject -> 100 total, 0 reserved.
 

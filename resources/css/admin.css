@@ -10,4 +10,5 @@
 @import './components/pagination.css';
 @import './components/admin-forms.css';
 @import './pages/admin-dashboard.css';
+@import './pages/admin-categories.css';
 @import './layouts/admin-responsive.css';

@@ -1,8 +1,13 @@
 @extends('layouts.admin', ['pageTitle' => 'Category Management', 'breadcrumbs' => ['Admin', 'Catalog', 'Categories']])
 
+@php
+    $categoryModalContext = old('category_modal_context');
+    $createModalHasErrors = $errors->any() && $categoryModalContext === 'create';
+@endphp
+
 @section('content')
     <x-admin.page-heading title="Categories" description="Manage product categories on AgriMarket.">
-        <x-button href="{{ route('admin.categories.create') }}">
+        <x-button type="button" data-dialog-open="category-create-modal">
             <span class="admin-button-icon" aria-hidden="true">+</span> Add
         </x-button>
     </x-admin.page-heading>
@@ -14,6 +19,7 @@
             :to="$categories->lastItem()"
             :total="$categories->total()"
             :per-page="$categories->perPage()"
+            :selectable="false"
         >
             <x-slot:toolbar>
                 <form class="admin-category-toolbar-form" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories" data-table-filter-form>
@@ -75,7 +81,7 @@
                         :message="(int) $summary->total_count === 0 ? 'Add an approved crop category to begin organizing marketplace products.' : 'Try a different search or status filter.'"
                     >
                         @if ((int) $summary->total_count === 0)
-                            <x-button href="{{ route('admin.categories.create') }}">Add the first category</x-button>
+                            <x-button type="button" data-dialog-open="category-create-modal">Add the first category</x-button>
                         @endif
                     </x-empty-state>
                 </div>
@@ -83,46 +89,117 @@
                 <table class="ui-table admin-data-table__table" data-admin-table>
                     <thead>
                         <tr>
-                            <th scope="col" class="admin-data-table__selection-cell" data-min-width="48">
-                                <input type="checkbox" aria-label="Select all categories on this page" data-table-select-all>
-                            </th>
-<x-admin.table-heading label="Name" column="name"
-    min-width="150" default-sort="asc" />
+                            <x-admin.table-heading label="ID" column="id"
+                                type="number" min-width="84" />
 
-<x-admin.table-heading label="Description" column="description"
-    min-width="180" />
+                            <x-admin.table-heading label="Name" column="name"
+                                min-width="164" default-sort="asc" />
 
-<x-admin.table-heading label="Status" column="status"
-    min-width="100" />
+                            <x-admin.table-heading label="Description" column="description"
+                                min-width="198" />
 
-<x-admin.table-heading label="Updated" column="updated"
-    type="number" min-width="130" />
+                            <x-admin.table-heading label="Status" column="status"
+                                min-width="104" />
 
-<x-admin.table-heading label="Actions" column="actions"
-    :sortable="false" min-width="90" />
+                            <x-admin.table-heading label="Updated" column="updated"
+                                type="number" min-width="120" />
+
+                            <x-admin.table-heading label="Actions" column="actions"
+                                :sortable="false" min-width="94" />
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($categories as $category)
-                            @php($updatedAt = $category->updated_at->copy()->setTimezone(config('app.timezone')))
+                            @php
+                                $updatedAt = $category->updated_at->copy()->setTimezone(config('app.timezone'));
+                            @endphp
                             <tr>
-                                <td class="admin-data-table__selection-cell">
-                                    <input type="checkbox" value="{{ $category->id }}" aria-label="Select category: {{ $category->name }}" data-table-row-select>
-                                </td>
+                                <td class="admin-category-id" data-sort-value="{{ $category->id }}">{{ $category->id }}</td>
                                 <th scope="row" data-sort-value="{{ $category->name }}">{{ $category->name }}</th>
                                 <td class="admin-category-description" data-sort-value="{{ $category->description ?? '' }}">{{ $category->description ?: '—' }}</td>
                                 <td data-sort-value="{{ $category->status }}"><x-admin.status-badge :status="$category->status" /></td>
                                 <td data-sort-value="{{ $updatedAt->getTimestamp() }}"><time datetime="{{ $updatedAt->toAtomString() }}">{{ $updatedAt->format('d M Y') }}</time></td>
                                 <td>
-                                    <a class="admin-table-action" href="{{ route('admin.categories.edit', $category) }}" aria-label="Edit {{ $category->name }}">
-                                        <x-admin.icon name="edit" size="16" /><span>Edit</span>
-                                    </a>
+                                    <div class="admin-category-row-actions">
+                                        <button class="admin-table-action" type="button" data-dialog-open="category-edit-{{ $category->id }}" aria-label="Edit {{ $category->name }}" title="Edit category">
+                                            <x-admin.icon name="edit" size="16" /><span class="sr-only">Edit</span>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             @endif
+        <x-modal
+            id="category-create-modal"
+            title="Add Category"
+            description="Create a crop category for the marketplace."
+            :open-on-load="$createModalHasErrors"
+        >
+            @include('admin.categories._form', [
+                'category' => new \App\Models\Category(['status' => \App\Models\Category::STATUS_ACTIVE]),
+                'modalContext' => 'create',
+                'idPrefix' => 'category-create',
+            ])
+        </x-modal>
+
+        @foreach ($categories as $category)
+            @php
+                $createdAt = $category->created_at->copy()->setTimezone(config('app.timezone'));
+                $categoryUpdatedAt = $category->updated_at->copy()->setTimezone(config('app.timezone'));
+                $editModalHasErrors = $errors->any() && $categoryModalContext === 'edit-'.$category->id;
+            @endphp
+
+            <x-modal
+                id="category-details-{{ $category->id }}"
+                title="Category Details"
+                description="Review this category and its current status."
+            >
+                <dl class="admin-category-details">
+                    <div>
+                        <dt>Category ID</dt>
+                        <dd class="admin-category-id">{{ $category->id }}</dd>
+                    </div>
+                    <div>
+                        <dt>Category name</dt>
+                        <dd>{{ $category->name }}</dd>
+                    </div>
+                    <div>
+                        <dt>Status</dt>
+                        <dd><x-admin.status-badge :status="$category->status" /></dd>
+                    </div>
+                    <div class="admin-category-details__description">
+                        <dt>Description</dt>
+                        <dd>{{ $category->description ?: 'No description provided.' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Created</dt>
+                        <dd><time datetime="{{ $createdAt->toAtomString() }}">{{ $createdAt->format('d M Y, H:i') }}</time></dd>
+                    </div>
+                    <div>
+                        <dt>Last updated</dt>
+                        <dd><time datetime="{{ $categoryUpdatedAt->toAtomString() }}">{{ $categoryUpdatedAt->format('d M Y, H:i') }}</time></dd>
+                    </div>
+                </dl>
+                <div class="admin-category-modal-actions">
+                    <x-button type="button" variant="quiet" data-dialog-close>Close</x-button>
+                </div>
+            </x-modal>
+
+            <x-modal
+                id="category-edit-{{ $category->id }}"
+                title="Edit Category"
+                :description="'Update '.$category->name.' and its availability.'"
+                :open-on-load="$editModalHasErrors"
+            >
+                @include('admin.categories._form', [
+                    'category' => $category,
+                    'modalContext' => 'edit-'.$category->id,
+                    'idPrefix' => 'category-edit-'.$category->id,
+                ])
+            </x-modal>
+        @endforeach
         </x-admin.data-table>
     </section>
 @endsection
