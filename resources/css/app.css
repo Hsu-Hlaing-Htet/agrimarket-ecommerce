@@ -37,7 +37,6 @@
     --navigation-action-hover: var(--brand-sage);
     --navigation-action-text: var(--warm-cream);
     --navigation-action-hover-text: var(--brand-deep-forest);
-    --logo-surface: var(--warm-cream);
     --hero-eyebrow: var(--brand-forest);
     --glass: var(--navigation);
     --shadow: 0 20px 55px rgb(18 43 30 / 9%);
@@ -71,7 +70,6 @@
     --navigation-action-hover: var(--brand-sage);
     --navigation-action-text: var(--warm-cream);
     --navigation-action-hover-text: var(--brand-deep-forest);
-    --logo-surface: var(--warm-cream);
     --hero-eyebrow: var(--accent);
     --glass: var(--navigation);
     --shadow: 0 20px 55px rgb(0 0 0 / 24%);
@@ -393,18 +391,16 @@ button:focus-visible {
 
 .brand-logo {
     display: inline-flex;
-    width: 92px;
-    height: 56px;
+    width: 112px;
+    height: 68px;
     align-items: center;
     justify-content: center;
-    border-radius: 14px;
-    background: var(--logo-surface);
 }
 
 .brand-logo img {
     display: block;
-    width: 88px;
-    height: 50px;
+    width: 108px;
+    height: 62px;
     object-fit: contain;
 }
 
@@ -1260,19 +1256,16 @@ button:focus-visible {
 
 .portal-brand__logo {
     display: grid;
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
     place-items: center;
-    overflow: hidden;
-    border-radius: 8px;
-    background: var(--logo-surface);
 }
 
 .portal-brand__logo img {
     display: block;
-    width: 38px;
-    height: 38px;
+    width: 46px;
+    height: 46px;
     object-fit: contain;
 }
 
@@ -1445,13 +1438,12 @@ a.portal-nav__item:hover {
     width: 28px;
     height: 28px;
     flex-basis: 28px;
-    border-radius: 6px;
     transition: width 180ms ease, height 180ms ease;
 }
 
 .portal-shell--sidebar-collapsed .portal-brand__logo img {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
 }
 
 .portal-shell--sidebar-collapsed .portal-brand__text,
@@ -1809,14 +1801,14 @@ a.portal-nav__item:hover {
     }
 
     .portal-shell--sidebar-collapsed .portal-brand__logo {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
     }
 
     .portal-shell--sidebar-collapsed .portal-brand__logo img {
-        width: 38px;
-        height: 38px;
+        width: 46px;
+        height: 46px;
     }
 
     .portal-shell--sidebar-collapsed .portal-brand__text,
@@ -1869,13 +1861,13 @@ a.portal-nav__item:hover {
     }
 
     .brand-logo {
-        width: 76px;
-        height: 48px;
+        width: 94px;
+        height: 60px;
     }
 
     .brand-logo img {
-        width: 72px;
-        height: 42px;
+        width: 88px;
+        height: 52px;
     }
 
     .theme-toggle {
@@ -2038,7 +2030,6 @@ a.portal-nav__item:hover {
     --admin-sidebar-hover-text: #ffffff;
     --admin-sidebar-edge: rgb(255 255 255 / 7%);
     --admin-sidebar-border: rgb(255 255 255 / 9%);
-    --admin-logo-surface: #f7f6ef;
     --admin-header-surface: #ffffff;
     --admin-table-header: #f5f6f2;
     --admin-input-surface: #ffffff;
@@ -2047,7 +2038,7 @@ a.portal-nav__item:hover {
     --admin-overlay: rgb(15 23 42 / 42%);
     --modal-backdrop: rgb(18 43 30 / 55%);
     --admin-sidebar-width: 250px;
-    --admin-sidebar-collapsed-width: 72px;
+    --admin-sidebar-collapsed-width: 112px;
     --admin-header-height: 64px;
     --admin-shadow: 0 8px 24px rgb(20 46 32 / 5%);
 }
@@ -2142,8 +2133,8 @@ a.portal-nav__item:hover {
     display: flex;
     min-height: 78px;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
+    gap: 8px;
+    padding: 10px 8px;
     border-bottom: 1px solid var(--admin-sidebar-border);
 }
 
@@ -2162,24 +2153,23 @@ a.portal-nav__item:hover {
 
 .admin-brand__logo {
     display: grid;
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
+    width: 94px;
+    height: 50px;
+    flex: 0 0 94px;
     place-items: center;
-    overflow: hidden;
-    border-radius: 8px;
-    background: var(--admin-logo-surface);
 }
 
 .admin-brand__logo img {
     display: block;
-    width: 40px;
-    height: 40px;
+    width: 94px;
+    height: auto;
+    max-width: none;
     object-fit: contain;
 }
 
 .admin-brand__text {
     display: grid;
+    flex: 1 1 auto;
     gap: 2px;
     min-width: 0;
     opacity: var(--admin-disabled-opacity);
@@ -2928,27 +2918,26 @@ a.portal-nav__item:hover {
     min-height: 58px;
     flex-direction: row;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     padding: 4px;
 }
 
 .admin-shell--sidebar-collapsed .admin-brand {
-    flex: 0 0 28px;
+    flex: 0 0 68px;
     justify-content: center;
+    gap: 0;
     padding: 0;
 }
 
 .admin-shell--sidebar-collapsed .admin-brand__logo {
-    width: 28px;
-    height: 28px;
-    flex-basis: 28px;
-    border-radius: 6px;
+    width: 68px;
+    height: 40px;
+    flex-basis: 68px;
     transition: width 180ms ease, height 180ms ease;
 }
 
 .admin-shell--sidebar-collapsed .admin-brand__logo img {
-    width: 26px;
-    height: 26px;
+    width: 68px;
 }
 
 .admin-shell--sidebar-collapsed .admin-sidebar-toggle--desktop {
@@ -2958,12 +2947,7 @@ a.portal-nav__item:hover {
 }
 
 .admin-shell--sidebar-collapsed .admin-brand__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+    display: none;
 }
 
 .admin-shell--sidebar-collapsed .admin-nav-group__label {
@@ -3065,17 +3049,17 @@ a.portal-nav__item:hover {
     }
 
     .admin-shell--sidebar-collapsed .admin-brand__logo {
-        width: 42px;
-        height: 42px;
-        flex-basis: 42px;
+        width: 94px;
+        height: 50px;
+        flex-basis: 94px;
     }
 
     .admin-shell--sidebar-collapsed .admin-brand__logo img {
-        width: 40px;
-        height: 40px;
+        width: 94px;
     }
 
     .admin-shell--sidebar-collapsed .admin-brand__text {
+        display: grid;
         position: static;
         width: auto;
         height: auto;

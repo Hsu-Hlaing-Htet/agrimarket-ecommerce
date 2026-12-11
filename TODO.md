@@ -112,8 +112,22 @@ That refinement review describes the prior theme scope. The confirmed 2026-12-10
 **Build:** `npm run build` completed successfully after the theme-scope change. No automated tests or browser automation were run; visual behavior remains for owner manual review.
 
 ## Phase 04 — Admin foundation
+- [x] Refine the existing Admin Dark Mode to the approved neutral charcoal palette, replace the previous green-tinted tokens in place, and add emerald glowing borders to primary actions. Preserve Light Mode, logo, theme persistence, sidebar behavior and existing operations.
 - [ ] Admin layout and navigation, account/selling controls, categories, singleton delivery fee, agent account creation/management. Confirm actual initial fee before checkout; no arbitrary seed fee as approved business value.
 - [ ] When category schema and approved category values are ready, prepare idempotent `CategorySeeder` for the approved agricultural crop categories only.
+
+### Admin neutral dark theme refinement
+**Status:** IMPLEMENTED — AWAITING OWNER MANUAL REVIEW
+
+**Changed files:** `resources/css/app.css`, `resources/views/layouts/admin.blade.php`, and this `TODO.md` entry. No route, controller, schema, authentication, authorization, business logic, package, or logo changes.
+
+**Asset loading:** `public/hot` identifies the running Vite development server, and the browser loaded `http://127.0.0.1:5173/resources/css/app.css`. Computed styles on `/admin` and `/admin/categories` matched the updated theme tokens. `npm run build` regenerated the production manifest and hashed stylesheet under ignored `public/build/`.
+
+**Verification:** `npm run build` completed successfully; `git diff --check` returned no issues. Browser inspection covered `/admin`, `/admin/categories`, category create/edit forms, both themes, theme persistence across navigation and refresh, visible category heading/description/Add Category/Actions heading, and sidebar collapse/expand. No browser console errors were reported. No automated tests were written or run. Owner manual review is still pending.
+
+**Run and review:** Start Vite with `npm run dev` and Laravel with `php artisan serve`, then open `http://127.0.0.1:8000/admin` and `/admin/categories`. Use the header theme control to compare Light and Dark Mode; review create/edit forms without submitting if only visual review is intended. Dark Mode should show neutral charcoal surfaces, readable light text and emerald accents/glow. Light Mode, logo, saved theme preference and the 250px/112px sidebar states should remain intact.
+
+**Known scope limit:** The existing Dashboard remains its current category-management overview; reference-only analytics and sample figures were not introduced.
 
 ## Phase 05 — Farmer KYC
 - [ ] NRC normalization/cross-farmer uniqueness, one private PDF max 5 MB, manual review/reject reason, resubmit, current status and selling eligibility; notification.
@@ -167,7 +181,7 @@ Date | Phase/feature | Status | Approval reference | Changed files | Owner-repor
 ---|---|---|---|---|---|---
 2026-12-09 | Documentation | Updated | Owner asked to directly apply consolidated decisions | AGENTS.md, REQUIREMENTS.md, BUSINESS_LOGIC.md, TODO.md | Not run | Codex Phase 00 review and Phase 01 plan/approval outstanding
 
-Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in progress; its account/users migration slice is integrated with Phase 03 Authentication. Phase 03 authentication and role-portal foundation are implemented and awaiting owner manual review. Phase 07 public website foundation is implemented and awaiting owner manual review; database-backed marketplace operations remain unimplemented. Phases 04–06 and 08–16 have not started. Keep generated Laravel test files unchanged; no automated tests were authored or run. No Git staging, commit or push was performed.
+Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in progress; its account/users migration slice is integrated with Phase 03 Authentication. Phase 03 authentication and role-portal foundation are implemented and awaiting owner manual review. Phase 04's Admin neutral dark theme refinement is implemented and awaiting owner manual review; other Phase 04 work remains pending. Phase 07 public website foundation is implemented and awaiting owner manual review; database-backed marketplace operations remain unimplemented. Phases 05–06 and 08–16 have not started. Keep generated Laravel test files unchanged; no automated tests were authored or run. No Git staging, commit or push was performed.
 
 2026-12-10 | Phase 01 setup and shared design foundation | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner explicitly authorized retry and completion of Phase 01 | Laravel scaffold/configuration, `.env.example`, Vite/Tailwind setup, shared Blade/CSS/JS foundation, `TODO.md` | Awaiting owner | No migrations or automated tests run; local MySQL database credentials must be configured before database-backed features
 
@@ -180,3 +194,5 @@ Phase 01 remains implemented and awaiting owner manual review. Phase 02 is in pr
 2026-12-10 | Local demo role account configuration | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner supplied four local demo account profiles and requested seeding instructions | `database/seeders/*`, `config/agrimarket.php`, `.env.example`, ignored local `.env` (private values omitted), AGENTS.md, REQUIREMENTS.md, TODO.md | Awaiting owner | Accounts await owner-run `php artisan migrate` and `php artisan db:seed`; no database operation or automated test run
 
 2026-12-10 | Public Light-only / authenticated portal theme split | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner confirmed theme separation by authentication boundary | `resources/views/layouts/app.blade.php`, `resources/views/layouts/portal.blade.php`, `resources/js/theme.js`, AGENTS.md, REQUIREMENTS.md, BUSINESS_LOGIC.md, TODO.md, built `public/build/*` | Awaiting owner | Visual behavior, persisted theme across logout/login and no-flash behavior await owner manual review; no tests or Git operations run
+
+2026-12-10 | Admin neutral charcoal Dark Mode refinement | IMPLEMENTED — AWAITING OWNER MANUAL REVIEW | Owner approved the neutral charcoal Admin theme refinement using the supplied dashboard image | `resources/css/app.css`, `resources/views/layouts/admin.blade.php`, `TODO.md`; ignored generated `public/build/*` refreshed | Browser rendering/computed styles reviewed; owner manual review pending | Vite development CSS was confirmed loaded; `npm run build` and `git diff --check` completed; no automated tests, staging, commit or push performed

@@ -1,7 +1,7 @@
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation" data-admin-sidebar>
     <div class="admin-brand-header">
         <a class="admin-brand" href="{{ route('portal.admin') }}" aria-label="AgriMarket Admin Panel dashboard">
-            <span class="admin-brand__logo"><img src="{{ asset('images/brand/logo.png') }}" alt="" width="42" height="42"></span>
+            <span class="admin-brand__logo"><img src="{{ asset('images/brand/logo.png') }}" alt="" width="1731" height="909"></span>
             <span class="admin-brand__text"><strong>AgriMarket</strong><small>Admin Panel</small></span>
         </a>
         <button class="admin-icon-button admin-sidebar-toggle admin-sidebar-toggle--desktop" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="admin-sidebar" aria-expanded="true" data-sidebar-toggle data-sidebar-toggle-desktop>
