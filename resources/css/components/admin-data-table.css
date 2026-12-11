@@ -1,0 +1,132 @@
+.admin-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.admin-body .ui-table {
+    min-width: 640px;
+    color: var(--text);
+}
+
+.admin-body .ui-table th,
+.admin-body .ui-table td {
+    height: 54px;
+    padding: 12px 20px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .ui-table th,
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .ui-table td {
+    border-bottom-color: var(--admin-table-separator);
+}
+
+.admin-body .ui-table thead th {
+    height: 44px;
+    background: var(--admin-table-header);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.admin-body .ui-table tbody tr:last-child th,
+.admin-body .ui-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-body .ui-table tbody tr:hover {
+    background: color-mix(in srgb, var(--surface-muted) 68%, var(--surface));
+}
+
+.admin-body .ui-table tbody th[scope='row'] {
+    color: var(--text);
+    font-weight: 650;
+    text-align: left;
+}
+
+.admin-body .ui-table time,
+.admin-category-description {
+    color: var(--text-muted);
+}
+
+.admin-status-badge {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
+}
+
+.admin-status-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.admin-status-badge--active {
+    background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+    color: var(--accent);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-status-badge--active {
+    background: var(--admin-status-success-surface);
+    color: var(--admin-status-success);
+}
+
+.admin-status-badge--inactive {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+.admin-table-action {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    color: var(--action);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-table-action:hover {
+    background: var(--surface-muted);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .admin-table-action {
+    color: var(--text-muted);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .admin-table-action:hover {
+    background: var(--admin-hover-surface);
+    color: var(--action);
+}
+
+.admin-table-footer {
+    min-height: 58px;
+    border-top: 1px solid var(--border);
+}
+
+.admin-table-footer > p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.admin-data-table__scroll,
+.admin-data-table__footer {
+    transition: opacity 160ms ease;
+}

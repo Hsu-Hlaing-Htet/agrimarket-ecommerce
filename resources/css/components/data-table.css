@@ -1,0 +1,71 @@
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.ui-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.ui-table th,
+.ui-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ui-table th {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.data-table__grid th {
+    position: relative;
+}
+
+.data-table__resize-handle {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: -5px;
+    width: 10px;
+    height: calc(100% - 16px);
+    min-height: 28px;
+    border-radius: 4px;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.data-table__resize-handle::after {
+    position: absolute;
+    inset-block: 4px;
+    left: 4px;
+    width: 1px;
+    background: var(--border);
+    content: '';
+    opacity: 0;
+    transition: opacity 120ms ease, width 120ms ease, background-color 120ms ease;
+}
+
+.data-table__resize-handle:hover::after,
+.data-table__resize-handle:focus-visible::after,
+.data-table__resize-handle.is-resizing::after {
+    width: 2px;
+    background: var(--action);
+    opacity: 1;
+}
+
+.data-table__resize-handle:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--action) 50%, transparent);
+    outline-offset: -2px;
+}
+
+body.data-table--resizing,
+body.data-table--resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}

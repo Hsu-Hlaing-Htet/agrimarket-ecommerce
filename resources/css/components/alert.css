@@ -1,0 +1,34 @@
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.status-indicator--success {
+    background: color-mix(in srgb, var(--brand-natural) 20%, var(--surface));
+    color: var(--text);
+}
+
+.status-indicator--neutral {
+    border: 1px solid var(--border);
+}
+
+.status-indicator--info {
+    background: color-mix(in srgb, var(--brand-natural) 18%, var(--surface));
+    color: var(--text);
+}
+
+.status-indicator--warning {
+    background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+    color: var(--text);
+}
+
+.status-indicator--error {
+    background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+    color: var(--text);
+}

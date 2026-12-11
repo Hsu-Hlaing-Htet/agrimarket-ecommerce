@@ -1,0 +1,56 @@
+.admin-dashboard-card {
+    display: flex;
+    max-width: 720px;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-dashboard-card__icon {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+}
+
+.admin-dashboard-card__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-eyebrow {
+    margin: 0 0 3px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.admin-dashboard-card h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.admin-dashboard-card__content > p:last-child {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.admin-dashboard-card__link {
+    flex: 0 0 auto;
+    color: var(--action);
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.admin-dashboard-card__link:hover {
+    text-decoration: underline;
+}

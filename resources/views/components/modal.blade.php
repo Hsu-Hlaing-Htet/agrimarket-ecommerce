@@ -1,6 +1,25 @@
-@props(['id', 'title'])
+@props(['id', 'title', 'description' => null, 'size' => 'standard', 'openOnLoad' => false])
 
-<dialog id="{{ $id }}" {{ $attributes->class(['ui-modal']) }} aria-labelledby="{{ $id }}-title">
-    <div class="ui-modal__header"><h2 id="{{ $id }}-title">{{ $title }}</h2><button type="button" class="ui-modal__close" data-dialog-close aria-label="Close dialog">×</button></div>
+<dialog
+    id="{{ $id }}"
+    {{ $attributes->class(['ui-modal', 'ui-modal--'.$size]) }}
+    aria-labelledby="{{ $id }}-title"
+    @if ($description) aria-describedby="{{ $id }}-description" @endif
+    aria-modal="true"
+    data-ui-modal
+    data-close-on-backdrop
+    @if ($openOnLoad) data-dialog-open-on-load @endif
+>
+    <header class="ui-modal__header">
+        <div class="ui-modal__heading">
+            <h2 id="{{ $id }}-title">{{ $title }}</h2>
+            @if ($description)
+                <p id="{{ $id }}-description">{{ $description }}</p>
+            @endif
+        </div>
+        <button type="button" class="ui-modal__close" data-dialog-close aria-label="Close dialog">
+            <span aria-hidden="true">×</span>
+        </button>
+    </header>
     <div class="ui-modal__content">{{ $slot }}</div>
 </dialog>

@@ -1,0 +1,4 @@
+.admin-data-table.is-loading .admin-data-table__scroll,
+.admin-data-table.is-loading .admin-data-table__footer {
+    opacity: 0.62;
+}

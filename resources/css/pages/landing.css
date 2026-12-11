@@ -1,0 +1,207 @@
+.landing-shell {
+    display: grid;
+    gap: clamp(28px, 5vw, 56px);
+}
+
+.landing-hero {
+    min-height: 410px;
+    display: flex;
+    align-items: center;
+    background:
+        radial-gradient(ellipse at 90% 12%, color-mix(in srgb, var(--brand-sage) 34%, transparent), transparent 40%),
+        linear-gradient(145deg, var(--surface) 0%, var(--page) 62%, var(--border) 100%);
+}
+
+:root[data-theme='dark'] .landing-hero {
+    background:
+        radial-gradient(ellipse at 90% 12%, color-mix(in srgb, var(--brand-natural) 26%, transparent), transparent 40%),
+        linear-gradient(145deg, var(--surface) 0%, var(--page) 70%, var(--surface-muted) 100%);
+}
+
+.landing-rollout-note,
+.section-footnote {
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.landing-section {
+    display: grid;
+    gap: 20px;
+}
+
+.landing-section--tinted {
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: var(--surface-muted);
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+}
+
+.section-heading a,
+.portal-profile-link {
+    color: var(--action);
+    font-weight: 700;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+:root[data-theme='dark'] .section-heading a,
+:root[data-theme='dark'] .portal-profile-link {
+    color: var(--brand-sage);
+}
+
+.empty-state {
+    display: grid;
+    min-height: 180px;
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+    padding: 26px;
+    border: 1px dashed var(--border);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    text-align: center;
+}
+
+.empty-state h2,
+.empty-state h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 650;
+}
+
+.empty-state p {
+    max-width: 58ch;
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.empty-state__icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    margin-bottom: 4px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--brand-sage) 28%, var(--surface));
+    color: var(--brand-forest);
+    font-size: 1.5rem;
+}
+
+:root[data-theme='dark']:not([data-app-shell='admin']) .empty-state__icon {
+    color: var(--brand-deep-forest);
+}
+
+.steps-grid,
+.principles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.step-card,
+.principle-card {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    background: var(--surface);
+}
+
+.step-card > span,
+.principle-card__mark {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
+.step-card h2,
+.step-card h3,
+.principle-card h3 {
+    margin: 14px 0 5px;
+    font-size: 1.05rem;
+    font-weight: 650;
+}
+
+.step-card p,
+.principle-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+.farmer-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    background: var(--brand-deep-forest);
+    color: var(--warm-cream);
+}
+
+.farmer-callout h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.farmer-callout p:not(.eyebrow) {
+    max-width: 58ch;
+    margin: 9px 0 0;
+    color: var(--brand-sage);
+}
+
+.farmer-callout .eyebrow {
+    color: var(--brand-harvest-gold);
+}
+
+.farmer-callout .button--primary {
+    flex: 0 0 auto;
+}
+
+.faq-preview,
+.faq-list {
+    display: grid;
+    gap: 10px;
+}
+
+.faq-preview details,
+.faq-list details {
+    padding: 17px 19px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface);
+}
+
+.faq-preview summary,
+.faq-list summary {
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.faq-preview details p,
+.faq-list details p {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+}

@@ -1,0 +1,47 @@
+@theme {
+    --font-sans: 'Inter', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+    color-scheme: light;
+    --brand-deep-forest: #122b1e;
+    --brand-forest: #24543a;
+    --brand-natural: #5f8f68;
+    --brand-sage: #a9c8ad;
+    --brand-harvest-gold: #e6b94f;
+    --warm-cream: #f7f6ef;
+    --page: var(--warm-cream);
+    --surface: #ffffff;
+    --surface-muted: var(--warm-cream);
+    --surface-selected: var(--border);
+    --elevated-surface: #ffffff;
+    --action: var(--brand-forest);
+    --action-hover: var(--brand-deep-forest);
+    --on-action: #ffffff;
+    --accent: var(--brand-harvest-gold);
+    --on-accent: var(--brand-deep-forest);
+    --text: var(--brand-deep-forest);
+    --text-muted: #647467;
+    --danger: #b5473c;
+    --border: #e3e7dc;
+    --focus: var(--brand-forest);
+    --navigation: rgb(18 43 30 / 94%);
+    --navigation-text: var(--warm-cream);
+    --navigation-border: rgb(169 200 173 / 30%);
+    --navigation-action: var(--brand-forest);
+    --navigation-action-hover: var(--brand-sage);
+    --navigation-action-text: var(--warm-cream);
+    --navigation-action-hover-text: var(--brand-deep-forest);
+    --hero-eyebrow: var(--brand-forest);
+    --glass: var(--navigation);
+    --shadow: 0 20px 55px rgb(18 43 30 / 9%);
+    --modal-backdrop: rgb(18 43 30 / 55%);
+    --toast-shadow: 0 12px 34px rgb(18 43 30 / 16%);
+    --toast-success: #15803d;
+    --toast-error: #dc2626;
+    --toast-warning: #a16207;
+    --toast-info: #2563eb;
+    --portal-header-height: 64px;
+    --portal-sidebar-width: 260px;
+    --portal-sidebar-collapsed-width: 72px;
+}

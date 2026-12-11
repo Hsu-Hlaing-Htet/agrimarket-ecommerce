@@ -1,0 +1,37 @@
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: var(--brand-deep-forest);
+    --surface: #1b3528;
+    --surface-muted: var(--brand-forest);
+    --surface-selected: #355442;
+    --elevated-surface: var(--brand-forest);
+    --action: var(--brand-natural);
+    --action-hover: var(--brand-sage);
+    --on-action: var(--brand-deep-forest);
+    --accent: var(--brand-harvest-gold);
+    --on-accent: var(--brand-deep-forest);
+    --text: var(--warm-cream);
+    --text-muted: #b7c8b9;
+    --danger: #ffb7a9;
+    --border: #355442;
+    --focus: var(--brand-sage);
+    --navigation: rgb(18 43 30 / 94%);
+    --navigation-text: var(--warm-cream);
+    --navigation-border: rgb(169 200 173 / 30%);
+    --navigation-action: var(--brand-forest);
+    --navigation-action-hover: var(--brand-sage);
+    --navigation-action-text: var(--warm-cream);
+    --navigation-action-hover-text: var(--brand-deep-forest);
+    --hero-eyebrow: var(--accent);
+    --glass: var(--navigation);
+    --shadow: 0 20px 55px rgb(0 0 0 / 24%);
+    --modal-backdrop: rgb(18 43 30 / 55%);
+    --toast-success: #4ade80;
+    --toast-error: #f87171;
+    --toast-warning: #fbbf24;
+    --toast-info: #60a5fa;
+}
+
+* {
+    box-sizing: border-box;
+}

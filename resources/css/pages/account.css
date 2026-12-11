@@ -1,0 +1,101 @@
+.auth-card__footer {
+    margin: 18px 0 0;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.auth-card__footer a {
+    color: var(--action);
+    font-weight: 700;
+}
+
+:root[data-theme='dark'] .auth-card__footer a {
+    color: var(--brand-sage);
+}
+
+.account-shell {
+    max-width: 980px;
+}
+
+.account-intro {
+    margin-bottom: 28px;
+    padding: 12px 0;
+}
+
+.account-intro h1 {
+    max-width: none;
+}
+
+.account-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+    padding: 20px 22px;
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--border));
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.account-callout p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+}
+
+.account-card__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.account-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    margin: 0;
+}
+
+.account-details > div {
+    padding: 17px 0;
+    border-top: 1px solid var(--border);
+}
+
+.account-details__wide {
+    grid-column: 1 / -1;
+}
+
+.account-details dt {
+    margin-bottom: 5px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.account-details dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    margin: 4px 0 0 7px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.status-pill--good {
+    background: color-mix(in srgb, var(--brand-natural) 18%, var(--surface));
+    color: var(--text);
+}
+
+.status-pill--pending {
+    background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+    color: var(--text);
+}

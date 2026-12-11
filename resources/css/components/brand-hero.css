@@ -1,0 +1,98 @@
+.brand-logo {
+    display: inline-flex;
+    width: 112px;
+    height: 68px;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-logo img {
+    display: block;
+    width: 108px;
+    height: 62px;
+    object-fit: contain;
+}
+
+.theme-toggle {
+    min-height: 44px;
+    padding: 9px 16px;
+    border: 1px solid var(--navigation-border);
+    border-radius: 999px;
+    background: var(--navigation-action);
+    color: var(--navigation-action-text);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: var(--navigation-action-hover);
+    color: var(--navigation-action-hover-text);
+}
+
+.page-shell {
+    width: min(100% - 32px, 1200px);
+    margin-inline: auto;
+    padding-block: 40px 72px;
+}
+
+.brand-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(32px, 7vw, 88px);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background: linear-gradient(180deg, var(--page) 0%, var(--border) 100%);
+    box-shadow: var(--shadow);
+}
+
+:root[data-theme='dark'] .brand-hero {
+    background: linear-gradient(180deg, var(--page) 0%, var(--surface) 100%);
+}
+
+.brand-hero__content {
+    max-width: 720px;
+}
+
+.brand-hero__eyebrow {
+    margin: 0 0 14px;
+    color: var(--hero-eyebrow);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.brand-hero h1 {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+}
+
+.brand-hero__copy {
+    max-width: 56ch;
+    margin: 22px 0 0;
+    color: var(--text-muted);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+}
+
+.content-surface {
+    margin-top: 24px;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--surface);
+}
+
+.content-surface h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.content-surface p {
+    margin: 0;
+    color: var(--text-muted);
+}

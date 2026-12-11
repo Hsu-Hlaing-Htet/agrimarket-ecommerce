@@ -1,0 +1,153 @@
+
+.admin-data-table__async-error {
+    margin: 0;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+    color: var(--danger);
+    font-size: 13px;
+}
+
+.admin-data-table__scroll {
+    border: 0;
+    border-radius: 0;
+    background: var(--surface);
+    overscroll-behavior-x: contain;
+}
+
+.admin-data-table .ui-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.admin-data-table .ui-table thead th {
+    position: relative;
+    padding-inline: 12px;
+    white-space: nowrap;
+}
+
+.admin-data-table .ui-table tbody th,
+.admin-data-table .ui-table tbody td {
+    height: 46px;
+    padding: 8px 14px;
+    border-bottom-color: var(--admin-table-separator);
+}
+
+.admin-data-table .ui-table .admin-data-table__selection-cell {
+    padding-inline: 12px;
+    text-align: center;
+}
+
+.admin-data-table .ui-table tbody th[scope='row'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-data-table .ui-table tbody .admin-category-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-data-table__selection-cell input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--action);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.admin-data-table__selection-cell input[type='checkbox']:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--focus) 36%, transparent);
+    outline-offset: 2px;
+}
+
+.admin-data-table__sort-button {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.admin-data-table__sort-button:hover,
+.admin-data-table__sort-button:focus-visible {
+    color: var(--text);
+}
+
+.admin-data-table__sort-button:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--focus) 50%, transparent);
+    outline-offset: -2px;
+}
+
+.admin-data-table__sort-button svg {
+    flex: 0 0 auto;
+    color: var(--text-subtle);
+}
+
+.admin-data-table__sort-button[data-sort-direction='asc'] svg path:first-child,
+.admin-data-table__sort-button[data-sort-direction='desc'] svg path:last-child {
+    opacity: 0.3;
+}
+
+.admin-data-table__sort-button[data-sort-direction='asc'] svg path:last-child,
+.admin-data-table__sort-button[data-sort-direction='desc'] svg path:first-child {
+    color: var(--action);
+    opacity: 1;
+}
+
+.admin-data-table__heading-label {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+}
+
+.admin-data-table__table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--surface-selected) 56%, var(--surface));
+}
+
+.admin-data-table__table tbody tr.is-selected:hover {
+    background: color-mix(in srgb, var(--surface-selected) 72%, var(--surface));
+}
+
+.admin-data-table__footer {
+    min-height: 66px;
+}
+
+.admin-data-table__selection-status {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.admin-data-table__pagination {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.admin-data-table__page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-data-table__page-size .admin-dropdown-select__trigger {
+    width: 66px;
+    min-height: 34px;
+}
