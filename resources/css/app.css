@@ -2244,6 +2244,7 @@ a.portal-nav__item:hover {
     --admin-sidebar-border: #2a2d30;
     --admin-header-surface: #151719;
     --admin-table-header: #222628;
+    --admin-table-separator: #2a2d30;
     --admin-input-surface: #191c1e;
     --admin-hover-surface: #27272a;
     --admin-interactive-border: #383d41;
@@ -2834,6 +2835,65 @@ a.portal-nav__item:hover {
     text-decoration: underline;
 }
 
+.admin-data-table__toolbar {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.admin-category-toolbar-form {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+}
+
+.admin-category-toolbar-form__search {
+    min-width: 220px;
+    flex: 1 1 320px;
+}
+
+.admin-category-toolbar-form .admin-search-field {
+    width: min(360px, 100%);
+    min-height: 42px;
+}
+
+.admin-category-toolbar-form__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-category-toolbar-form__actions select {
+    width: 140px;
+    min-height: 40px;
+    padding: 8px 30px 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--admin-input-surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+}
+
+.admin-category-toolbar-form__actions select:focus-visible {
+    border-color: var(--focus);
+    outline: 3px solid color-mix(in srgb, var(--focus) 20%, transparent);
+    outline-offset: 1px;
+}
+
+.admin-category-toolbar-form__actions .button {
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.admin-category-toolbar-form__actions .admin-clear-filter {
+    white-space: nowrap;
+}
+
 .admin-table-scroll {
     max-width: 100%;
     overflow-x: auto;
@@ -2848,7 +2908,6 @@ a.portal-nav__item:hover {
 .admin-body .ui-table td {
     height: 54px;
     padding: 12px 20px;
-    border-bottom: 1px solid var(--border);
     font-size: 13px;
     vertical-align: middle;
 }
@@ -2970,6 +3029,217 @@ a.portal-nav__item:hover {
     margin: 0;
     color: var(--text-muted);
     font-size: 12px;
+}
+
+.admin-data-table__scroll {
+    border: 0;
+    border-radius: 0;
+    background: var(--surface);
+    overscroll-behavior-x: contain;
+}
+
+.admin-data-table .ui-table {
+    width: 100%;
+    min-width: 960px;
+    table-layout: fixed;
+}
+
+.admin-data-table .ui-table thead th[data-table-column='name'] {
+    width: 190px;
+}
+
+.admin-data-table .ui-table thead th[data-table-column='description'] {
+    width: auto;
+}
+
+.admin-data-table .ui-table thead th[data-table-column='status'] {
+    width: 90px;
+}
+
+.admin-data-table .ui-table thead th[data-table-column='updated'] {
+    width: 142px;
+}
+
+.admin-data-table .ui-table thead th[data-table-column='actions'] {
+    width: 90px;
+}
+
+.admin-data-table .ui-table thead th {
+    position: relative;
+    padding-inline: 12px;
+    white-space: nowrap;
+}
+
+.admin-data-table .ui-table tbody th,
+.admin-data-table .ui-table tbody td {
+    height: 46px;
+    padding: 8px 14px;
+    border-bottom-color: var(--admin-table-separator);
+}
+
+.admin-data-table .ui-table .admin-data-table__selection-cell {
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    padding-inline: 12px;
+    text-align: center;
+}
+
+.admin-data-table .ui-table tbody th[scope='row'],
+.admin-data-table .ui-table tbody .admin-category-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-data-table .ui-table tbody .admin-category-description {
+    max-width: none;
+}
+
+.admin-data-table__selection-cell input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--action);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.admin-data-table__selection-cell input[type='checkbox']:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--focus) 36%, transparent);
+    outline-offset: 2px;
+}
+
+.admin-data-table__sort-button {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.admin-data-table__sort-button:hover,
+.admin-data-table__sort-button:focus-visible {
+    color: var(--text);
+}
+
+.admin-data-table__sort-button:focus-visible,
+.admin-data-table__resize-handle:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--focus) 50%, transparent);
+    outline-offset: -2px;
+}
+
+.admin-data-table__sort-button svg {
+    flex: 0 0 auto;
+    color: var(--text-subtle);
+}
+
+.admin-data-table__sort-button[data-sort-direction='asc'] svg path:first-child,
+.admin-data-table__sort-button[data-sort-direction='desc'] svg path:last-child {
+    opacity: 0.3;
+}
+
+.admin-data-table__sort-button[data-sort-direction='asc'] svg path:last-child,
+.admin-data-table__sort-button[data-sort-direction='desc'] svg path:first-child {
+    color: var(--action);
+    opacity: 1;
+}
+
+.admin-data-table__heading-label {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+}
+
+.admin-data-table__resize-handle {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: -5px;
+    width: 10px;
+    height: calc(100% - 16px);
+    min-height: 28px;
+    border-radius: 4px;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.admin-data-table__resize-handle::after {
+    position: absolute;
+    inset-block: 4px;
+    left: 4px;
+    width: 1px;
+    background: var(--admin-table-separator);
+    content: '';
+    opacity: 0;
+    transition: opacity 120ms ease, width 120ms ease, background-color 120ms ease;
+}
+
+.admin-data-table__resize-handle:hover::after,
+.admin-data-table__resize-handle:focus-visible::after,
+.admin-data-table__resize-handle.is-resizing::after {
+    width: 2px;
+    background: var(--focus);
+    opacity: 1;
+}
+
+.admin-data-table__table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--surface-selected) 56%, var(--surface));
+}
+
+.admin-data-table__table tbody tr.is-selected:hover {
+    background: color-mix(in srgb, var(--surface-selected) 72%, var(--surface));
+}
+
+.admin-data-table__footer {
+    min-height: 66px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.admin-data-table__selection-status {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.admin-data-table__page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-data-table__page-size select {
+    min-height: 34px;
+    padding: 5px 26px 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font: inherit;
+}
+
+.admin-data-table__page-size select:disabled {
+    cursor: not-allowed;
+    opacity: 0.78;
+}
+
+.admin-data-table--resizing,
+.admin-data-table--resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
 }
 
 .admin-pagination nav {
@@ -3448,6 +3718,78 @@ a.portal-nav__item:hover {
         left: 12px;
         width: auto;
         max-height: calc(100dvh - var(--portal-header-height) - 24px);
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-category-toolbar-form {
+        gap: 10px;
+    }
+
+    .admin-category-toolbar-form__search {
+        min-width: 180px;
+    }
+
+    .admin-category-toolbar-form__actions {
+        gap: 6px;
+    }
+
+    .admin-category-toolbar-form__actions select {
+        width: 128px;
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-category-toolbar-form {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .admin-category-toolbar-form__search {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .admin-category-toolbar-form .admin-search-field {
+        width: 100%;
+    }
+
+    .admin-category-toolbar-form__actions {
+        flex-wrap: wrap;
+    }
+
+    .admin-category-toolbar-form__actions select {
+        width: auto;
+        flex: 1 1 140px;
+    }
+
+    .admin-category-toolbar-form__actions .button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .admin-data-table__footer {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 14px;
+    }
+
+    .admin-data-table__page-size,
+    .admin-pagination {
+        width: 100%;
+    }
+
+    .admin-data-table__page-size {
+        justify-content: space-between;
+    }
+
+    .admin-pagination {
+        overflow-x: auto;
+    }
+
+    .admin-pagination nav {
+        width: max-content;
     }
 }
 

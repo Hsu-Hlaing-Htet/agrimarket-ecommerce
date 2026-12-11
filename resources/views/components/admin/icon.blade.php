@@ -59,6 +59,15 @@
         @case('search')
             <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
             @break
+        @case('filter')
+            <path d="M4 5h16M7 12h10m-7 7h4"/><circle cx="8" cy="5" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/>
+            @break
+        @case('download')
+            <path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v4h14v-4"/>
+            @break
+        @case('sort')
+            <path d="m7 14 5 5 5-5"/><path d="m7 10 5-5 5 5"/>
+            @break
         @case('edit')
             <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
             @break
