@@ -1,0 +1,20 @@
+.ui-dropdown {
+    position: relative;
+}
+
+.ui-dropdown summary {
+    cursor: pointer;
+}
+
+.ui-dropdown__panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 220px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}

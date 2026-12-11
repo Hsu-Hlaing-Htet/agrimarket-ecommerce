@@ -1,0 +1,136 @@
+.admin-body .button {
+    min-height: 40px;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    transform: none;
+}
+
+.admin-body .button:hover {
+    transform: none;
+}
+
+.admin-body .button--quiet {
+    background: var(--surface);
+}
+
+.admin-page-heading__actions .button--primary {
+    min-width: max-content;
+    flex: 0 0 auto;
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--on-action);
+    white-space: nowrap;
+}
+
+.admin-page-heading__actions .button--primary:hover {
+    border-color: var(--action-hover);
+    background: var(--action-hover);
+    color: var(--on-action);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary {
+    border-color: var(--admin-primary-button-border);
+    background: var(--admin-primary-button-bg);
+    color: var(--admin-primary-button-text);
+    box-shadow: 0 0 0 2px var(--admin-primary-glow);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:hover {
+    border-color: var(--action-hover);
+    background: var(--admin-primary-button-hover);
+    color: var(--admin-primary-button-text);
+    box-shadow: 0 0 0 3px var(--admin-primary-glow-hover);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 2px var(--admin-primary-glow);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 2px var(--admin-primary-glow-focus);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--quiet {
+    border-color: var(--admin-interactive-border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--quiet:hover {
+    border-color: var(--border);
+    background: var(--admin-hover-surface);
+}
+
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button:disabled,
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button[aria-disabled='true'],
+:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button[aria-busy='true'] {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-disabled);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary {
+    border-color: var(--admin-primary-button-border);
+    background: var(--admin-primary-button-bg);
+    color: var(--admin-primary-button-text);
+    box-shadow: 0 0 0 1px var(--admin-primary-glow), 0 0 12px var(--admin-primary-glow);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary:hover {
+    border-color: var(--action-hover);
+    background: var(--admin-primary-button-hover);
+    color: var(--admin-primary-button-text);
+    box-shadow: 0 0 0 1px var(--admin-primary-glow-hover), 0 0 16px var(--admin-primary-glow-hover);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 1px var(--admin-primary-glow), 0 0 7px var(--admin-primary-glow);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 1px var(--admin-primary-glow-focus), 0 0 14px var(--admin-primary-glow-focus);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--quiet {
+    border-color: var(--admin-interactive-border);
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--quiet:hover {
+    border-color: var(--border);
+    background: var(--admin-hover-surface);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button:disabled,
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button[aria-disabled='true'],
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button[aria-busy='true'] {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-disabled);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+}
+
+.admin-button-icon {
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1;
+}

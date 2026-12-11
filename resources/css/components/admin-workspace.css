@@ -1,0 +1,213 @@
+.admin-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-summary-card {
+    display: flex;
+    min-height: 92px;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-summary-card__icon,
+.admin-dashboard-card__icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--action) 10%, var(--surface));
+    color: var(--action);
+}
+
+.admin-summary-card--success .admin-summary-card__icon {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color: var(--accent);
+}
+
+.admin-summary-card--muted .admin-summary-card__icon {
+    background: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+.admin-summary-card__content p {
+    margin: 0 0 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.admin-summary-card__content strong {
+    color: var(--text);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.admin-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-card__header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+}
+
+.admin-card__header p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.admin-category-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.admin-search-field {
+    display: flex;
+    width: min(250px, 24vw);
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--admin-input-surface);
+    color: var(--text-muted);
+}
+
+.admin-search-field:focus-within {
+    border-color: var(--focus);
+    outline: 3px solid color-mix(in srgb, var(--focus) 20%, transparent);
+}
+
+.admin-search-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+}
+
+.admin-search-field input:focus {
+    outline: 0;
+}
+
+.admin-search-field input::placeholder,
+.admin-body .form-field input::placeholder,
+.admin-body .form-field textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+.admin-category-filters select,
+.admin-body .form-field select {
+    min-height: 40px;
+    padding: 8px 30px 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--admin-input-surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+}
+
+.admin-category-filters select:focus,
+.admin-body .form-field select:focus {
+    border-color: var(--focus);
+    outline: 3px solid color-mix(in srgb, var(--focus) 20%, transparent);
+    outline-offset: 1px;
+}
+
+.admin-clear-filter {
+    padding: 6px 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.admin-clear-filter:hover {
+    color: var(--action);
+    text-decoration: underline;
+}
+
+.admin-data-table__toolbar {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.admin-category-toolbar-form {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+}
+
+.admin-category-toolbar-form__search {
+    min-width: 220px;
+    flex: 1 1 320px;
+}
+
+.admin-category-toolbar-form .admin-search-field {
+    width: min(360px, 100%);
+    min-height: 42px;
+}
+
+.admin-category-toolbar-form__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-category-toolbar-form__actions .admin-dropdown-select {
+    flex: 0 0 auto;
+}
+
+.admin-category-toolbar-form__actions .admin-dropdown-select__trigger {
+    width: 140px;
+}
+
+.admin-category-toolbar-form__actions .button {
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.admin-category-toolbar-form__actions .admin-clear-filter {
+    white-space: nowrap;
+}

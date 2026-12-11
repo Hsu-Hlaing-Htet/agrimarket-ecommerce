@@ -1,0 +1,57 @@
+.admin-form-card {
+    max-width: 780px;
+    padding-bottom: 20px;
+}
+
+.admin-form-card .form-stack {
+    padding: 20px;
+}
+
+.admin-form-card .form-actions {
+    margin-top: 4px;
+}
+
+.admin-body .form-field input,
+.admin-body .form-field textarea {
+    background: var(--admin-input-surface);
+    font-size: 13px;
+}
+
+.admin-body .form-field label {
+    font-size: 13px;
+}
+
+.admin-body .form-field input[aria-invalid='true'],
+.admin-body .form-field select[aria-invalid='true'],
+.admin-body .form-field textarea[aria-invalid='true'] {
+    border-color: var(--danger);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .form-field input:disabled,
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .form-field select:disabled,
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .form-field textarea:disabled {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-disabled);
+    cursor: not-allowed;
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .status-indicator--success {
+    background: var(--admin-status-success-surface);
+    color: var(--admin-status-success);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .status-indicator--warning {
+    background: color-mix(in srgb, var(--admin-status-warning) 12%, var(--surface));
+    color: var(--admin-status-warning);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .status-indicator--error {
+    background: color-mix(in srgb, var(--admin-status-error) 12%, var(--surface));
+    color: var(--admin-status-error);
+}
+
+:root[data-app-shell='admin'][data-theme='dark'] .admin-body .status-indicator--info {
+    background: color-mix(in srgb, var(--admin-status-info) 12%, var(--surface));
+    color: var(--admin-status-info);
+}

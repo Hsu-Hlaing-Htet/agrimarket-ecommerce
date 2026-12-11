@@ -1,0 +1,48 @@
+/* Dedicated AgriMarket admin system */
+.portal-header--admin {
+    background: var(--admin-header-surface);
+}
+
+.portal-header--admin .portal-header__inner {
+    width: 100%;
+    max-width: none;
+    padding-inline: 28px;
+}
+
+.portal-header--admin .portal-header__actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+}
+
+.portal-header--admin .portal-icon-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.portal-header--admin .portal-icon-button:hover {
+    border-color: var(--admin-interactive-border);
+    background: var(--admin-hover-surface);
+    color: var(--text);
+}
+
+.portal-header--admin .portal-theme-toggle,
+.portal-header--admin .portal-notification-button {
+    border-radius: 9px;
+}
+
+.admin-sidebar-toggle--desktop {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--admin-sidebar-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.admin-sidebar-toggle--desktop:hover {
+    background: var(--admin-sidebar-hover);
+    color: var(--admin-sidebar-hover-text);
+}

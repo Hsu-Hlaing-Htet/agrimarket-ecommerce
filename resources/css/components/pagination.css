@@ -1,0 +1,40 @@
+.admin-pagination nav {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 4px;
+}
+
+.admin-pagination nav p {
+    color: var(--text-muted);
+}
+
+.admin-pagination nav a,
+.admin-pagination nav [aria-disabled='true'] > span,
+.admin-pagination nav [aria-current='page'] > span {
+    border-color: var(--border) !important;
+    background: var(--surface) !important;
+    color: var(--text-muted) !important;
+    text-decoration: none;
+}
+
+.admin-pagination nav a:hover {
+    border-color: var(--focus) !important;
+    background: var(--surface-muted) !important;
+    color: var(--text) !important;
+}
+
+.admin-pagination nav a:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--focus) 32%, transparent);
+    outline-offset: 2px;
+}
+
+.admin-pagination nav [aria-current='page'] > span {
+    border-color: var(--action) !important;
+    background: var(--action) !important;
+    color: var(--on-action) !important;
+}
+
+.admin-table-empty {
+    padding: 16px;
+}
