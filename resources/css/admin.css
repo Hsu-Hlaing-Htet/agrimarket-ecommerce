@@ -388,7 +388,7 @@
 }
 
 .admin-nav-item--active {
-    background: var(--admin-sidebar-active);
+
     color: var(--admin-sidebar-active-text);
 }
 
@@ -927,10 +927,6 @@
     color: var(--text-muted);
 }
 
-.admin-category-description {
-    max-width: 360px;
-}
-
 .admin-status-badge {
     display: inline-flex;
     min-height: 24px;
@@ -1006,6 +1002,25 @@
     font-size: 12px;
 }
 
+.admin-data-table__scroll,
+.admin-data-table__footer {
+    transition: opacity 160ms ease;
+}
+
+.admin-data-table.is-loading .admin-data-table__scroll,
+.admin-data-table.is-loading .admin-data-table__footer {
+    opacity: 0.62;
+}
+
+.admin-data-table__async-error {
+    margin: 0;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+    color: var(--danger);
+    font-size: 13px;
+}
+
 .admin-data-table__scroll {
     border: 0;
     border-radius: 0;
@@ -1015,28 +1030,8 @@
 
 .admin-data-table .ui-table {
     width: 100%;
-    min-width: 960px;
+    min-width: 0;
     table-layout: fixed;
-}
-
-.admin-data-table .ui-table thead th[data-table-column='name'] {
-    width: 190px;
-}
-
-.admin-data-table .ui-table thead th[data-table-column='description'] {
-    width: auto;
-}
-
-.admin-data-table .ui-table thead th[data-table-column='status'] {
-    width: 90px;
-}
-
-.admin-data-table .ui-table thead th[data-table-column='updated'] {
-    width: 142px;
-}
-
-.admin-data-table .ui-table thead th[data-table-column='actions'] {
-    width: 90px;
 }
 
 .admin-data-table .ui-table thead th {
@@ -1053,9 +1048,6 @@
 }
 
 .admin-data-table .ui-table .admin-data-table__selection-cell {
-    width: 48px;
-    min-width: 48px;
-    max-width: 48px;
     padding-inline: 12px;
     text-align: center;
 }
@@ -1067,7 +1059,6 @@
 }
 
 .admin-data-table .ui-table tbody .admin-category-description {
-    max-width: none;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1110,8 +1101,7 @@
     color: var(--text);
 }
 
-.admin-data-table__sort-button:focus-visible,
-.admin-data-table__resize-handle:focus-visible {
+.admin-data-table__sort-button:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--focus) 50%, transparent);
     outline-offset: -2px;
 }
@@ -1138,38 +1128,6 @@
     align-items: center;
 }
 
-.admin-data-table__resize-handle {
-    position: absolute;
-    z-index: 2;
-    top: 8px;
-    right: -5px;
-    width: 10px;
-    height: calc(100% - 16px);
-    min-height: 28px;
-    border-radius: 4px;
-    cursor: col-resize;
-    touch-action: none;
-}
-
-.admin-data-table__resize-handle::after {
-    position: absolute;
-    inset-block: 4px;
-    left: 4px;
-    width: 1px;
-    background: var(--admin-table-separator);
-    content: '';
-    opacity: 0;
-    transition: opacity 120ms ease, width 120ms ease, background-color 120ms ease;
-}
-
-.admin-data-table__resize-handle:hover::after,
-.admin-data-table__resize-handle:focus-visible::after,
-.admin-data-table__resize-handle.is-resizing::after {
-    width: 2px;
-    background: var(--focus);
-    opacity: 1;
-}
-
 .admin-data-table__table tbody tr.is-selected {
     background: color-mix(in srgb, var(--surface-selected) 56%, var(--surface));
 }
@@ -1185,6 +1143,12 @@
 .admin-data-table__selection-status {
     color: var(--text-muted);
     font-size: 12px;
+}
+
+.admin-data-table__pagination {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 .admin-data-table__page-size {
@@ -1346,14 +1310,9 @@
     opacity: 1;
 }
 
-.admin-data-table--resizing,
-.admin-data-table--resizing * {
-    cursor: col-resize !important;
-    user-select: none !important;
-}
-
 .admin-pagination nav {
     display: flex;
+    width: max-content;
     align-items: center;
     gap: 4px;
 }
@@ -1870,19 +1829,11 @@
     }
 
     .admin-data-table__page-size,
-    .admin-pagination {
+    .admin-data-table__pagination {
         width: 100%;
     }
 
     .admin-data-table__page-size {
         justify-content: space-between;
-    }
-
-    .admin-pagination {
-        overflow-x: auto;
-    }
-
-    .admin-pagination nav {
-        width: max-content;
     }
 }

@@ -6,6 +6,8 @@
     'sortable' => true,
     'resizable' => true,
     'minWidth' => 100,
+    'widthWeight' => null,
+    'contentWidthLimit' => null,
 ])
 
 <th
@@ -13,6 +15,8 @@
     data-table-column="{{ $column }}"
     data-sort-type="{{ $type }}"
     data-min-width="{{ $minWidth }}"
+    data-width-weight="{{ $widthWeight ?? $minWidth }}"
+    data-content-width-limit="{{ $contentWidthLimit ?? '' }}"
     @if ($sortable) aria-sort="{{ $defaultSort === 'asc' ? 'ascending' : ($defaultSort === 'desc' ? 'descending' : 'none') }}" @endif
 >
     @if ($sortable)
@@ -33,7 +37,7 @@
 
     @if ($resizable)
         <span
-            class="admin-data-table__resize-handle"
+            class="data-table__resize-handle admin-data-table__resize-handle"
             role="separator"
             aria-orientation="vertical"
             aria-label="Resize {{ $label }} column"

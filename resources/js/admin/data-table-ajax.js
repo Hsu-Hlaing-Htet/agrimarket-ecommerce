@@ -1,0 +1,254 @@
+import { initializeAdminDataTables } from './data-table.js';
+
+const activeRequests = new WeakMap();
+const initializedContainers = new WeakSet();
+
+const isSameRoute = (url, form) => {
+    const action = new URL(form.action, window.location.href);
+
+    return url.origin === action.origin && url.pathname === action.pathname;
+};
+
+const buildFormUrl = (form) => {
+    const url = new URL(form.action, window.location.href);
+    const formData = new FormData(form);
+    const formKeys = new Set(formData.keys());
+    const currentUrl = new URL(window.location.href);
+
+    if (isSameRoute(url, form)) {
+        currentUrl.searchParams.forEach((value, key) => {
+            if (!formKeys.has(key) && key !== 'page' && !url.searchParams.has(key)) {
+                url.searchParams.append(key, value);
+            }
+        });
+    }
+
+    formKeys.forEach((key) => url.searchParams.delete(key));
+    formData.forEach((value, key) => {
+        if (typeof value === 'string') url.searchParams.append(key, value);
+    });
+    url.searchParams.delete('page');
+
+    return url;
+};
+
+const buildClearUrl = (link, form) => {
+    const url = new URL(link.href, window.location.href);
+    const currentUrl = new URL(window.location.href);
+    const filterKeys = new Set([...form.elements].map((element) => element.name).filter(Boolean));
+
+    currentUrl.searchParams.forEach((value, key) => {
+        if (!filterKeys.has(key) && key !== 'page' && !url.searchParams.has(key)) {
+            url.searchParams.append(key, value);
+        }
+    });
+
+    filterKeys.forEach((key) => url.searchParams.delete(key));
+    url.searchParams.delete('page');
+
+    return url;
+};
+
+const buildPaginationUrl = (link) => {
+    const url = new URL(link.href, window.location.href);
+    const currentUrl = new URL(window.location.href);
+
+    currentUrl.searchParams.forEach((value, key) => {
+        if (key !== 'page' && !url.searchParams.has(key)) {
+            url.searchParams.append(key, value);
+        }
+    });
+
+    return url;
+};
+
+const synchronizeFilterForm = (form, url) => {
+    form.querySelectorAll('[name]').forEach((field) => {
+        const value = url.searchParams.get(field.name) ?? '';
+
+        if (field.hasAttribute('data-dropdown-value')) {
+            field.value = value;
+
+            const menu = field.closest('[data-admin-dropdown-select]');
+            if (!menu) return;
+
+            const options = [...menu.querySelectorAll('[data-dropdown-option]')];
+            const selectedOption = options.find((option) => option.dataset.value === value)
+                ?? options.find((option) => option.dataset.value === '');
+
+            options.forEach((option) => {
+                option.setAttribute('aria-selected', String(option === selectedOption));
+            });
+
+            const label = selectedOption?.querySelector('span')?.textContent?.trim() ?? '';
+            const selectedLabel = menu.querySelector('[data-dropdown-selected]');
+            const trigger = menu.querySelector('[data-dropdown-trigger]');
+
+            if (selectedLabel) selectedLabel.textContent = label;
+            if (trigger instanceof HTMLButtonElement) {
+                trigger.setAttribute('aria-label', `${trigger.dataset.dropdownLabel}: ${label}`);
+            }
+        } else if (field instanceof HTMLInputElement && field.type === 'search') {
+            field.value = value;
+        }
+    });
+
+    const clearLink = form.querySelector('[data-table-clear-filters]');
+    if (clearLink instanceof HTMLAnchorElement) {
+        const hasFilters = [...form.querySelectorAll('[name]')].some((field) => (
+            (url.searchParams.get(field.name) ?? '').trim() !== ''
+        ));
+        clearLink.hidden = !hasFilters;
+    }
+};
+
+const findResponseTable = (document, currentForm, responseUrl) => {
+    const currentAction = new URL(currentForm.action, responseUrl);
+
+    return [...document.querySelectorAll('[data-data-table]')].find((container) => {
+        const form = container.querySelector('[data-table-filter-form]');
+        if (!(form instanceof HTMLFormElement)) return false;
+
+        const action = new URL(form.getAttribute('action') || responseUrl, responseUrl);
+        return action.origin === currentAction.origin && action.pathname === currentAction.pathname;
+    });
+};
+
+const showError = (container) => {
+    let message = container.querySelector('[data-table-async-error]');
+    const results = container.querySelector('[data-table-scroll]');
+
+    if (!message && results) {
+        message = document.createElement('p');
+        message.className = 'admin-data-table__async-error';
+        message.setAttribute('role', 'alert');
+        message.dataset.tableAsyncError = '';
+        message.textContent = 'The table could not be updated. Please try again.';
+        results.prepend(message);
+    }
+};
+
+const clearError = (container) => {
+    container.querySelector('[data-table-async-error]')?.remove();
+};
+
+const setLoading = (container, isLoading) => {
+    container.classList.toggle('is-loading', isLoading);
+    container.setAttribute('aria-busy', String(isLoading));
+};
+
+const updateTable = async (container, form, url, historyMode = 'push') => {
+    activeRequests.get(container)?.abort();
+
+    const controller = new AbortController();
+    activeRequests.set(container, controller);
+    clearError(container);
+    setLoading(container, true);
+
+    try {
+        const response = await fetch(url.href, {
+            headers: {
+                Accept: 'text/html',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            signal: controller.signal,
+        });
+
+        if (!response.ok) throw new Error(`Table request failed with status ${response.status}.`);
+        if (!response.headers.get('content-type')?.includes('text/html')) {
+            throw new Error('The table request returned an unsupported response.');
+        }
+
+        const responseUrl = new URL(response.url || url.href);
+        const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const responseContainer = findResponseTable(responseDocument, form, responseUrl);
+        const currentScroll = container.querySelector('[data-table-scroll]');
+        const responseScroll = responseContainer?.querySelector('[data-table-scroll]');
+        const currentFooter = container.querySelector('[data-data-table-footer]');
+        const responseFooter = responseContainer?.querySelector('[data-data-table-footer]');
+
+        if (!currentScroll || !responseScroll || !currentFooter || !responseFooter) {
+            throw new Error('The table response was incomplete.');
+        }
+
+        currentScroll.replaceChildren(...[...responseScroll.childNodes].map((node) => node.cloneNode(true)));
+        currentFooter.replaceWith(responseFooter.cloneNode(true));
+        synchronizeFilterForm(form, url);
+
+        if (historyMode === 'push' && url.href !== window.location.href) {
+            window.history.pushState(window.history.state, '', url.href);
+        } else if (historyMode === 'replace' && url.href !== window.location.href) {
+            window.history.replaceState(window.history.state, '', url.href);
+        }
+
+        initializeAdminDataTables(container);
+    } catch (error) {
+        if (error?.name !== 'AbortError') {
+            console.error('Unable to update the data table.', error);
+            showError(container);
+        }
+    } finally {
+        if (activeRequests.get(container) === controller) {
+            activeRequests.delete(container);
+            setLoading(container, false);
+        }
+    }
+};
+
+const initializeContainer = (container) => {
+    if (initializedContainers.has(container)) return;
+    initializedContainers.add(container);
+
+    const form = container.querySelector('[data-table-filter-form]');
+    if (!(form instanceof HTMLFormElement)) return;
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        updateTable(container, form, buildFormUrl(form));
+    });
+
+    container.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const clearLink = event.target.closest('[data-table-clear-filters]');
+        const paginationLink = event.target.closest('[data-table-pagination] a[href]');
+        const link = clearLink ?? paginationLink;
+
+        if (!(link instanceof HTMLAnchorElement)
+            || event.defaultPrevented
+            || event.button !== 0
+            || event.metaKey
+            || event.ctrlKey
+            || event.shiftKey
+            || event.altKey
+            || link.target
+            || link.hasAttribute('download')) {
+            return;
+        }
+
+        const url = clearLink
+            ? buildClearUrl(clearLink, form)
+            : buildPaginationUrl(link);
+
+        if (!isSameRoute(url, form)) return;
+
+        event.preventDefault();
+        updateTable(container, form, url);
+    });
+};
+
+export const initializeAdminDataTableAjax = () => {
+    document.querySelectorAll('[data-data-table]').forEach(initializeContainer);
+
+    window.addEventListener('popstate', () => {
+        const url = new URL(window.location.href);
+
+        document.querySelectorAll('[data-data-table]').forEach((container) => {
+            const form = container.querySelector('[data-table-filter-form]');
+            if (!(form instanceof HTMLFormElement) || !isSameRoute(url, form)) return;
+
+            synchronizeFilterForm(form, url);
+            updateTable(container, form, url, 'none');
+        });
+    });
+};
