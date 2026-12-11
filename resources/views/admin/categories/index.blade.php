@@ -16,12 +16,12 @@
             :per-page="$categories->perPage()"
         >
             <x-slot:toolbar>
-                <form class="admin-category-toolbar-form" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories">
+                <form class="admin-category-toolbar-form" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories" data-table-filter-form>
                     <div class="admin-category-toolbar-form__search">
                         <label class="sr-only" for="category-search">Search categories</label>
                         <div class="admin-search-field">
                             <x-admin.icon name="search" size="18" />
-                            <input id="category-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search categories" maxlength="120">
+                            <input id="category-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search categories" maxlength="120" data-table-search>
                         </div>
                     </div>
 
@@ -52,9 +52,12 @@
                         </x-button>
                         <span class="sr-only" id="category-export-note">Export is disabled because an export workflow has not been implemented.</span>
 
-                        @if (($filters['search'] ?? '') !== '' || ($filters['status'] ?? '') !== '')
-                            <a class="admin-clear-filter" href="{{ route('admin.categories.index') }}">Clear</a>
-                        @endif
+                        <a
+                            class="admin-clear-filter"
+                            href="{{ route('admin.categories.index') }}"
+                            data-table-clear-filters
+                            @if (($filters['search'] ?? '') === '' && ($filters['status'] ?? '') === '') hidden @endif
+                        >Clear</a>
                     </div>
                 </form>
             </x-slot:toolbar>
@@ -83,11 +86,20 @@
                             <th scope="col" class="admin-data-table__selection-cell" data-min-width="48">
                                 <input type="checkbox" aria-label="Select all categories on this page" data-table-select-all>
                             </th>
-                            <x-admin.table-heading label="Name" column="name" min-width="150" default-sort="asc" />
-                            <x-admin.table-heading label="Description" column="description" min-width="240" />
-                            <x-admin.table-heading label="Status" column="status" min-width="112" />
-                            <x-admin.table-heading label="Updated" column="updated" type="number" min-width="160" />
-                            <x-admin.table-heading label="Actions" column="actions" :sortable="false" min-width="160" />
+<x-admin.table-heading label="Name" column="name"
+    min-width="150" default-sort="asc" />
+
+<x-admin.table-heading label="Description" column="description"
+    min-width="180" />
+
+<x-admin.table-heading label="Status" column="status"
+    min-width="100" />
+
+<x-admin.table-heading label="Updated" column="updated"
+    type="number" min-width="130" />
+
+<x-admin.table-heading label="Actions" column="actions"
+    :sortable="false" min-width="90" />
                         </tr>
                     </thead>
                     <tbody>

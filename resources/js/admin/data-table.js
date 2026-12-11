@@ -1,6 +1,66 @@
-export const initializeAdminDataTables = () => {
-    document.querySelectorAll('[data-admin-data-table]').forEach((container) => {
-        const table = container.querySelector('[data-admin-table]');
+const dataTableInstances = new WeakMap();
+const dataTableSizingPreferences = new WeakMap();
+
+const readNonNegativeNumber = (value, fallback) => {
+    if (typeof value !== 'string' || value.trim() === '') return fallback;
+
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : fallback;
+};
+
+const measureTextWidth = (element, context) => {
+    const text = element.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    if (!text) return 0;
+
+    const style = window.getComputedStyle(element);
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+
+    const letterSpacing = Number.parseFloat(style.letterSpacing) || 0;
+    const horizontalSpacing = [
+        style.paddingLeft,
+        style.paddingRight,
+        style.borderLeftWidth,
+        style.borderRightWidth,
+    ].reduce((total, value) => total + (Number.parseFloat(value) || 0), 0);
+
+    return context.measureText(text).width + letterSpacing * text.length + horizontalSpacing + 8;
+};
+
+const distributeWidth = (amount, weights) => {
+    const validWeights = weights.map((weight) => (Number.isFinite(weight) && weight > 0 ? weight : 0));
+    const totalWeight = validWeights.reduce((total, weight) => total + weight, 0);
+    const effectiveWeights = totalWeight > 0 ? validWeights : weights.map(() => 1);
+    const effectiveTotal = effectiveWeights.reduce((total, weight) => total + weight, 0);
+
+    return effectiveWeights.map((weight) => amount * weight / effectiveTotal);
+};
+
+const fitColumnWidths = (targetWidth, columns, baseWidths, weights) => {
+    const minimumWidth = columns.reduce((total, column) => total + column.minWidth, 0);
+    const widths = columns.map((column, index) => Math.max(column.minWidth, baseWidths[index]));
+    const currentExtra = widths.reduce((total, width, index) => total + width - columns[index].minWidth, 0);
+    const targetExtra = Math.max(0, targetWidth - minimumWidth);
+
+    if (currentExtra > targetExtra) {
+        const scale = targetExtra / currentExtra;
+        return widths.map((width, index) => columns[index].minWidth + (width - columns[index].minWidth) * scale);
+    }
+
+    const additions = distributeWidth(targetExtra - currentExtra, weights);
+    return widths.map((width, index) => width + additions[index]);
+};
+
+export const initializeAdminDataTables = (root = document) => {
+    const selector = '[data-data-table], [data-admin-data-table]';
+    const containers = [...(root.querySelectorAll?.(selector) ?? [])];
+
+    if (root instanceof Element && root.matches(selector)) containers.unshift(root);
+
+    containers.forEach((container) => {
+        dataTableInstances.get(container)?.();
+        dataTableInstances.delete(container);
+
+        const table = container.querySelector('[data-data-table-grid], [data-admin-table], table');
         if (!(table instanceof HTMLTableElement)) return;
 
         const body = table.tBodies.item(0);
@@ -108,90 +168,193 @@ export const initializeAdminDataTables = () => {
             });
         });
 
-        const initializeResizeHandles = () => {
-            let columnGroup = table.querySelector('colgroup');
+        let columnGroup = table.querySelector('colgroup');
 
-            if (!columnGroup) {
-                columnGroup = document.createElement('colgroup');
-                headers.forEach((heading) => {
-                    const column = document.createElement('col');
-                    const width = heading.getBoundingClientRect().width;
+        if (!columnGroup) {
+            columnGroup = document.createElement('colgroup');
+            table.insertBefore(columnGroup, table.firstChild);
+        }
 
-                    if (width > 0) column.style.width = `${width}px`;
-                    columnGroup.append(column);
-                });
-                table.insertBefore(columnGroup, table.firstChild);
-            }
+        if (columnGroup.children.length !== headers.length) {
+            columnGroup.replaceChildren(...headers.map(() => document.createElement('col')));
+        }
 
-            const columns = [...columnGroup.children];
-            if (columns.length !== headers.length) return;
+        table.classList.add('data-table__grid');
+        table.style.tableLayout = 'fixed';
 
-            table.style.tableLayout = 'fixed';
+        const columns = [...columnGroup.children];
+        const contentContext = document.createElement('canvas').getContext('2d');
+        const sizing = headers.map((heading, index) => {
+            const minWidth = Math.max(1, readNonNegativeNumber(heading.dataset.minWidth, 72));
+            const defaultWeight = minWidth;
+            const defaultContentLimit = minWidth + Math.max(48, minWidth * 0.5);
+            const contentWidthLimit = Math.max(
+                minWidth,
+                readNonNegativeNumber(heading.dataset.contentWidthLimit, defaultContentLimit),
+            );
+            const cells = rows
+                .map((row) => row.cells.item(index))
+                .filter((cell) => cell instanceof HTMLElement);
+            const contentWidth = contentContext
+                ? Math.max(...[heading, ...cells].map((element) => measureTextWidth(element, contentContext)))
+                : minWidth;
 
-            headers.forEach((heading) => {
-                const handle = heading.querySelector('[data-column-resizer]');
-                if (!(handle instanceof HTMLElement)) return;
+            return {
+                minWidth,
+                weight: readNonNegativeNumber(heading.dataset.widthWeight, defaultWeight),
+                preferredWidth: Math.max(minWidth, Math.min(contentWidthLimit, contentWidth)),
+            };
+        });
 
-                handle.addEventListener('pointerdown', (event) => {
-                    if (!event.isPrimary || event.button !== 0) return;
+        const minimumTableWidth = sizing.reduce((total, column) => total + column.minWidth, 0);
+        const scrollContainer = container.querySelector('[data-table-scroll]') ?? container;
+        const savedSizing = dataTableSizingPreferences.get(container);
+        let userWeights = savedSizing?.weights.length === sizing.length ? [...savedSizing.weights] : null;
+        let manualTableWidth = userWeights
+            ? Math.max(minimumTableWidth, savedSizing.tableWidth)
+            : minimumTableWidth;
+        let currentWidths = sizing.map((column) => column.preferredWidth);
+        let resizeFrame = null;
 
-                    const columnIndex = heading.cellIndex;
-                    const column = columns[columnIndex];
-                    if (!column) return;
-
-                    event.preventDefault();
-                    const startX = event.clientX;
-                    const startWidth = column.getBoundingClientRect().width;
-                    const startTableWidth = table.getBoundingClientRect().width;
-                    const minimumWidth = Number(heading.dataset.minWidth) || 72;
-                    const pointerId = event.pointerId;
-                    handle.setPointerCapture(pointerId);
-                    handle.classList.add('is-resizing');
-                    document.body.classList.add('admin-data-table--resizing');
-
-                    const resize = (moveEvent) => {
-                        if (moveEvent.pointerId !== pointerId) return;
-
-                        const width = Math.max(minimumWidth, Math.min(800, startWidth + moveEvent.clientX - startX));
-                        column.style.width = `${width}px`;
-                        table.style.width = `${Math.max(container.clientWidth, startTableWidth + width - startWidth)}px`;
-                    };
-
-                    const finish = (finishEvent) => {
-                        if (finishEvent.pointerId !== pointerId) return;
-
-                        document.removeEventListener('pointermove', resize);
-                        document.removeEventListener('pointerup', finish);
-                        document.removeEventListener('pointercancel', finish);
-                        handle.classList.remove('is-resizing');
-                        document.body.classList.remove('admin-data-table--resizing');
-
-                        if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
-                    };
-
-                    document.addEventListener('pointermove', resize);
-                    document.addEventListener('pointerup', finish);
-                    document.addEventListener('pointercancel', finish);
-                });
-
-                handle.addEventListener('keydown', (event) => {
-                    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-
-                    event.preventDefault();
-                    const column = columns[heading.cellIndex];
-                    if (!column) return;
-
-                    const delta = event.key === 'ArrowRight' ? 10 : -10;
-                    const currentWidth = column.getBoundingClientRect().width;
-                    const minimumWidth = Number(heading.dataset.minWidth) || 72;
-                    const width = Math.max(minimumWidth, Math.min(800, currentWidth + delta));
-
-                    column.style.width = `${width}px`;
-                    table.style.width = `${Math.max(container.clientWidth, table.getBoundingClientRect().width + width - currentWidth)}px`;
-                });
+        const renderWidths = (widths) => {
+            currentWidths = widths;
+            table.style.width = `${widths.reduce((total, width) => total + width, 0)}px`;
+            widths.forEach((width, index) => {
+                columns[index].style.width = `${width}px`;
             });
         };
 
-        initializeResizeHandles();
+        const syncColumnWidths = () => {
+            const viewportWidth = scrollContainer.clientWidth;
+            if (viewportWidth <= 0) return;
+
+            const targetWidth = Math.max(viewportWidth, minimumTableWidth, manualTableWidth);
+            const widths = fitColumnWidths(
+                targetWidth,
+                sizing,
+                userWeights ? sizing.map((column) => column.minWidth) : sizing.map((column) => column.preferredWidth),
+                userWeights ?? sizing.map((column) => column.weight),
+            );
+
+            renderWidths(widths);
+        };
+
+        const scheduleColumnSync = () => {
+            if (resizeFrame !== null) return;
+
+            resizeFrame = window.requestAnimationFrame(() => {
+                resizeFrame = null;
+                syncColumnWidths();
+            });
+        };
+
+        const rememberUserWidths = (widths) => {
+            userWeights = [...widths];
+            const tableWidth = widths.reduce((total, width) => total + width, 0);
+            manualTableWidth = tableWidth > scrollContainer.clientWidth
+                ? tableWidth
+                : minimumTableWidth;
+            dataTableSizingPreferences.set(container, {
+                weights: [...userWeights],
+                tableWidth: manualTableWidth,
+            });
+        };
+
+        const resizeColumn = (widths, columnIndex, delta) => {
+            const nextWidths = [...widths];
+            const currentWidth = widths[columnIndex];
+            const nextWidth = Math.max(sizing[columnIndex].minWidth, currentWidth + delta);
+            const actualDelta = nextWidth - currentWidth;
+
+            if (actualDelta === 0) return nextWidths;
+            nextWidths[columnIndex] = nextWidth;
+
+            const otherIndexes = sizing
+                .map((_, index) => index)
+                .filter((index) => index !== columnIndex);
+
+            if (actualDelta > 0) {
+                const capacities = otherIndexes.map((index) => Math.max(0, widths[index] - sizing[index].minWidth));
+                const available = capacities.reduce((total, capacity) => total + capacity, 0);
+                const transferred = Math.min(actualDelta, available);
+                const reductions = distributeWidth(transferred, capacities);
+
+                otherIndexes.forEach((index, otherIndex) => {
+                    nextWidths[index] -= reductions[otherIndex];
+                });
+            } else {
+                const additions = distributeWidth(-actualDelta, otherIndexes.map((index) => sizing[index].weight));
+                otherIndexes.forEach((index, otherIndex) => {
+                    nextWidths[index] += additions[otherIndex];
+                });
+            }
+
+            return nextWidths;
+        };
+
+        headers.forEach((heading) => {
+            const handle = heading.querySelector('[data-column-resizer]');
+            if (!(handle instanceof HTMLElement)) return;
+
+            handle.addEventListener('pointerdown', (event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+
+                event.preventDefault();
+                const columnIndex = heading.cellIndex;
+                const pointerId = event.pointerId;
+                const startX = event.clientX;
+                const startWidths = [...currentWidths];
+                handle.setPointerCapture(pointerId);
+                handle.classList.add('is-resizing');
+                document.body.classList.add('data-table--resizing');
+
+                const resize = (moveEvent) => {
+                    if (moveEvent.pointerId !== pointerId) return;
+                    renderWidths(resizeColumn(startWidths, columnIndex, moveEvent.clientX - startX));
+                };
+
+                const finish = (finishEvent) => {
+                    if (finishEvent.pointerId !== pointerId) return;
+
+                    document.removeEventListener('pointermove', resize);
+                    document.removeEventListener('pointerup', finish);
+                    document.removeEventListener('pointercancel', finish);
+                    handle.classList.remove('is-resizing');
+                    document.body.classList.remove('data-table--resizing');
+                    rememberUserWidths(currentWidths);
+
+                    if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+                };
+
+                document.addEventListener('pointermove', resize);
+                document.addEventListener('pointerup', finish);
+                document.addEventListener('pointercancel', finish);
+            });
+
+            handle.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+                event.preventDefault();
+                const delta = event.key === 'ArrowRight' ? 10 : -10;
+                renderWidths(resizeColumn(currentWidths, heading.cellIndex, delta));
+                rememberUserWidths(currentWidths);
+            });
+        });
+
+        let resizeObserver = null;
+        if ('ResizeObserver' in window) {
+            resizeObserver = new ResizeObserver(scheduleColumnSync);
+            resizeObserver.observe(scrollContainer);
+        } else {
+            window.addEventListener('resize', scheduleColumnSync);
+        }
+
+        dataTableInstances.set(container, () => {
+            resizeObserver?.disconnect();
+            window.removeEventListener('resize', scheduleColumnSync);
+            if (resizeFrame !== null) window.cancelAnimationFrame(resizeFrame);
+        });
+
+        syncColumnWidths();
     });
 };
