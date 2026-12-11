@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
     <title>{{ $pageTitle ?? 'Admin Panel' }} · AgriMarket</title>
     <x-theme-initializer />
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/admin.css', 'resources/js/app.js', 'resources/js/admin.js'])
 </head>
 <body class="admin-body">
     <x-toast-container />

@@ -9,7 +9,7 @@
         {{ $slot }}
     </div>
 
-    <div class="admin-table-footer admin-data-table__footer flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="admin-table-footer admin-data-table__footer flex flex-col items-start justify-between gap-[14px] px-4 py-3 sm:flex-row sm:items-center">
         <p>Showing {{ $from ?? 0 }}–{{ $to ?? 0 }} of {{ number_format($total) }}</p>
         <span class="admin-data-table__selection-status" data-table-selection-status aria-live="polite">No rows selected on this page.</span>
         <div class="admin-data-table__page-size">

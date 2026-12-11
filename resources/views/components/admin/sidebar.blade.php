@@ -13,44 +13,24 @@
     <nav class="admin-nav" aria-label="Admin sections">
         <div class="admin-nav-group">
             <p class="admin-nav-group__label">Main</p>
-            <a class="admin-nav-item {{ request()->routeIs('portal.admin') ? 'admin-nav-item--active' : '' }}" href="{{ route('portal.admin') }}" aria-label="Dashboard" data-sidebar-tooltip="Dashboard">
-                <x-admin.icon name="dashboard" /><span class="admin-nav-item__label">Dashboard</span>
-            </a>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Customers — unavailable" data-sidebar-tooltip="Customers — unavailable">
-                <x-admin.icon name="users" /><span class="admin-nav-item__label">Customers</span>
-            </span>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Farmers — unavailable" data-sidebar-tooltip="Farmers — unavailable">
-                <x-admin.icon name="farmer" /><span class="admin-nav-item__label">Farmers</span>
-            </span>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Farmer KYC — unavailable" data-sidebar-tooltip="Farmer KYC — unavailable">
-                <x-admin.icon name="kyc" /><span class="admin-nav-item__label">Farmer KYC</span>
-            </span>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Delivery Agents — unavailable" data-sidebar-tooltip="Delivery Agents — unavailable">
-                <x-admin.icon name="delivery" /><span class="admin-nav-item__label">Delivery Agents</span>
-            </span>
+            <x-admin.nav-item label="Dashboard" icon="dashboard" :href="route('portal.admin')" :active="request()->routeIs('portal.admin')" />
+            <x-admin.nav-item label="Customers" icon="users" :disabled="true" />
+            <x-admin.nav-item label="Farmers" icon="farmer" :disabled="true" />
+            <x-admin.nav-item label="Farmer KYC" icon="kyc" :disabled="true" />
+            <x-admin.nav-item label="Delivery Agents" icon="delivery" :disabled="true" />
         </div>
 
         <div class="admin-nav-group">
             <p class="admin-nav-group__label">Catalog</p>
-            <a class="admin-nav-item {{ request()->routeIs('admin.categories.*') ? 'admin-nav-item--active' : '' }}" href="{{ route('admin.categories.index') }}" aria-label="Categories" data-sidebar-tooltip="Categories">
-                <x-admin.icon name="category" /><span class="admin-nav-item__label">Categories</span>
-            </a>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Products — unavailable" data-sidebar-tooltip="Products — unavailable">
-                <x-admin.icon name="product" /><span class="admin-nav-item__label">Products</span>
-            </span>
+            <x-admin.nav-item label="Categories" icon="category" :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')" />
+            <x-admin.nav-item label="Products" icon="product" :disabled="true" />
         </div>
 
         <div class="admin-nav-group">
             <p class="admin-nav-group__label">Operations</p>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Orders — unavailable" data-sidebar-tooltip="Orders — unavailable">
-                <x-admin.icon name="order" /><span class="admin-nav-item__label">Orders</span>
-            </span>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Payments and Refunds — unavailable" data-sidebar-tooltip="Payments and Refunds — unavailable">
-                <x-admin.icon name="payment" /><span class="admin-nav-item__label">Payments &amp; Refunds</span>
-            </span>
-            <span class="admin-nav-item admin-nav-item--disabled" aria-disabled="true" aria-label="Delivery Assignments — unavailable" data-sidebar-tooltip="Delivery Assignments — unavailable">
-                <x-admin.icon name="assignment" /><span class="admin-nav-item__label">Delivery Assignments</span>
-            </span>
+            <x-admin.nav-item label="Orders" icon="order" :disabled="true" />
+            <x-admin.nav-item label="Payments & Refunds" icon="payment" :disabled="true" accessible-label="Payments and Refunds — unavailable" />
+            <x-admin.nav-item label="Delivery Assignments" icon="assignment" :disabled="true" />
         </div>
     </nav>
 </aside>
