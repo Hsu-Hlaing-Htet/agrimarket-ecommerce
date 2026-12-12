@@ -17,6 +17,7 @@ class UserController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
             'role' => ['nullable', Rule::in(User::MANAGEABLE_ROLES)],
+            'role_view' => ['sometimes', 'boolean'],
             'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
         ]);
 
@@ -43,6 +44,7 @@ class UserController extends Controller
         return view('admin.users.index', [
             'users' => $users,
             'filters' => $filters,
+            'roleSpecificView' => $request->boolean('role_view') && isset($filters['role']),
         ]);
     }
 
@@ -62,6 +64,7 @@ class UserController extends Controller
         $query = array_filter([
             'search' => $validated['search_filter'] ?? null,
             'role' => $validated['role_filter'] ?? null,
+            'role_view' => $validated['role_view_filter'] ?? null,
             'status' => $validated['status_filter'] ?? null,
         ], static fn ($value): bool => $value !== null && $value !== '');
 

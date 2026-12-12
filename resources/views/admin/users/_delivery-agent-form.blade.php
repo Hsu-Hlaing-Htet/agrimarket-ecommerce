@@ -3,6 +3,9 @@
     $idPrefix = $idPrefix ?? null;
     $useOldInput = $modalContext === null || old('delivery_agent_modal_context') === $modalContext;
     $fieldId = fn (string $field): string => $idPrefix ? $idPrefix.'-'.$field : $field;
+    $dateOfBirth = $agent->date_of_birth?->format('Y-m-d') ?? '';
+    $initialDateOfBirth = $useOldInput ? old('date_of_birth', $dateOfBirth) : $dateOfBirth;
+    $initialNrc = $useOldInput ? old('nrc', $agent->nrc) : $agent->nrc;
 @endphp
 
 <x-form-errors :show="$useOldInput" :icon="true" />
@@ -10,7 +13,7 @@
 <form
     method="POST"
     action="{{ $agent->exists ? route('admin.delivery-agents.update', $agent) : route('admin.delivery-agents.store') }}"
-    class="form-stack"
+    class="form-stack admin-user-form-grid"
     data-modal-form
 >
     @csrf
@@ -89,39 +92,23 @@
         @endif
     </div>
 
-    <div class="form-field">
-        <label for="{{ $fieldId('password') }}">
-            {{ $agent->exists ? 'New password' : 'Password' }}
-            @if (! $agent->exists)<span class="required-mark">*</span>@else<span class="field-hint">Optional</span>@endif
-        </label>
-        <input
-            id="{{ $fieldId('password') }}"
-            name="password"
-            type="password"
-            autocomplete="new-password"
-            @required(! $agent->exists)
-            @if ($useOldInput && $errors->has('password')) aria-invalid="true" aria-describedby="{{ $fieldId('password') }}-error" @endif
-        >
-        <span class="field-hint">Use at least 12 characters with letters and numbers.</span>
-        @if ($useOldInput && $errors->has('password'))
-            <span class="field-error" id="{{ $fieldId('password') }}-error">{{ $errors->first('password') }}</span>
-        @endif
-    </div>
+    <x-forms.chrono-select
+        :id="$fieldId('date_of_birth')"
+        name="date_of_birth"
+        label="Date of birth"
+        :value="$initialDateOfBirth"
+        :max-date="now()->toDateString()"
+        :required="true"
+    />
 
-    <div class="form-field">
-        <label for="{{ $fieldId('password_confirmation') }}">Confirm password @if (! $agent->exists)<span class="required-mark">*</span>@endif</label>
-        <input
-            id="{{ $fieldId('password_confirmation') }}"
-            name="password_confirmation"
-            type="password"
-            autocomplete="new-password"
-            @required(! $agent->exists)
-        >
-    </div>
+    <x-forms.nrc-selector
+        :id="$fieldId('nrc')"
+        :value="$initialNrc"
+    />
 
     <div class="form-actions">
         <x-button type="submit" data-modal-submit data-modal-loading-text="Saving...">
-            <span data-modal-submit-label>{{ $agent->exists ? 'Save changes' : 'Create account' }}</span>
+            <span data-modal-submit-label>{{ $agent->exists ? 'Save changes' : 'Create' }}</span>
         </x-button>
         <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
     </div>

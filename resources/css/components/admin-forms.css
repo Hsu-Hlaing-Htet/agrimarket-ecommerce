@@ -55,3 +55,123 @@
     background: color-mix(in srgb, var(--admin-status-info) 12%, var(--surface));
     color: var(--admin-status-info);
 }
+
+.chrono-select__calendar.admin-dropdown-select__panel {
+    width: min(320px, calc(100vw - 24px));
+    min-width: min(320px, calc(100vw - 24px));
+    max-width: min(320px, calc(100vw - 24px));
+    max-height: min(380px, calc(100dvh - 24px));
+}
+
+.chrono-select__calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.chrono-select__calendar-navigation {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(76px, 0.62fr);
+    gap: 6px;
+}
+
+.chrono-select__navigation-trigger {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+
+.chrono-select__navigation-trigger--year {
+    font-variant-numeric: tabular-nums;
+}
+
+.chrono-select__calendar-header button,
+.chrono-select__day {
+    display: grid;
+    min-width: 36px;
+    min-height: 36px;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.chrono-select__calendar-header > button {
+    min-width: 34px;
+    min-height: 34px;
+    border-color: var(--border);
+    background: var(--surface);
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.chrono-select__calendar-header button:hover:not(:disabled),
+.chrono-select__day:hover:not(:disabled) {
+    background: var(--surface-muted);
+}
+
+.chrono-select__calendar-header button:disabled,
+.chrono-select__day:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+}
+
+.chrono-select__weekdays,
+.chrono-select__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.chrono-select__weekdays {
+    margin-bottom: 4px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.chrono-select__weekdays span {
+    display: grid;
+    min-height: 28px;
+    place-items: center;
+}
+
+.chrono-select__day {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+
+.chrono-select__day[aria-selected='true'] {
+    background: var(--action);
+    color: var(--surface);
+    font-weight: 700;
+}
+
+.chrono-select__calendar-header button:focus-visible,
+.chrono-select__day:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+}
+
+@media (max-width: 360px) {
+    .chrono-select__calendar.admin-dropdown-select__panel {
+        padding: 7px;
+    }
+
+    .chrono-select__calendar-navigation {
+        grid-template-columns: minmax(0, 1fr) minmax(68px, 0.55fr);
+        gap: 4px;
+    }
+
+    .chrono-select__navigation-trigger {
+        padding-inline: 5px;
+        font-size: 11px;
+    }
+}

@@ -3,18 +3,20 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\User;
+use App\Support\MyanmarNrc;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class SaveDeliveryAgentRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
         $email = $this->input('email');
+        $nrc = $this->input('nrc');
 
         $this->merge([
             'email' => is_string($email) ? mb_strtolower(trim($email)) : $email,
+            'nrc' => is_string($nrc) ? (MyanmarNrc::canonicalize($nrc) ?? trim($nrc)) : $nrc,
         ]);
     }
 
@@ -35,17 +37,40 @@ class SaveDeliveryAgentRequest extends FormRequest
             $emailRule->ignore($agent->getKey());
         }
 
-        $passwordRules = $agent instanceof User
-            ? ['nullable', 'string', Password::min(12)->letters()->numbers(), 'confirmed']
-            : ['required', 'string', Password::min(12)->letters()->numbers(), 'confirmed'];
-
         return [
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'string', 'email:rfc', 'max:254', $emailRule],
             'phone' => ['required', 'string', 'max:32', 'regex:/^\\+?[0-9][0-9\\s().-]{6,30}$/'],
-            'password' => $passwordRules,
-            'password_confirmation' => ['nullable', 'string'],
+            'date_of_birth' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'nrc' => [
+                'bail',
+                'required',
+                'string',
+                'max:40',
+                function (string $attribute, mixed $value, \Closure $fail) use ($agent): void {
+                    $canonicalNrc = MyanmarNrc::canonicalize($value);
+
+                    if ($canonicalNrc === null) {
+                        $fail('Enter a valid NRC number using the listed reference data.');
+
+                        return;
+                    }
+
+                    $fingerprint = MyanmarNrc::fingerprint($canonicalNrc);
+                    $query = User::query()->where('nrc_fingerprint', $fingerprint);
+
+                    if ($agent instanceof User) {
+                        $query->where('id', '<>', $agent->getKey());
+                    }
+
+                    if ($query->exists()) {
+                        $fail('This NRC number is already assigned to an account.');
+                    }
+                },
+            ],
+            'password' => ['prohibited'],
+            'password_confirmation' => ['prohibited'],
             'role' => ['prohibited'],
             'account_status' => ['prohibited'],
             'selling_enabled' => ['prohibited'],

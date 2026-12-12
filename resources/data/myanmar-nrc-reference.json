@@ -1,0 +1,1846 @@
+{
+    "regions": [
+        {
+            "code": "1",
+            "en": "Kachin",
+            "mm": "ကချင်ပြည်နယ်"
+        },
+        {
+            "code": "2",
+            "en": "Kayah",
+            "mm": "ကယားပြည်နယ်"
+        },
+        {
+            "code": "3",
+            "en": "Kayin",
+            "mm": "ကရင်ပြည်နယ်"
+        },
+        {
+            "code": "4",
+            "en": "Chin",
+            "mm": "ချင်းပြည်နယ်"
+        },
+        {
+            "code": "5",
+            "en": "Sagaing",
+            "mm": "စစ်ကိုင်းတိုင်း"
+        },
+        {
+            "code": "6",
+            "en": "Tanintharyi",
+            "mm": "တနင်္သာရီတိုင်း"
+        },
+        {
+            "code": "7",
+            "en": "Bago",
+            "mm": "ပဲခူးတိုင်း"
+        },
+        {
+            "code": "8",
+            "en": "Magway",
+            "mm": "မကွေးတိုင်း"
+        },
+        {
+            "code": "9",
+            "en": "Naypyidaw / Mandalay",
+            "mm": "နေပြည်တော် / မန္တလေးတိုင်း"
+        },
+        {
+            "code": "10",
+            "en": "Mon",
+            "mm": "မွန်ပြည်နယ်"
+        },
+        {
+            "code": "11",
+            "en": "Rakhine",
+            "mm": "ရခိုင်ပြည်နယ်"
+        },
+        {
+            "code": "12",
+            "en": "Yangon",
+            "mm": "ရန်ကုန်တိုင်း"
+        },
+        {
+            "code": "13",
+            "en": "Shan",
+            "mm": "ရှမ်းပြည်နယ်"
+        },
+        {
+            "code": "14",
+            "en": "Ayeyarwady",
+            "mm": "ဧရာဝတီတိုင်း"
+        }
+    ],
+    "townships": {
+        "1": [
+            {
+                "code": "MaKaNa",
+                "mm": "မကန"
+            },
+            {
+                "code": "HsaBaTa",
+                "mm": "ဆဘတ"
+            },
+            {
+                "code": "WaMaNa",
+                "mm": "ဝမန"
+            },
+            {
+                "code": "HsaDaNa",
+                "mm": "ဆဒန"
+            },
+            {
+                "code": "AGaYa",
+                "mm": "အဂယ"
+            },
+            {
+                "code": "TaNaNa",
+                "mm": "တနန"
+            },
+            {
+                "code": "RaBaYa",
+                "mm": "ရဗယ"
+            },
+            {
+                "code": "KhaHpaNa",
+                "mm": "ခဖန"
+            },
+            {
+                "code": "HsaLaNa",
+                "mm": "ဆလန"
+            },
+            {
+                "code": "KaPaTa",
+                "mm": "ကပတ"
+            },
+            {
+                "code": "PaWaNa",
+                "mm": "ပဝန"
+            },
+            {
+                "code": "MaNjaNa",
+                "mm": "မညန"
+            },
+            {
+                "code": "HaPaNa",
+                "mm": "ဟပန"
+            },
+            {
+                "code": "MaKaTa",
+                "mm": "မကတ"
+            },
+            {
+                "code": "KaMaNa",
+                "mm": "ကမန"
+            },
+            {
+                "code": "KaMaTa",
+                "mm": "ကမတ"
+            },
+            {
+                "code": "BaMaNa",
+                "mm": "ဗမန"
+            },
+            {
+                "code": "RaKaNa",
+                "mm": "ရကန"
+            },
+            {
+                "code": "MaLaNa",
+                "mm": "မလန"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "LaGaNa",
+                "mm": "လဂန"
+            },
+            {
+                "code": "DaHpaYa",
+                "mm": "ဒဖယ"
+            },
+            {
+                "code": "MaSaNa",
+                "mm": "မစန"
+            },
+            {
+                "code": "PaTaA",
+                "mm": "ပတအ"
+            },
+            {
+                "code": "MaKhaBa",
+                "mm": "မခဘ"
+            },
+            {
+                "code": "NaMaNa",
+                "mm": "နမန"
+            },
+            {
+                "code": "PaNaDa",
+                "mm": "ပနဒ"
+            },
+            {
+                "code": "KhaBaDa",
+                "mm": "ခဘဒ"
+            },
+            {
+                "code": "KhaLaHpa",
+                "mm": "ခလဖ"
+            },
+            {
+                "code": "HsaPaBa",
+                "mm": "ဆပဘ"
+            }
+        ],
+        "2": [
+            {
+                "code": "LaKaNa",
+                "mm": "လကန"
+            },
+            {
+                "code": "DaMaHsa",
+                "mm": "ဒမဆ"
+            },
+            {
+                "code": "HpaRaHsa",
+                "mm": "ဖရဆ"
+            },
+            {
+                "code": "RaTaNa",
+                "mm": "ရတန"
+            },
+            {
+                "code": "BaLaKha",
+                "mm": "ဘလခ"
+            },
+            {
+                "code": "HpaHsaNa",
+                "mm": "ဖဆန"
+            },
+            {
+                "code": "MaSaNa",
+                "mm": "မစန"
+            },
+            {
+                "code": "RaThaNa",
+                "mm": "ရသန"
+            }
+        ],
+        "3": [
+            {
+                "code": "BaANa",
+                "mm": "ဘအန"
+            },
+            {
+                "code": "LaBaNa",
+                "mm": "လဘန"
+            },
+            {
+                "code": "PaKaNa",
+                "mm": "ပကန"
+            },
+            {
+                "code": "RaRaTha",
+                "mm": "ရရသ"
+            },
+            {
+                "code": "ThaTaKa",
+                "mm": "သတက"
+            },
+            {
+                "code": "ThaTaNa",
+                "mm": "သတန"
+            },
+            {
+                "code": "LaThaNa",
+                "mm": "လသန"
+            },
+            {
+                "code": "BaGaLa",
+                "mm": "ဘဂလ"
+            },
+            {
+                "code": "HpaPaNa",
+                "mm": "ဖပန"
+            },
+            {
+                "code": "KaMaMa",
+                "mm": "ကမမ"
+            },
+            {
+                "code": "KaKaRa",
+                "mm": "ကကရ"
+            },
+            {
+                "code": "KaHsaKa",
+                "mm": "ကဆက"
+            },
+            {
+                "code": "KaDaNa",
+                "mm": "ကဒန"
+            },
+            {
+                "code": "BaThaHsa",
+                "mm": "ဘသဆ"
+            },
+            {
+                "code": "MaWaTa",
+                "mm": "မဝတ"
+            },
+            {
+                "code": "SaKaLa",
+                "mm": "စကလ"
+            },
+            {
+                "code": "WaLaMa",
+                "mm": "ဝလမ"
+            }
+        ],
+        "4": [
+            {
+                "code": "HaKhaNa",
+                "mm": "ဟခန"
+            },
+            {
+                "code": "HtaTaLa",
+                "mm": "ထတလ"
+            },
+            {
+                "code": "HpaLaNa",
+                "mm": "ဖလန"
+            },
+            {
+                "code": "RaKhaDa",
+                "mm": "ရခဒ"
+            },
+            {
+                "code": "TaTaNa",
+                "mm": "တတန"
+            },
+            {
+                "code": "TaZaNa",
+                "mm": "တဇန"
+            },
+            {
+                "code": "KaKhaNa",
+                "mm": "ကခန"
+            },
+            {
+                "code": "MaTaNa",
+                "mm": "မတန"
+            },
+            {
+                "code": "MaTaPa",
+                "mm": "မတပ"
+            },
+            {
+                "code": "RaZaNa",
+                "mm": "ရဇန"
+            },
+            {
+                "code": "KaPaLa",
+                "mm": "ကပလ"
+            },
+            {
+                "code": "PaLaWa",
+                "mm": "ပလဝ"
+            },
+            {
+                "code": "HsaMaNa",
+                "mm": "ဆမန"
+            }
+        ],
+        "5": [
+            {
+                "code": "SaKaNa",
+                "mm": "စကန"
+            },
+            {
+                "code": "MaMaTa",
+                "mm": "မမတ"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "RaBaNa",
+                "mm": "ရဘန"
+            },
+            {
+                "code": "WaLaNa",
+                "mm": "ဝလန"
+            },
+            {
+                "code": "KhaUNa",
+                "mm": "ခဥန"
+            },
+            {
+                "code": "KaBaLa",
+                "mm": "ကဘလ"
+            },
+            {
+                "code": "KaLaNa",
+                "mm": "ကလန"
+            },
+            {
+                "code": "RaUNa",
+                "mm": "ရဥန"
+            },
+            {
+                "code": "DaPaYa",
+                "mm": "ဒပယ"
+            },
+            {
+                "code": "TaHsaNa",
+                "mm": "တဆန"
+            },
+            {
+                "code": "KaMaNa",
+                "mm": "ကမန"
+            },
+            {
+                "code": "MaRaNa",
+                "mm": "မရန"
+            },
+            {
+                "code": "KhaUTa",
+                "mm": "ခဥတ"
+            },
+            {
+                "code": "ARaTa",
+                "mm": "အရတ"
+            },
+            {
+                "code": "BaTaLa",
+                "mm": "ဘတလ"
+            },
+            {
+                "code": "YaMaPa",
+                "mm": "ယမပ"
+            },
+            {
+                "code": "PaLaNa",
+                "mm": "ပလန"
+            },
+            {
+                "code": "KaNaNa",
+                "mm": "ကနန"
+            },
+            {
+                "code": "HsaLaKa",
+                "mm": "ဆလက"
+            },
+            {
+                "code": "KaThaNa",
+                "mm": "ကသန"
+            },
+            {
+                "code": "HtaKhaNa",
+                "mm": "ထခန"
+            },
+            {
+                "code": "ATaNa",
+                "mm": "အတန"
+            },
+            {
+                "code": "BaMaNa",
+                "mm": "ဗမန"
+            },
+            {
+                "code": "KaLaTa",
+                "mm": "ကလတ"
+            },
+            {
+                "code": "PaLaBa",
+                "mm": "ပလဘ"
+            },
+            {
+                "code": "WaThaNa",
+                "mm": "ဝသန"
+            },
+            {
+                "code": "KaLaHta",
+                "mm": "ကလထ"
+            },
+            {
+                "code": "KaLaWa",
+                "mm": "ကလဝ"
+            },
+            {
+                "code": "MaKaNa",
+                "mm": "မကန"
+            },
+            {
+                "code": "TaMaNa",
+                "mm": "တမန"
+            },
+            {
+                "code": "KhaPaNa",
+                "mm": "ခပန"
+            },
+            {
+                "code": "MaThaNa",
+                "mm": "မသန"
+            },
+            {
+                "code": "MaLaNa",
+                "mm": "မလန"
+            },
+            {
+                "code": "HpaPaNa",
+                "mm": "ဖပန"
+            },
+            {
+                "code": "KhaTaNa",
+                "mm": "ခတန"
+            },
+            {
+                "code": "HaMaLa",
+                "mm": "ဟမလ"
+            },
+            {
+                "code": "LaRaNa",
+                "mm": "လရန"
+            },
+            {
+                "code": "LaHaNa",
+                "mm": "လဟန"
+            },
+            {
+                "code": "NaYaNa",
+                "mm": "နယန"
+            },
+            {
+                "code": "PaHsaNa",
+                "mm": "ပဆန"
+            },
+            {
+                "code": "DaHaNa",
+                "mm": "ဒဟန"
+            },
+            {
+                "code": "MaPaLa",
+                "mm": "မပလ"
+            },
+            {
+                "code": "HtaPaKha",
+                "mm": "ထပခ"
+            },
+            {
+                "code": "HsaMaRa",
+                "mm": "ဆမရ"
+            },
+            {
+                "code": "NgaZaNa",
+                "mm": "ငဇန"
+            }
+        ],
+        "6": [
+            {
+                "code": "HtaWaNa",
+                "mm": "ထဝန"
+            },
+            {
+                "code": "LaLaNa",
+                "mm": "လလန"
+            },
+            {
+                "code": "ThaRaKha",
+                "mm": "သရခ"
+            },
+            {
+                "code": "RaHpaNa",
+                "mm": "ရဖန"
+            },
+            {
+                "code": "MaTaNa",
+                "mm": "မတန"
+            },
+            {
+                "code": "KaLaA",
+                "mm": "ကလအ"
+            },
+            {
+                "code": "MaARa",
+                "mm": "မအရ"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "MaANa",
+                "mm": "မအန"
+            },
+            {
+                "code": "KaSaNa",
+                "mm": "ကစန"
+            },
+            {
+                "code": "PaLaNa",
+                "mm": "ပလန"
+            },
+            {
+                "code": "TaThaRa",
+                "mm": "တသရ"
+            },
+            {
+                "code": "PaLaTa",
+                "mm": "ပလတ"
+            },
+            {
+                "code": "KaThaNa",
+                "mm": "ကသန"
+            },
+            {
+                "code": "BaPaNa",
+                "mm": "ဘပန"
+            },
+            {
+                "code": "KhaMaKa",
+                "mm": "ခမက"
+            },
+            {
+                "code": "PaKaMa",
+                "mm": "ပကမ"
+            },
+            {
+                "code": "KaRaRa",
+                "mm": "ကရရ"
+            }
+        ],
+        "7": [
+            {
+                "code": "TaNgaNa",
+                "mm": "တငန"
+            },
+            {
+                "code": "RaTaRa",
+                "mm": "ရတရ"
+            },
+            {
+                "code": "HtaTaPa",
+                "mm": "ထတပ"
+            },
+            {
+                "code": "ATaNa",
+                "mm": "အတန"
+            },
+            {
+                "code": "HpaMaNa",
+                "mm": "ဖမန"
+            },
+            {
+                "code": "KaKaNa",
+                "mm": "ကကန"
+            },
+            {
+                "code": "PaKhaNa",
+                "mm": "ပခန"
+            },
+            {
+                "code": "KaTaKha",
+                "mm": "ကတခ"
+            },
+            {
+                "code": "RaKaNa",
+                "mm": "ရကန"
+            },
+            {
+                "code": "NjaLaPa",
+                "mm": "ညလပ"
+            },
+            {
+                "code": "DaUNa",
+                "mm": "ဒဥန"
+            },
+            {
+                "code": "WaMaNa",
+                "mm": "ဝမန"
+            },
+            {
+                "code": "ThaNaPa",
+                "mm": "သနပ"
+            },
+            {
+                "code": "KaWaNa",
+                "mm": "ကဝန"
+            },
+            {
+                "code": "ThaWaTa",
+                "mm": "သဝတ"
+            },
+            {
+                "code": "LaPaTa",
+                "mm": "လပတ"
+            },
+            {
+                "code": "MaLaNa",
+                "mm": "မလန"
+            },
+            {
+                "code": "MaNjaNa",
+                "mm": "မညန"
+            },
+            {
+                "code": "AHpaNa",
+                "mm": "အဖန"
+            },
+            {
+                "code": "KaPaKa",
+                "mm": "ကပက"
+            },
+            {
+                "code": "ZaKaNa",
+                "mm": "ဇကန"
+            },
+            {
+                "code": "NaTaLa",
+                "mm": "နတလ"
+            },
+            {
+                "code": "PaMaNa",
+                "mm": "ပမန"
+            },
+            {
+                "code": "ThaKaNa",
+                "mm": "သကန"
+            },
+            {
+                "code": "RaTaNa",
+                "mm": "ရတန"
+            },
+            {
+                "code": "PaTaTa",
+                "mm": "ပတတ"
+            },
+            {
+                "code": "PaTaNa",
+                "mm": "ပတန"
+            },
+            {
+                "code": "PaKhaTa",
+                "mm": "ပခတ"
+            }
+        ],
+        "8": [
+            {
+                "code": "MaKaNa",
+                "mm": "မကန"
+            },
+            {
+                "code": "RaNaKha",
+                "mm": "ရနခ"
+            },
+            {
+                "code": "KhaMaNa",
+                "mm": "ခမန"
+            },
+            {
+                "code": "NaMaNa",
+                "mm": "နမန"
+            },
+            {
+                "code": "MaThaNa",
+                "mm": "မသန"
+            },
+            {
+                "code": "TaTaKa",
+                "mm": "တတက"
+            },
+            {
+                "code": "MaBaNa",
+                "mm": "မဘန"
+            },
+            {
+                "code": "PaHpaNa",
+                "mm": "ပဖန"
+            },
+            {
+                "code": "SaLaNa",
+                "mm": "စလန"
+            },
+            {
+                "code": "SaTaRa",
+                "mm": "စတရ"
+            },
+            {
+                "code": "NgaHpaNa",
+                "mm": "ငဖန"
+            },
+            {
+                "code": "ThaRaNa",
+                "mm": "သရန"
+            },
+            {
+                "code": "MaHtaNa",
+                "mm": "မထန"
+            },
+            {
+                "code": "ALaNa",
+                "mm": "အလန"
+            },
+            {
+                "code": "KaMaNa",
+                "mm": "ကမန"
+            },
+            {
+                "code": "MaTaNa",
+                "mm": "မတန"
+            },
+            {
+                "code": "HsaPaWa",
+                "mm": "ဆပဝ"
+            },
+            {
+                "code": "MaLaNa",
+                "mm": "မလန"
+            },
+            {
+                "code": "PaKhaKa",
+                "mm": "ပခက"
+            },
+            {
+                "code": "RaSaKa",
+                "mm": "ရစက"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "PaMaNa",
+                "mm": "ပမန"
+            },
+            {
+                "code": "HsaHpaNa",
+                "mm": "ဆဖန"
+            },
+            {
+                "code": "GaGaNa",
+                "mm": "ဂဂန"
+            },
+            {
+                "code": "HsaMaNa",
+                "mm": "ဆမန"
+            },
+            {
+                "code": "HtaLaNa",
+                "mm": "ထလန"
+            },
+            {
+                "code": "KaHtaNa",
+                "mm": "ကထန"
+            }
+        ],
+        "9": [
+            {
+                "code": "UTaTha",
+                "mm": "ဥတသ"
+            },
+            {
+                "code": "ZaYaTha",
+                "mm": "ဇယသ"
+            },
+            {
+                "code": "PaBaTha",
+                "mm": "ပဗသ"
+            },
+            {
+                "code": "TaKaNa",
+                "mm": "တကန"
+            },
+            {
+                "code": "DaKhaTha",
+                "mm": "ဒခသ"
+            },
+            {
+                "code": "ZaBaTha",
+                "mm": "ဇဗသ"
+            },
+            {
+                "code": "PaMaNa",
+                "mm": "ပမန"
+            },
+            {
+                "code": "LaWaNa",
+                "mm": "လဝန"
+            },
+            {
+                "code": "MaNaMa",
+                "mm": "မနမ"
+            },
+            {
+                "code": "AMaZa",
+                "mm": "အမဇ"
+            },
+            {
+                "code": "MaRaMa",
+                "mm": "မရမ"
+            },
+            {
+                "code": "KhaAZa",
+                "mm": "ခအဇ"
+            },
+            {
+                "code": "MaNaTa",
+                "mm": "မနတ"
+            },
+            {
+                "code": "KhaMaSa",
+                "mm": "ခမစ"
+            },
+            {
+                "code": "MaRaTa",
+                "mm": "မရတ"
+            },
+            {
+                "code": "MaHaMa",
+                "mm": "မဟမ"
+            },
+            {
+                "code": "PaKaKha",
+                "mm": "ပကခ"
+            },
+            {
+                "code": "AMaYa",
+                "mm": "အမရ"
+            },
+            {
+                "code": "PaThaKa",
+                "mm": "ပသက"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "PaULa",
+                "mm": "ပဥလ"
+            },
+            {
+                "code": "MaTaRa",
+                "mm": "မတရ"
+            },
+            {
+                "code": "SaKaNa",
+                "mm": "စကန"
+            },
+            {
+                "code": "ThaPaKa",
+                "mm": "သပက"
+            },
+            {
+                "code": "MaKaNa",
+                "mm": "မကန"
+            },
+            {
+                "code": "TaKaTa",
+                "mm": "တကတ"
+            },
+            {
+                "code": "KaHsaNa",
+                "mm": "ကဆန"
+            },
+            {
+                "code": "SaKaTa",
+                "mm": "စကတ"
+            },
+            {
+                "code": "MaThaNa",
+                "mm": "မသန"
+            },
+            {
+                "code": "TaTaU",
+                "mm": "တတဥ"
+            },
+            {
+                "code": "MaKhaNa",
+                "mm": "မခန"
+            },
+            {
+                "code": "TaThaNa",
+                "mm": "တသန"
+            },
+            {
+                "code": "KaPaTa",
+                "mm": "ကပတ"
+            },
+            {
+                "code": "NaHtaKa",
+                "mm": "နထက"
+            },
+            {
+                "code": "NjaUNa",
+                "mm": "ညဥန"
+            },
+            {
+                "code": "NgaZaNa",
+                "mm": "ငဇန"
+            },
+            {
+                "code": "NgaThaRa",
+                "mm": "ငသရ"
+            },
+            {
+                "code": "MaHtaLa",
+                "mm": "မထလ"
+            },
+            {
+                "code": "MaLaNa",
+                "mm": "မလန"
+            },
+            {
+                "code": "ThaSaNa",
+                "mm": "သစန"
+            },
+            {
+                "code": "WaTaNa",
+                "mm": "ဝတန"
+            },
+            {
+                "code": "RaMaTha",
+                "mm": "ရမသ"
+            },
+            {
+                "code": "PaBaNa",
+                "mm": "ပဘန"
+            }
+        ],
+        "10": [
+            {
+                "code": "MaLaMa",
+                "mm": "မလမ"
+            },
+            {
+                "code": "KaMaRa",
+                "mm": "ကမရ"
+            },
+            {
+                "code": "KhaHsaNa",
+                "mm": "ခဆန"
+            },
+            {
+                "code": "ThaHpaRa",
+                "mm": "သဖရ"
+            },
+            {
+                "code": "MaDaNa",
+                "mm": "မဒန"
+            },
+            {
+                "code": "RaMaNa",
+                "mm": "ရမန"
+            },
+            {
+                "code": "LaMaNa",
+                "mm": "လမန"
+            },
+            {
+                "code": "KhaZaNa",
+                "mm": "ခဇန"
+            },
+            {
+                "code": "ThaHtaNa",
+                "mm": "သထန"
+            },
+            {
+                "code": "PaMaNa",
+                "mm": "ပမန"
+            },
+            {
+                "code": "KaHtaNa",
+                "mm": "ကထန"
+            },
+            {
+                "code": "BaLaNa",
+                "mm": "ဘလန"
+            }
+        ],
+        "11": [
+            {
+                "code": "SaTaNa",
+                "mm": "စတန"
+            },
+            {
+                "code": "RaThaTa",
+                "mm": "ရသတ"
+            },
+            {
+                "code": "PaNaKa",
+                "mm": "ပဏက"
+            },
+            {
+                "code": "PaTaNa",
+                "mm": "ပတန"
+            },
+            {
+                "code": "MaUNa",
+                "mm": "မဥန"
+            },
+            {
+                "code": "MaPaNa",
+                "mm": "မပန"
+            },
+            {
+                "code": "KaTaNa",
+                "mm": "ကတန"
+            },
+            {
+                "code": "MaPaTa",
+                "mm": "မပတ"
+            },
+            {
+                "code": "MaTaNa",
+                "mm": "မတန"
+            },
+            {
+                "code": "BaThaTa",
+                "mm": "ဘသတ"
+            },
+            {
+                "code": "TaPaWa",
+                "mm": "တပဝ"
+            },
+            {
+                "code": "KaHpaNa",
+                "mm": "ကဖန"
+            },
+            {
+                "code": "RaBaNa",
+                "mm": "ရဗန"
+            },
+            {
+                "code": "MaANa",
+                "mm": "မအန"
+            },
+            {
+                "code": "AMaNa",
+                "mm": "အမန"
+            },
+            {
+                "code": "ThaTaNa",
+                "mm": "သတန"
+            },
+            {
+                "code": "TaKaNa",
+                "mm": "တကန"
+            },
+            {
+                "code": "MaATa",
+                "mm": "မအတ"
+            },
+            {
+                "code": "GaMaNa",
+                "mm": "ဂမန"
+            },
+            {
+                "code": "KaTaLa",
+                "mm": "ကတလ"
+            }
+        ],
+        "12": [
+            {
+                "code": "ThaGaKa",
+                "mm": "သဃက"
+            },
+            {
+                "code": "RaKaNa",
+                "mm": "ရကန"
+            },
+            {
+                "code": "UKaTa",
+                "mm": "ဥကတ"
+            },
+            {
+                "code": "UKaMa",
+                "mm": "ဥကမ"
+            },
+            {
+                "code": "ThaKaTa",
+                "mm": "သကတ"
+            },
+            {
+                "code": "DaPaNa",
+                "mm": "ဒပန"
+            },
+            {
+                "code": "TaMaNa",
+                "mm": "တမန"
+            },
+            {
+                "code": "PaZaTa",
+                "mm": "ပဇတ"
+            },
+            {
+                "code": "BaTaHta",
+                "mm": "ဗတထ"
+            },
+            {
+                "code": "MaGaTa",
+                "mm": "မဂတ"
+            },
+            {
+                "code": "DaGaMa",
+                "mm": "ဒဂမ"
+            },
+            {
+                "code": "DaGaRa",
+                "mm": "ဒဂရ"
+            },
+            {
+                "code": "DaGaTa",
+                "mm": "ဒဂတ"
+            },
+            {
+                "code": "DaGaHsa",
+                "mm": "ဒဂဆ"
+            },
+            {
+                "code": "KaTaTa",
+                "mm": "ကတတ"
+            },
+            {
+                "code": "PaBaTa",
+                "mm": "ပဘတ"
+            },
+            {
+                "code": "LaMaTa",
+                "mm": "လမတ"
+            },
+            {
+                "code": "LaThaNa",
+                "mm": "လသန"
+            },
+            {
+                "code": "ALaNa",
+                "mm": "အလန"
+            },
+            {
+                "code": "KaMaTa",
+                "mm": "ကမတ"
+            },
+            {
+                "code": "SaKhaNa",
+                "mm": "စခန"
+            },
+            {
+                "code": "LaMaNa",
+                "mm": "လမန"
+            },
+            {
+                "code": "KaMaRa",
+                "mm": "ကမရ"
+            },
+            {
+                "code": "MaRaKa",
+                "mm": "မရက"
+            },
+            {
+                "code": "DaGaNa",
+                "mm": "ဒဂန"
+            },
+            {
+                "code": "BaHaNa",
+                "mm": "ဗဟန"
+            },
+            {
+                "code": "HsaKaNa",
+                "mm": "ဆကန"
+            },
+            {
+                "code": "ThaLaNa",
+                "mm": "သလန"
+            },
+            {
+                "code": "KaTaNa",
+                "mm": "ကတန"
+            },
+            {
+                "code": "TaTaTa",
+                "mm": "တတတ"
+            },
+            {
+                "code": "ThaKhaNa",
+                "mm": "သခန"
+            },
+            {
+                "code": "KhaRaNa",
+                "mm": "ခရန"
+            },
+            {
+                "code": "TaTaNa",
+                "mm": "တတန"
+            },
+            {
+                "code": "KaMaNa",
+                "mm": "ကမန"
+            },
+            {
+                "code": "KaKhaKa",
+                "mm": "ကခက"
+            },
+            {
+                "code": "DaLaNa",
+                "mm": "ဒလန"
+            },
+            {
+                "code": "HsaKaKha",
+                "mm": "ဆကခ"
+            },
+            {
+                "code": "KaKaKa",
+                "mm": "ကကက"
+            },
+            {
+                "code": "ASaNa",
+                "mm": "အစန"
+            },
+            {
+                "code": "MaGaDa",
+                "mm": "မဂဒ"
+            },
+            {
+                "code": "MaBaNa",
+                "mm": "မဘန"
+            },
+            {
+                "code": "LaKaNa",
+                "mm": "လကန"
+            },
+            {
+                "code": "TaKaNa",
+                "mm": "တကန"
+            },
+            {
+                "code": "HtaTaPa",
+                "mm": "ထတပ"
+            },
+            {
+                "code": "RaPaTha",
+                "mm": "ရပသ"
+            },
+            {
+                "code": "LaThaYa",
+                "mm": "လသယ"
+            },
+            {
+                "code": "LaYaNa",
+                "mm": "လယန"
+            },
+            {
+                "code": "LaYaRa",
+                "mm": "လယရ"
+            }
+        ],
+        "13": [
+            {
+                "code": "TaKaNa",
+                "mm": "တကန"
+            },
+            {
+                "code": "HaPaNa",
+                "mm": "ဟပန"
+            },
+            {
+                "code": "NjaRaNa",
+                "mm": "ညရန"
+            },
+            {
+                "code": "HsaHsaNa",
+                "mm": "ဆဆန"
+            },
+            {
+                "code": "KaLaNa",
+                "mm": "ကလန"
+            },
+            {
+                "code": "PaTaYa",
+                "mm": "ပတယ"
+            },
+            {
+                "code": "RaNgaNa",
+                "mm": "ရငန"
+            },
+            {
+                "code": "RaSaNa",
+                "mm": "ရစန"
+            },
+            {
+                "code": "PaLaNa",
+                "mm": "ပလန"
+            },
+            {
+                "code": "HpaKhaNa",
+                "mm": "ဖခန"
+            },
+            {
+                "code": "KaTaLa",
+                "mm": "ကတလ"
+            },
+            {
+                "code": "NaTaRa",
+                "mm": "နတရ"
+            },
+            {
+                "code": "ATaNa",
+                "mm": "အတန"
+            },
+            {
+                "code": "LaLaNa",
+                "mm": "လလန"
+            },
+            {
+                "code": "LaKhaNa",
+                "mm": "လခန"
+            },
+            {
+                "code": "NaSaNa",
+                "mm": "နစန"
+            },
+            {
+                "code": "KaHaNa",
+                "mm": "ကဟန"
+            },
+            {
+                "code": "KaThaNa",
+                "mm": "ကသန"
+            },
+            {
+                "code": "MaKaNa",
+                "mm": "မကန"
+            },
+            {
+                "code": "MaRaNa",
+                "mm": "မရန"
+            },
+            {
+                "code": "PaLaTa",
+                "mm": "ပလတ"
+            },
+            {
+                "code": "MaNaTa",
+                "mm": "မနတ"
+            },
+            {
+                "code": "KhaLaNa",
+                "mm": "ခလန"
+            },
+            {
+                "code": "KaLaDa",
+                "mm": "ကလဒ"
+            },
+            {
+                "code": "MaSaNa",
+                "mm": "မစန"
+            },
+            {
+                "code": "LaKhaTa",
+                "mm": "လခတ"
+            },
+            {
+                "code": "MaNaNa",
+                "mm": "မနန"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "MaPaNa",
+                "mm": "မပန"
+            },
+            {
+                "code": "HaMaNa",
+                "mm": "ဟမန"
+            },
+            {
+                "code": "KaTaTa",
+                "mm": "ကတတ"
+            },
+            {
+                "code": "LaRaNa",
+                "mm": "လရန"
+            },
+            {
+                "code": "ThaNaNa",
+                "mm": "သနန"
+            },
+            {
+                "code": "TaYaNa",
+                "mm": "တယန"
+            },
+            {
+                "code": "MaRaTa",
+                "mm": "မရတ"
+            },
+            {
+                "code": "KaLaTa",
+                "mm": "ကလတ"
+            },
+            {
+                "code": "PaYaNa",
+                "mm": "ပယန"
+            },
+            {
+                "code": "NaHpaNa",
+                "mm": "နဖန"
+            },
+            {
+                "code": "MaHpaTa",
+                "mm": "မဖတ"
+            },
+            {
+                "code": "PaHsaNa",
+                "mm": "ပဆန"
+            },
+            {
+                "code": "MaKaHta",
+                "mm": "မကထ"
+            },
+            {
+                "code": "MaHsaTa",
+                "mm": "မဆတ"
+            },
+            {
+                "code": "NaKhaNa",
+                "mm": "နခန"
+            },
+            {
+                "code": "KaKhaNa",
+                "mm": "ကခန"
+            },
+            {
+                "code": "TaMaNja",
+                "mm": "တမည"
+            },
+            {
+                "code": "MaHaRa",
+                "mm": "မဟရ"
+            },
+            {
+                "code": "MaKaTa",
+                "mm": "မကတ"
+            },
+            {
+                "code": "PaHsaTa",
+                "mm": "ပဆတ"
+            },
+            {
+                "code": "KaMaNa",
+                "mm": "ကမန"
+            },
+            {
+                "code": "ThaPaNa",
+                "mm": "သပန"
+            },
+            {
+                "code": "NaKhaTa",
+                "mm": "နခတ"
+            },
+            {
+                "code": "NaMaTa",
+                "mm": "နမတ"
+            },
+            {
+                "code": "NaHsaNa",
+                "mm": "နဆန"
+            },
+            {
+                "code": "MaTaTa",
+                "mm": "မတတ"
+            },
+            {
+                "code": "MaNgaNa",
+                "mm": "မငန"
+            },
+            {
+                "code": "MaLaTa",
+                "mm": "မလတ"
+            },
+            {
+                "code": "MaMaTa",
+                "mm": "မမတ"
+            },
+            {
+                "code": "MaBaNa",
+                "mm": "မဘန"
+            },
+            {
+                "code": "HaPaTa",
+                "mm": "ဟပတ"
+            },
+            {
+                "code": "PaWaNa",
+                "mm": "ပဝန"
+            },
+            {
+                "code": "MaMaHta",
+                "mm": "မမထ"
+            },
+            {
+                "code": "NaTaNa",
+                "mm": "နတန"
+            },
+            {
+                "code": "PaLaHta",
+                "mm": "ပလထ"
+            },
+            {
+                "code": "LaKaNa",
+                "mm": "လကန"
+            },
+            {
+                "code": "KaKaNa",
+                "mm": "ကကန"
+            },
+            {
+                "code": "KhaRaHa",
+                "mm": "ခရဟ"
+            },
+            {
+                "code": "MaHtaTa",
+                "mm": "မထတ"
+            },
+            {
+                "code": "KaTaNa",
+                "mm": "ကတန"
+            },
+            {
+                "code": "MaLaNa",
+                "mm": "မလန"
+            },
+            {
+                "code": "MaYaNa",
+                "mm": "မယန"
+            },
+            {
+                "code": "MaPaHta",
+                "mm": "မပထ"
+            },
+            {
+                "code": "MaKhaNa",
+                "mm": "မခန"
+            },
+            {
+                "code": "MaPaTa",
+                "mm": "မပတ"
+            },
+            {
+                "code": "TaTaNa",
+                "mm": "တတန"
+            },
+            {
+                "code": "MaHsaNa",
+                "mm": "မဆန"
+            },
+            {
+                "code": "MaKhaTa",
+                "mm": "မခတ"
+            },
+            {
+                "code": "MaTaNa",
+                "mm": "မတန"
+            },
+            {
+                "code": "PaPaKa",
+                "mm": "ပပက"
+            },
+            {
+                "code": "MaHtaNa",
+                "mm": "မထန"
+            },
+            {
+                "code": "MaHpaNa",
+                "mm": "မဖန"
+            },
+            {
+                "code": "MaYaTa",
+                "mm": "မယတ"
+            },
+            {
+                "code": "MaYaHta",
+                "mm": "မယထ"
+            },
+            {
+                "code": "TaKhaLa",
+                "mm": "တခလ"
+            },
+            {
+                "code": "TaLaNa",
+                "mm": "တလန"
+            },
+            {
+                "code": "KaLaHta",
+                "mm": "ကလထ"
+            }
+        ],
+        "14": [
+            {
+                "code": "PaThaNa",
+                "mm": "ပသန"
+            },
+            {
+                "code": "RaThaYa",
+                "mm": "ရသယ"
+            },
+            {
+                "code": "NgaHsaNa",
+                "mm": "ငဆန"
+            },
+            {
+                "code": "PaThaRa",
+                "mm": "ပသရ"
+            },
+            {
+                "code": "KaKaHta",
+                "mm": "ကကထ"
+            },
+            {
+                "code": "NgaPaTa",
+                "mm": "ငပတ"
+            },
+            {
+                "code": "HaKaKa",
+                "mm": "ဟကက"
+            },
+            {
+                "code": "NgaRaKa",
+                "mm": "ငရက"
+            },
+            {
+                "code": "ThaPaNa",
+                "mm": "သပန"
+            },
+            {
+                "code": "KaKaNa",
+                "mm": "ကကန"
+            },
+            {
+                "code": "RaKaNa",
+                "mm": "ရကန"
+            },
+            {
+                "code": "NgaThaKha",
+                "mm": "ငသခ"
+            },
+            {
+                "code": "KaPaNa",
+                "mm": "ကပန"
+            },
+            {
+                "code": "HaThaTa",
+                "mm": "ဟသတ"
+            },
+            {
+                "code": "ZaLaNa",
+                "mm": "ဇလန"
+            },
+            {
+                "code": "LaMaNa",
+                "mm": "လမန"
+            },
+            {
+                "code": "AGaPa",
+                "mm": "အဂပ"
+            },
+            {
+                "code": "MaANa",
+                "mm": "မအန"
+            },
+            {
+                "code": "KaKhaNa",
+                "mm": "ကခန"
+            },
+            {
+                "code": "MaAPa",
+                "mm": "မအပ"
+            },
+            {
+                "code": "PaTaNa",
+                "mm": "ပတန"
+            },
+            {
+                "code": "NjaTaNa",
+                "mm": "ညတန"
+            },
+            {
+                "code": "DaNaHpa",
+                "mm": "ဓနဖ"
+            },
+            {
+                "code": "HpaPaNa",
+                "mm": "ဖပန"
+            },
+            {
+                "code": "AMaTa",
+                "mm": "အမတ"
+            },
+            {
+                "code": "BaKaLa",
+                "mm": "ဘကလ"
+            },
+            {
+                "code": "KaLaNa",
+                "mm": "ကလန"
+            },
+            {
+                "code": "DaDaYa",
+                "mm": "ဒဒရ"
+            },
+            {
+                "code": "LaPaTa",
+                "mm": "လပတ"
+            },
+            {
+                "code": "PaSaLa",
+                "mm": "ပစလ"
+            },
+            {
+                "code": "MaMaKa",
+                "mm": "မမက"
+            },
+            {
+                "code": "MaMaNa",
+                "mm": "မမန"
+            },
+            {
+                "code": "AMaNa",
+                "mm": "အမန"
+            },
+            {
+                "code": "WaKhaMa",
+                "mm": "ဝခမ"
+            }
+        ]
+    },
+    "types": [
+        {
+            "code": "N",
+            "mm": "နိုင်",
+            "label": "Full Citizen (Naing-ngan-tha)",
+            "labelMm": "နိုင်ငံသား"
+        },
+        {
+            "code": "E",
+            "mm": "ဧည့်",
+            "label": "Associate Citizen (Aye-naing-ngan-tha)",
+            "labelMm": "ဧည့်နိုင်ငံသား"
+        },
+        {
+            "code": "P",
+            "mm": "ပြု",
+            "label": "Naturalized Citizen (Pyu-su-khwint-ya-thu)",
+            "labelMm": "နိုင်ငံသားပြုခွင့်ရသူ"
+        },
+        {
+            "code": "M",
+            "mm": "သ",
+            "label": "Monk (Tharthana-win)",
+            "labelMm": "သာသနာဝင်"
+        }
+    ]
+}

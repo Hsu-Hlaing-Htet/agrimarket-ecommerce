@@ -13,6 +13,11 @@
     transform-origin: center;
 }
 
+.ui-modal--dropdown-open {
+    overflow: visible;
+    clip-path: none !important;
+}
+
 .ui-modal::backdrop {
     background: var(--modal-backdrop);
     backdrop-filter: blur(4px);

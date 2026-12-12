@@ -81,9 +81,31 @@ export const initializeDialogs = () => {
             }
         }
 
+        const row = event.target.closest('tr[data-row-dialog-open]');
+        if (row instanceof HTMLTableRowElement && !event.target.closest('a, button, input, select, textarea, form, [data-no-row-dialog]')) {
+            const dialog = document.getElementById(row.dataset.rowDialogOpen);
+            if (dialog instanceof HTMLDialogElement) {
+                event.preventDefault();
+                openDialog(dialog);
+            }
+        }
+
         const backdropDialog = event.target.closest('dialog[data-close-on-backdrop]');
         if (backdropDialog instanceof HTMLDialogElement && event.target === backdropDialog) {
             closeDialog(backdropDialog);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
+
+        const row = event.target;
+        if (!(row instanceof HTMLTableRowElement) || !row.matches('tr[data-row-dialog-open]')) return;
+
+        const dialog = document.getElementById(row.dataset.rowDialogOpen);
+        if (dialog instanceof HTMLDialogElement) {
+            event.preventDefault();
+            openDialog(dialog);
         }
     });
 

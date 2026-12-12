@@ -26,6 +26,7 @@ class UpdateUserStatusRequest extends FormRequest
             'is_online' => ['prohibited'],
             'search_filter' => ['nullable', 'string', 'max:120'],
             'role_filter' => ['nullable', Rule::in(User::MANAGEABLE_ROLES)],
+            'role_view_filter' => ['sometimes', 'boolean'],
             'status_filter' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
         ];
     }

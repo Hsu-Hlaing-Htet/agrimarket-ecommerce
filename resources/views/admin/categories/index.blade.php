@@ -86,11 +86,11 @@
                     </x-empty-state>
                 </div>
             @else
-                <table class="ui-table admin-data-table__table" data-admin-table>
+                <table class="ui-table admin-data-table__table" data-admin-table data-row-number-start="{{ $categories->firstItem() ?? 1 }}">
                     <thead>
                         <tr>
-                            <x-admin.table-heading label="ID" column="id"
-                                type="number" min-width="84" />
+                            <x-admin.table-heading label="No." column="row-number"
+                                :sortable="false" :resizable="false" min-width="64" />
 
                             <x-admin.table-heading label="Name" column="name"
                                 min-width="164" default-sort="asc" />
@@ -114,7 +114,7 @@
                                 $updatedAt = $category->updated_at->copy()->setTimezone(config('app.timezone'));
                             @endphp
                             <tr>
-                                <td class="admin-category-id" data-sort-value="{{ $category->id }}">{{ $category->id }}</td>
+                                <td class="admin-data-table__row-number" data-table-row-number>{{ $categories->firstItem() + $loop->index }}</td>
                                 <th scope="row" data-sort-value="{{ $category->name }}">{{ $category->name }}</th>
                                 <td class="admin-category-description" data-sort-value="{{ $category->description ?? '' }}">{{ $category->description ?: '—' }}</td>
                                 <td data-sort-value="{{ $category->status }}"><x-admin.status-badge :status="$category->status" /></td>
@@ -157,10 +157,6 @@
                 description="Review this category and its current status."
             >
                 <dl class="admin-category-details">
-                    <div>
-                        <dt>Category ID</dt>
-                        <dd class="admin-category-id">{{ $category->id }}</dd>
-                    </div>
                     <div>
                         <dt>Category name</dt>
                         <dd>{{ $category->name }}</dd>
