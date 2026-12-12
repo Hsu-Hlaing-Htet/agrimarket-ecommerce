@@ -136,6 +136,17 @@
     gap: 18px;
 }
 
+.admin-user-form-grid .gender-field {
+    grid-column: 1 / -1;
+}
+
+.admin-user-form-grid .gender-field .admin-dropdown-select__trigger {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
 .admin-user-form-grid .agent-address,
 .admin-user-form-grid .form-actions {
     grid-column: 1 / -1;
@@ -243,8 +254,12 @@
 .admin-user-section { margin: 0; padding-block: 24px; border-top: 1px solid var(--border); }
 .admin-user-section h2 { margin-bottom: 14px; font-size: 1.1rem; }
 
+.admin-user-detail-page {
+    width: min(100%, 1040px);
+    margin-inline: auto;
+}
 .admin-user-detail-card {
-    max-width: 1040px;
+    width: 100%;
     margin-top: 20px;
     padding: clamp(20px, 3vw, 32px);
 }

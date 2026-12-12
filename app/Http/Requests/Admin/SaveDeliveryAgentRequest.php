@@ -40,6 +40,7 @@ class SaveDeliveryAgentRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['nullable', 'string', 'max:120'],
+            'gender' => ['nullable', Rule::in(['MALE', 'FEMALE', 'OTHER'])],
             'email' => ['required', 'string', 'email:rfc', 'max:254', $emailRule],
             'phone' => ['required', 'string', 'max:32', 'regex:/^\\+?[0-9][0-9\\s().-]{6,30}$/'],
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],

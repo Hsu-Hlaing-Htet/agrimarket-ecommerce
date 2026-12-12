@@ -77,6 +77,8 @@
         @endif
     </div>
 
+    <x-forms.gender-select :value="old('gender', $agent->gender)" />
+
     <x-forms.chrono-select
         id="date_of_birth"
         name="date_of_birth"

@@ -2,9 +2,10 @@
 
 @section('content')
     @php($role = str($user->role)->lower()->replace('_', ' ')->title())
+    <div class="admin-user-detail-page">
     <x-admin.page-heading title="Account Details" />
     <x-button variant="quiet" :href="route('admin.users.index', $list)">
-        <x-admin.icon name="chevron-left" size="16" /> Back to {{ $listTitle }}
+        <x-admin.icon name="chevron-left" size="16" /> Back
     </x-button>
     <article class="admin-card admin-user-detail-card">
     <header class="admin-profile-heading">
@@ -36,6 +37,7 @@
         <dl class="admin-user-details">
             <div><dt>First Name</dt><dd>{{ $user->first_name ?: '—' }}</dd></div>
             <div><dt>Last Name</dt><dd>{{ $user->last_name ?: '—' }}</dd></div>
+            <div><dt>Gender</dt><dd>{{ $user->gender ? ucfirst(strtolower($user->gender)) : '—' }}</dd></div>
             <div><dt>Email</dt><dd>{{ $user->email ?: '—' }}</dd></div>
             <div><dt>Phone Number</dt><dd>{{ $user->phone ?: '—' }}</dd></div>
             <div><dt>Date of Birth</dt><dd>{{ $user->date_of_birth?->format('d/m/y') ?? '—' }}</dd></div>
@@ -56,6 +58,7 @@
         </dl>
     </section>
     </article>
+    </div>
     @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
         <x-modal id="user-deactivate" title="Deactivate Account" :description="'Suspend access for '.$user->full_name.'.'">
             <div class="admin-user-confirmation">

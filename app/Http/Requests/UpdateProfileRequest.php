@@ -28,6 +28,7 @@ class UpdateProfileRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['nullable', 'string', 'max:120'],
+            'gender' => ['nullable', Rule::in(['MALE', 'FEMALE', 'OTHER'])],
             'email' => [
                 'required',
                 'string',

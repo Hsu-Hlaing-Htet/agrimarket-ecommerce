@@ -114,9 +114,10 @@
                     <thead>
                         <tr>
                             <x-admin.table-heading label="No." column="row-number" :sortable="false" :resizable="false" min-width="64" />
-                            <x-admin.table-heading label="Name" column="name" min-width="154" default-sort="asc" />
+                            <x-admin.table-heading label="Full Name" column="name" min-width="154" default-sort="asc" />
                             <x-admin.table-heading label="Email" column="email" min-width="190" />
-                            <x-admin.table-heading label="Phone" column="phone" min-width="126" />
+                            <x-admin.table-heading label="Phone Number" column="phone" min-width="126" />
+                            <x-admin.table-heading label="Gender" column="gender" min-width="100" />
                             @if (! $roleSpecificView)
                                 <x-admin.table-heading label="Role" column="role" min-width="124" />
                             @endif
@@ -137,6 +138,7 @@
                                 <th scope="row" data-sort-value="{{ $fullName }}"><a data-user-detail-link href="{{ route('admin.users.show', ['user' => $user, ...$filters, 'page' => $users->currentPage()]) }}">{{ $fullName }}</a></th>
                                 <td class="admin-user-email" data-sort-value="{{ $user->email }}">{{ $user->email }}</td>
                                 <td data-sort-value="{{ $user->phone }}">{{ $user->phone ?: '—' }}</td>
+                                <td data-sort-value="{{ $user->gender ?? '' }}">{{ $user->gender ? ucfirst(strtolower($user->gender)) : '—' }}</td>
                                 @if (! $roleSpecificView)
                                     <td data-sort-value="{{ $user->role }}">{{ $roleLabels[$user->role] }}</td>
                                 @endif

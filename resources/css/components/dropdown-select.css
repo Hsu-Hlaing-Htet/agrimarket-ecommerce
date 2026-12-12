@@ -13,7 +13,7 @@
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--admin-input-surface);
+    background: var(--admin-input-surface, var(--page));
     color: var(--text);
     font: inherit;
     font-size: 12px;
@@ -22,8 +22,14 @@
     transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
+.form-field > .admin-dropdown-select .admin-dropdown-select__trigger {
+    min-height: 48px;
+    border-radius: 13px;
+    font-size: inherit;
+}
+
 .admin-dropdown-select__trigger:not(:disabled):hover {
-    border-color: var(--admin-interactive-border);
+    border-color: var(--admin-interactive-border, var(--focus));
     background: var(--surface-muted);
 }
 
@@ -73,8 +79,8 @@
     padding: 5px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--elevated-surface);
-    box-shadow: var(--admin-shadow);
+    background: var(--elevated-surface, var(--surface));
+    box-shadow: var(--admin-shadow, var(--shadow));
     opacity: 0;
     pointer-events: none;
     transform: translateY(-4px);
@@ -149,8 +155,8 @@
 }
 
 .admin-dropdown-select__option[aria-selected='true'] {
-    background: var(--admin-status-success-surface);
-    color: var(--admin-status-success);
+    background: var(--admin-status-success-surface, var(--surface-muted));
+    color: var(--admin-status-success, var(--action));
 }
 
 .admin-dropdown-select__option svg {

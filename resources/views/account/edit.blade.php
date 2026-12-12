@@ -37,6 +37,8 @@
                         @error('last_name') <span class="field-error">{{ $message }}</span> @enderror
                     </div>
                 </div>
+                <x-forms.gender-select :value="old('gender', $user->gender)" />
+
                 <div class="form-field">
                     <label for="email">Email address <span class="required-mark">*</span></label>
                     <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" maxlength="254" required>

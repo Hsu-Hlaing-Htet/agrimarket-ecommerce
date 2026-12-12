@@ -49,6 +49,8 @@
                     </div>
                 </div>
 
+                <x-forms.gender-select :value="old('gender')" />
+
                 <div class="form-field">
                     <label for="email">Email address <span class="required-mark">*</span></label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="254" required>
