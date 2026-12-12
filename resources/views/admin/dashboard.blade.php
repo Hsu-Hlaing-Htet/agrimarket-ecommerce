@@ -3,7 +3,7 @@
 @section('content')
     <x-admin.page-heading
         title="Dashboard"
-        :description="'Welcome back, '.$admin->first_name.'. Manage AgriMarket from one place.'"
+        :description="'Welcome back, '.$admin->full_name.'. Manage AgriMarket from one place.'"
     />
 
     <section class="admin-dashboard-card" aria-labelledby="admin-dashboard-catalog-title">

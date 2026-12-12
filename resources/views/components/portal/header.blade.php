@@ -2,7 +2,7 @@
 
 @php
     $portalUser = auth()->user();
-    $displayName = trim($portalUser->first_name.' '.($portalUser->last_name ?? ''));
+    $displayName = $portalUser->full_name;
     $displayRole = $roleLabel ?? str_replace('_', ' ', ucfirst(strtolower($portalUser->role)));
 @endphp
 

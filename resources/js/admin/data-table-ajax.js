@@ -1,4 +1,6 @@
 import { initializeAdminDataTables } from './data-table.js';
+import { initializeChronoSelects } from './chrono-select.js';
+import { initializeNrcSelectors } from './nrc-selector.js';
 
 const activeRequests = new WeakMap();
 const initializedContainers = new WeakSet();
@@ -174,6 +176,8 @@ const updateTable = async (container, form, url, historyMode = 'push') => {
         currentScroll.replaceChildren(...[...responseScroll.childNodes].map((node) => node.cloneNode(true)));
         currentFooter.replaceWith(responseFooter.cloneNode(true));
         synchronizeFilterForm(form, url);
+        initializeChronoSelects();
+        initializeNrcSelectors();
 
         if (historyMode === 'push' && url.href !== window.location.href) {
             window.history.pushState(window.history.state, '', url.href);

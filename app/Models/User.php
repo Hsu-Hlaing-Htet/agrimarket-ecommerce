@@ -44,6 +44,9 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'date_of_birth',
+        'nrc',
+        'nrc_fingerprint',
     ];
 
     /**
@@ -56,9 +59,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'date_of_birth' => 'date:Y-m-d',
+            'nrc' => 'encrypted',
             'selling_enabled' => 'boolean',
             'is_online' => 'boolean',
         ];
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name.' '.($this->last_name ?? ''));
     }
 
     public function isActive(): bool

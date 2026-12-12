@@ -16,7 +16,7 @@
     <div class="page-shell account-shell">
         <section class="account-intro">
             <p class="brand-hero__eyebrow">My AgriMarket</p>
-            <h1>Welcome, {{ $user->first_name }}.</h1>
+            <h1>Welcome, {{ $user->full_name }}.</h1>
             <p>Your account details and verification status.</p>
         </section>
 
@@ -33,7 +33,7 @@
                 <div class="form-actions"><a class="button button--quiet" href="{{ route('portal.'.strtolower(str_replace('_', '-', $user->role))) }}">Open portal</a><a class="button button--quiet" href="{{ route('account.edit') }}">Edit profile</a></div>
             </div>
             <dl class="account-details">
-                <div><dt>Name</dt><dd>{{ trim($user->first_name.' '.($user->last_name ?? '')) }}</dd></div>
+                <div><dt>Name</dt><dd>{{ $user->full_name }}</dd></div>
                 <div><dt>Account type</dt><dd>{{ str_replace('_', ' ', ucfirst(strtolower($user->role))) }}</dd></div>
                 <div><dt>Email</dt><dd>{{ $user->email }} <span class="status-pill {{ $user->hasVerifiedEmail() ? 'status-pill--good' : 'status-pill--pending' }}">{{ $user->hasVerifiedEmail() ? 'Verified' : 'Verification needed' }}</span></dd></div>
                 <div><dt>Phone</dt><dd>{{ $user->phone }}</dd></div>

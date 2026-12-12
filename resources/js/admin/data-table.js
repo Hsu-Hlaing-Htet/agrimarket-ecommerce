@@ -68,9 +68,19 @@ export const initializeAdminDataTables = (root = document) => {
         if (!body || !headers.length) return;
 
         const rows = [...body.rows];
+        const rowNumberStart = readNonNegativeNumber(table.dataset.rowNumberStart, 1);
         rows.forEach((row, index) => {
             row.dataset.tableOriginalIndex = String(index);
         });
+
+        const syncRowNumbers = () => {
+            rows.forEach((row, index) => {
+                const cell = row.querySelector('[data-table-row-number]');
+                if (cell) cell.textContent = String(rowNumberStart + index);
+            });
+        };
+
+        syncRowNumbers();
 
         const rowCheckboxes = [...container.querySelectorAll('[data-table-row-select]')];
         const selectAll = container.querySelector('[data-table-select-all]');
@@ -149,6 +159,7 @@ export const initializeAdminDataTables = (root = document) => {
                 });
 
                 body.append(...rows);
+                syncRowNumbers();
 
                 sortButtons.forEach((otherButton) => {
                     const otherHeading = otherButton.closest('th');

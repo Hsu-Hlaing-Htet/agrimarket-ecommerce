@@ -33,6 +33,10 @@
     outline-offset: 1px;
 }
 
+.admin-dropdown-select__trigger[aria-invalid='true'] {
+    border-color: var(--danger);
+}
+
 .admin-dropdown-select__trigger:disabled {
     color: var(--text-muted);
     cursor: not-allowed;
@@ -78,6 +82,17 @@
     transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
 }
 
+.admin-dropdown-select__panel--floating {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
 .admin-dropdown-select__panel[hidden] {
     display: none;
 }
@@ -91,6 +106,10 @@
     top: auto;
     bottom: calc(100% + 6px);
     transform: translateY(4px);
+}
+
+.admin-dropdown-select__panel--floating[data-placement='top'] {
+    bottom: auto;
 }
 
 .admin-dropdown-select__panel[data-state='open'] {

@@ -5,24 +5,66 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveDeliveryAgentRequest;
 use App\Models\User;
+use App\Support\MyanmarNrc;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class DeliveryAgentController extends Controller
 {
     public function store(SaveDeliveryAgentRequest $request): RedirectResponse
     {
-        $agent = new User($request->validated());
-        $agent->role = User::ROLE_DELIVERY_AGENT;
-        $agent->account_status = User::STATUS_ACTIVE;
-        $agent->selling_enabled = null;
-        $agent->is_online = false;
-        $agent->email_verified_at = null;
-        $agent->save();
-        $agent->sendEmailVerificationNotification();
+        $data = $request->validated();
+
+        try {
+            $agent = DB::transaction(function () use ($data): User {
+                $agent = new User();
+                $this->fillAgentProfile($agent, $data);
+                $agent->role = User::ROLE_DELIVERY_AGENT;
+                $agent->account_status = User::STATUS_ACTIVE;
+                $agent->selling_enabled = null;
+                $agent->is_online = false;
+                $agent->email_verified_at = null;
+                $agent->password = Hash::make(Str::random(64));
+                $agent->save();
+
+                return $agent;
+            });
+        } catch (QueryException $exception) {
+            if ($this->isNrcFingerprintConflict($exception)) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['nrc' => 'This NRC number is already assigned to an account.']);
+            }
+
+            throw $exception;
+        }
+
+        $passwordResetSent = false;
+
+        try {
+            $passwordResetSent = Password::sendResetLink(['email' => $agent->email]) === Password::RESET_LINK_SENT;
+        } catch (TransportExceptionInterface) {
+            $passwordResetSent = false;
+        }
+
+        try {
+            $agent->sendEmailVerificationNotification();
+            $verificationSent = true;
+        } catch (TransportExceptionInterface) {
+            $verificationSent = false;
+        }
 
         return redirect()
-            ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT])
-            ->with('status', 'delivery-agent-created');
+            ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT, 'role_view' => 1])
+            ->with('status', $passwordResetSent && $verificationSent
+                ? 'delivery-agent-created'
+                : 'delivery-agent-created-notification-failed');
     }
 
     public function update(SaveDeliveryAgentRequest $request, User $deliveryAgent): RedirectResponse
@@ -30,28 +72,57 @@ class DeliveryAgentController extends Controller
         abort_unless($deliveryAgent->role === User::ROLE_DELIVERY_AGENT, 404);
 
         $data = $request->validated();
-        $password = $data['password'] ?? null;
-        unset($data['password']);
-
         $emailChanged = $deliveryAgent->email !== $data['email'];
-        $deliveryAgent->fill($data);
 
-        if (is_string($password) && $password !== '') {
-            $deliveryAgent->password = $password;
+        try {
+            DB::transaction(function () use ($deliveryAgent, $data, $emailChanged): void {
+                $this->fillAgentProfile($deliveryAgent, $data);
+
+                if ($emailChanged) {
+                    $deliveryAgent->email_verified_at = null;
+                }
+
+                $deliveryAgent->save();
+            });
+        } catch (QueryException $exception) {
+            if ($this->isNrcFingerprintConflict($exception)) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['nrc' => 'This NRC number is already assigned to an account.']);
+            }
+
+            throw $exception;
         }
 
         if ($emailChanged) {
-            $deliveryAgent->email_verified_at = null;
-        }
-
-        $deliveryAgent->save();
-
-        if ($emailChanged) {
-            $deliveryAgent->sendEmailVerificationNotification();
+            try {
+                $deliveryAgent->sendEmailVerificationNotification();
+            } catch (TransportExceptionInterface) {
+                return redirect()
+                    ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT, 'role_view' => 1])
+                    ->with('status', 'delivery-agent-email-updated-notification-failed');
+            }
         }
 
         return redirect()
-            ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT])
+            ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT, 'role_view' => 1])
             ->with('status', $emailChanged ? 'delivery-agent-email-updated' : 'delivery-agent-updated');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function fillAgentProfile(User $agent, array $data): void
+    {
+        $agent->fill(Arr::except($data, ['date_of_birth', 'nrc']));
+        $agent->date_of_birth = $data['date_of_birth'];
+        $agent->nrc = $data['nrc'];
+        $agent->nrc_fingerprint = MyanmarNrc::fingerprint($data['nrc']);
+    }
+
+    private function isNrcFingerprintConflict(QueryException $exception): bool
+    {
+        return str_contains($exception->getMessage(), 'users_nrc_fingerprint_unique')
+            || str_contains($exception->getMessage(), 'users.nrc_fingerprint');
     }
 }
