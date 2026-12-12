@@ -75,7 +75,7 @@ class SaveDeliveryAgentRequest extends FormRequest
             'account_status' => ['prohibited'],
             'selling_enabled' => ['prohibited'],
             'is_online' => ['prohibited'],
-            'address' => ['prohibited'],
+            'address' => ['nullable', 'string', 'max:2000'],
             'township' => ['prohibited'],
         ];
     }

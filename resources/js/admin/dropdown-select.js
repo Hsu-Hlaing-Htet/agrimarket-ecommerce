@@ -4,13 +4,14 @@ const validatedForms = new WeakSet();
 export const mountAdminDropdownPanel = (anchor, panel) => {
     const dialog = anchor.closest('dialog');
 
-    if (!(dialog instanceof HTMLDialogElement) || panelPortals.has(panel)) return;
+    const host = dialog ?? (anchor.closest('[data-chrono-select], [data-chrono-calendar]') ? document.body : null);
+    if (!host || panelPortals.has(panel)) return;
 
     const placeholder = document.createComment('dropdown-panel');
     panel.before(placeholder);
-    dialog.append(panel);
+    host.append(panel);
     panel.classList.add('admin-dropdown-select__panel--floating');
-    dialog.classList.add('ui-modal--dropdown-open');
+    dialog?.classList.add('ui-modal--dropdown-open');
     panelPortals.set(panel, { dialog, placeholder });
 };
 
@@ -25,19 +26,20 @@ export const restoreAdminDropdownPanel = (panel) => {
     panel.style.removeProperty('top');
     panel.style.removeProperty('width');
     panel.style.removeProperty('min-width');
+    panel.style.removeProperty('max-height');
     panelPortals.delete(panel);
 
-    if (!portal.dialog.querySelector('.admin-dropdown-select__panel--floating')) {
+    if (portal.dialog && !portal.dialog.querySelector('.admin-dropdown-select__panel--floating')) {
         portal.dialog.classList.remove('ui-modal--dropdown-open');
     }
 };
 
 export const positionAdminDropdownPanel = (anchor, panel, maxHeight = 280) => {
     const anchorRect = anchor.getBoundingClientRect();
-    const panelHeight = Math.min(panel.getBoundingClientRect().height || panel.scrollHeight, maxHeight);
+    const desiredHeight = Math.min(panel.scrollHeight + 2, maxHeight);
     const availableBelow = window.innerHeight - anchorRect.bottom;
     const availableAbove = anchorRect.top;
-    const placement = availableBelow < panelHeight + 8 && availableAbove > availableBelow
+    const placement = availableBelow < desiredHeight + 18 && availableAbove > availableBelow
         ? 'top'
         : 'bottom';
 
@@ -45,6 +47,8 @@ export const positionAdminDropdownPanel = (anchor, panel, maxHeight = 280) => {
 
     if (!panel.classList.contains('admin-dropdown-select__panel--floating')) return;
 
+    const panelHeight = Math.min(desiredHeight, Math.max(0, (placement === 'top' ? availableAbove : availableBelow) - 18));
+    panel.style.maxHeight = `${panelHeight}px`;
     const maxWidth = Number.parseFloat(window.getComputedStyle(panel).maxWidth);
     const viewportWidth = Math.max(window.innerWidth - 24, 0);
     const widthLimit = Number.isFinite(maxWidth) ? Math.min(maxWidth, viewportWidth) : viewportWidth;

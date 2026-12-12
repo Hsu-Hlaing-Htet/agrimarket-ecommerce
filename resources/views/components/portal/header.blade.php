@@ -43,7 +43,7 @@
 
             <details class="portal-profile-menu">
                 <summary aria-label="Open profile menu">
-                    <span class="portal-profile-menu__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($portalUser->first_name, 0, 1)) }}</span>
+                    <x-portal.avatar :user="$portalUser" />
                     <span class="portal-profile-menu__identity">
                         <strong>{{ $displayName }}</strong>
                         <small>{{ $displayRole }}</small>

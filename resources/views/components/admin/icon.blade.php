@@ -83,6 +83,15 @@
         @case('check')
             <path d="m5 12 4 4L19 6"/>
             @break
+        @case('user-check')
+        @case('user-minus')
+            <circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2"/>
+            @if ($name === 'user-check')
+                <path d="m16 9 2 2 4-5"/>
+            @else
+                <path d="M16 9h6"/>
+            @endif
+            @break
         @case('edit')
             <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
             @break
