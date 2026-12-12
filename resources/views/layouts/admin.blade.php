@@ -14,11 +14,11 @@
 <body class="admin-body">
     <x-toast-container />
     <div class="admin-shell" data-admin-shell>
-        <x-admin.sidebar />
+        <x-admin.sidebar :portal="$sidebarPortal ?? null" />
         <button class="admin-sidebar-overlay" type="button" aria-label="Close navigation" data-sidebar-overlay tabindex="-1"></button>
 
         <div class="admin-workspace">
-            <x-admin.header />
+            <x-admin.header :context="$portalContext ?? 'Admin Panel'" :admin="$portalIsAdmin ?? true" />
 
             <main class="admin-content" id="admin-content" tabindex="-1">
                 <x-admin.breadcrumb :items="$breadcrumbs ?? ['Admin', $pageTitle ?? 'Dashboard']" />

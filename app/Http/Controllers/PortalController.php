@@ -18,7 +18,7 @@ class PortalController extends Controller
 
         $portal = self::dataFor($user);
 
-        return view('portals.show', [
+        return view($user->hasRole(User::ROLE_FARMER) ? 'portals.farmer' : 'portals.show', [
             'portal' => $portal,
             'user' => $user,
         ]);

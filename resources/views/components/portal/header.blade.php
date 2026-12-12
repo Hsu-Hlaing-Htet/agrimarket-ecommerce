@@ -1,4 +1,4 @@
-@props(['context' => 'AgriMarket Portal', 'roleLabel' => null, 'hasSidebar' => false, 'admin' => false])
+@props(['context' => 'AgriMarket Portal', 'roleLabel' => null, 'hasSidebar' => false, 'admin' => false, 'workspace' => false])
 
 @php
     $portalUser = auth()->user();
@@ -6,7 +6,7 @@
     $displayRole = $roleLabel ?? str_replace('_', ' ', ucfirst(strtolower($portalUser->role)));
 @endphp
 
-<header class="portal-header {{ $admin ? 'portal-header--admin' : '' }}">
+<header class="portal-header {{ $admin || $workspace ? 'portal-header--admin' : '' }}">
     <div class="portal-header__inner">
         <div class="portal-header__start">
             @if ($hasSidebar)
@@ -14,7 +14,7 @@
                     class="portal-icon-button portal-header__menu"
                     type="button"
                     aria-label="Open navigation"
-                    aria-controls="{{ $admin ? 'admin-sidebar' : 'portal-sidebar' }}"
+                    aria-controls="{{ $admin || $workspace ? 'admin-sidebar' : 'portal-sidebar' }}"
                     aria-expanded="false"
                     data-sidebar-toggle
                 >
