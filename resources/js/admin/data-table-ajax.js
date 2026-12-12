@@ -4,6 +4,7 @@ import { initializeNrcSelectors } from './nrc-selector.js';
 
 const activeRequests = new WeakMap();
 const initializedContainers = new WeakSet();
+let historyListenerInitialized = false;
 
 const isSameRoute = (url, form) => {
     const action = new URL(form.action, window.location.href);
@@ -243,6 +244,13 @@ const initializeContainer = (container) => {
 
 export const initializeAdminDataTableAjax = () => {
     document.querySelectorAll('[data-data-table]').forEach(initializeContainer);
+
+    if (historyListenerInitialized) return;
+    historyListenerInitialized = true;
+
+    document.addEventListener('admin:navigate', () => {
+        document.querySelectorAll('[data-data-table]').forEach((container) => activeRequests.get(container)?.abort());
+    });
 
     window.addEventListener('popstate', () => {
         const url = new URL(window.location.href);

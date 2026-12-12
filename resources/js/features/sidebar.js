@@ -118,6 +118,9 @@ const initializeSidebar = (shell, sidebarSelector, openClass, collapsedClass) =>
     });
 
     overlay?.addEventListener('click', closeMobileSidebar);
+    if (sidebar.matches('[data-admin-sidebar]')) {
+        document.addEventListener('admin:navigate', closeMobileSidebar);
+    }
 
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !shell.classList.contains(openClass)) return;

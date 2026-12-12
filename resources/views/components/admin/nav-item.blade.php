@@ -26,7 +26,7 @@
         <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ $label }}</span>
     </span>
 @else
-    <a class="{{ implode(' ', $classes) }}" href="{{ $href }}" aria-label="{{ $accessibleLabel }}" data-sidebar-tooltip="{{ $label }}">
+    <a class="{{ implode(' ', $classes) }}" href="{{ $href }}" aria-label="{{ $accessibleLabel }}" @if ($active) aria-current="page" @endif data-sidebar-tooltip="{{ $label }}">
         <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ $label }}</span>
     </a>
 @endif

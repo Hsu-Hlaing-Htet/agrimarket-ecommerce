@@ -1,0 +1,115 @@
+import { initializeAdminDataTableAjax } from './data-table-ajax.js';
+import { initializeAdminDataTables } from './data-table.js';
+import { initializeAdminDropdowns } from './dropdown-select.js';
+import { initializeChronoSelects } from './chrono-select.js';
+import { initializeNrcSelectors } from './nrc-selector.js';
+
+const pageKey = (url) => {
+    const target = new URL(url, window.location.href);
+    return `${target.pathname}?role=${target.searchParams.get('role') ?? ''}&role_view=${target.searchParams.get('role_view') ?? ''}`;
+};
+
+export const initializeAdminNavigation = () => {
+    const shell = document.querySelector('[data-admin-shell]');
+    const sidebar = shell?.querySelector('[data-admin-sidebar]');
+    let main = shell?.querySelector('#admin-content');
+    if (!sidebar || !main) return;
+
+    let renderedPage = pageKey(window.location.href);
+    let activeRequest = null;
+
+    const synchronizeSidebar = (nextSidebar) => {
+        const nextLinks = [...nextSidebar.querySelectorAll('a.admin-nav-item')];
+        sidebar.querySelectorAll('a.admin-nav-item').forEach((link) => {
+            const next = nextLinks.find((candidate) => candidate.href === link.href);
+            const active = next?.classList.contains('admin-nav-item--active') ?? false;
+            link.classList.toggle('admin-nav-item--active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+
+        sidebar.querySelectorAll('[data-admin-nav-group]').forEach((group) => {
+            const active = group.querySelector('.admin-nav-item--active') !== null;
+            group.dataset.active = String(active);
+            if (!active) return;
+
+            group.dataset.expanded = 'true';
+            group.querySelector('[data-admin-nav-group-toggle]')?.setAttribute('aria-expanded', 'true');
+            const panel = group.querySelector('[data-admin-nav-group-panel]');
+            if (panel) {
+                panel.inert = false;
+                panel.setAttribute('aria-hidden', 'false');
+            }
+        });
+    };
+
+    const navigate = async (url, historyMode = 'push') => {
+        activeRequest?.abort();
+        const controller = new AbortController();
+        activeRequest = controller;
+
+        try {
+            const response = await fetch(url.href, {
+                headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
+                signal: controller.signal,
+            });
+            if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
+                throw new Error(`Navigation failed with status ${response.status}.`);
+            }
+
+            const responseUrl = new URL(response.url || url.href);
+            const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const nextMain = responseDocument.querySelector('[data-admin-shell] #admin-content');
+            const nextSidebar = responseDocument.querySelector('[data-admin-sidebar]');
+            if (!nextMain || !nextSidebar || responseUrl.origin !== window.location.origin) {
+                window.location.assign(responseUrl.href);
+                return;
+            }
+
+            document.dispatchEvent(new Event('admin:navigate'));
+            main.replaceWith(nextMain);
+            main = nextMain;
+            document.title = responseDocument.title;
+            synchronizeSidebar(nextSidebar);
+            renderedPage = pageKey(responseUrl);
+
+            if (historyMode === 'push' && responseUrl.href !== window.location.href) {
+                window.history.pushState(window.history.state, '', responseUrl.href);
+            }
+
+            initializeAdminDropdowns();
+            initializeAdminDataTables(main);
+            initializeAdminDataTableAjax();
+            initializeChronoSelects();
+            initializeNrcSelectors();
+            window.scrollTo(0, 0);
+            if (historyMode === 'push') main.focus({ preventScroll: true });
+        } catch (error) {
+            if (error?.name !== 'AbortError') {
+                console.error('Unable to navigate within the Admin portal.', error);
+                window.location.assign(url.href);
+            }
+        } finally {
+            if (activeRequest === controller) activeRequest = null;
+        }
+    };
+
+    sidebar.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+            || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+        if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute('download')) return;
+        const url = new URL(link.href);
+        if (url.origin !== window.location.origin) return;
+
+        event.preventDefault();
+        if (url.href === window.location.href) return;
+        navigate(url);
+    });
+
+    window.addEventListener('popstate', () => {
+        if (pageKey(window.location.href) !== renderedPage) {
+            navigate(new URL(window.location.href), 'none');
+        }
+    });
+};

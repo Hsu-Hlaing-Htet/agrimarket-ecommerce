@@ -20,7 +20,7 @@
         <div class="admin-workspace">
             <x-admin.header />
 
-            <main class="admin-content" id="admin-content">
+            <main class="admin-content" id="admin-content" tabindex="-1">
                 <x-admin.breadcrumb :items="$breadcrumbs ?? ['Admin', $pageTitle ?? 'Dashboard']" />
                 @yield('content')
             </main>
