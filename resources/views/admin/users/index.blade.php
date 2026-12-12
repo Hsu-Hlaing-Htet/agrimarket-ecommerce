@@ -16,8 +16,6 @@
         : 'Review and manage '.$roleLabels[$roleSpecificRole].' accounts.';
     $canProvisionDeliveryAgents = $roleSpecificView
         && $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT;
-    $agentModalContext = old('delivery_agent_modal_context');
-    $createModalHasErrors = $errors->any() && $agentModalContext === 'create';
 @endphp
 
 @extends('layouts.admin', ['pageTitle' => $managementTitle, 'breadcrumbs' => ['Admin', $managementTitle]])
@@ -25,7 +23,7 @@
 @section('content')
     <x-admin.page-heading :title="$managementTitle" :description="$pageDescription">
         @if ($canProvisionDeliveryAgents)
-            <x-button type="button" data-dialog-open="delivery-agent-create-modal">
+            <x-button :href="route('admin.delivery-agents.create')">
                 <span class="admin-button-icon" aria-hidden="true">+</span> Create
             </x-button>
         @endif
@@ -107,7 +105,7 @@
                             : 'Use the pagination controls to review other accounts.'"
                     >
                         @if ($users->total() === 0 && $canProvisionDeliveryAgents)
-                            <x-button type="button" data-dialog-open="delivery-agent-create-modal">Add a Delivery Agent</x-button>
+                            <x-button :href="route('admin.delivery-agents.create')">Add a Delivery Agent</x-button>
                         @endif
                     </x-empty-state>
                 </div>
@@ -124,7 +122,7 @@
                             @endif
                             <x-admin.table-heading label="Status" column="status" min-width="120" />
                             <x-admin.table-heading label="Updated" column="updated" type="number" min-width="112" />
-                            <x-admin.table-heading label="Actions" column="actions" :sortable="false" :resizable="false" min-width="190" />
+                            <x-admin.table-heading label="Actions" column="actions" :sortable="false" :resizable="false" min-width="100" />
                         </tr>
                     </thead>
                     <tbody>
@@ -132,19 +130,11 @@
                             @php
                                 $fullName = $user->full_name;
                                 $updatedAt = $user->updated_at->copy()->setTimezone(config('app.timezone'));
-                                $viewModalId = 'user-details-'.$user->id;
-                                $editModalId = 'delivery-agent-edit-'.$user->id;
                                 $deactivateModalId = 'user-deactivate-'.$user->id;
                             @endphp
-                            <tr
-                                tabindex="0"
-                                aria-haspopup="dialog"
-                                aria-controls="{{ $viewModalId }}"
-                                aria-label="Open account details for {{ $fullName }}"
-                                data-row-dialog-open="{{ $viewModalId }}"
-                            >
+                            <tr data-user-detail-row>
                                 <td class="admin-data-table__row-number" data-table-row-number>{{ $users->firstItem() + $loop->index }}</td>
-                                <th scope="row" data-sort-value="{{ $fullName }}">{{ $fullName }}</th>
+                                <th scope="row" data-sort-value="{{ $fullName }}"><a data-user-detail-link href="{{ route('admin.users.show', ['user' => $user, ...$filters, 'page' => $users->currentPage()]) }}">{{ $fullName }}</a></th>
                                 <td class="admin-user-email" data-sort-value="{{ $user->email }}">{{ $user->email }}</td>
                                 <td data-sort-value="{{ $user->phone }}">{{ $user->phone ?: '—' }}</td>
                                 @if (! $roleSpecificView)
@@ -153,15 +143,15 @@
                                 <td data-sort-value="{{ $user->account_status }}"><x-admin.status-badge :status="$user->account_status" /></td>
                                 <td data-sort-value="{{ $updatedAt->getTimestamp() }}"><time datetime="{{ $updatedAt->toAtomString() }}">{{ $updatedAt->format('d M Y') }}</time></td>
                                 <td>
-                                    <div class="admin-user-row-actions">
+                                    <div class="admin-user-row-actions" data-no-row-dialog>
                                         @if ($canProvisionDeliveryAgents && $user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
-                                            <button class="admin-table-action" type="button" data-dialog-open="{{ $editModalId }}" aria-label="Edit {{ $fullName }}" title="Edit delivery agent">
-                                                <x-admin.icon name="edit" size="16" /><span class="sr-only">Edit</span>
-                                            </button>
+                                            <a class="admin-table-action" href="{{ route('admin.delivery-agents.edit', $user) }}" aria-label="Edit {{ $fullName }}" title="Edit delivery agent">
+                                                <x-admin.icon name="edit" size="18" />
+                                            </a>
                                         @endif
                                         @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
                                             <button class="admin-table-action admin-user-row-actions__deactivate" type="button" data-dialog-open="{{ $deactivateModalId }}" aria-label="Deactivate {{ $fullName }}" title="Deactivate account">
-                                                Deactivate
+                                                <x-admin.icon name="user-minus" size="18" />
                                             </button>
                                         @else
                                             <form method="POST" action="{{ route('admin.users.status', $user) }}" data-modal-form>
@@ -174,8 +164,8 @@
                                                     <input type="hidden" name="role_view_filter" value="1">
                                                 @endif
                                                 <input type="hidden" name="status_filter" value="{{ $filters['status'] ?? '' }}">
-                                                <button class="admin-table-action" type="submit" data-modal-submit data-modal-loading-text="Reactivating...">
-                                                    <span data-modal-submit-label>Reactivate</span>
+                                                <button class="admin-table-action" type="submit" aria-label="Activate {{ $fullName }}" title="Activate account" data-modal-submit>
+                                                    <x-admin.icon name="user-check" size="18" />
                                                 </button>
                                             </form>
                                         @endif
@@ -187,72 +177,8 @@
                 </table>
             @endif
 
-            @if ($canProvisionDeliveryAgents)
-                <x-modal
-                    id="delivery-agent-create-modal"
-                    title="Add Delivery Agent"
-                    description="Create an account for an Admin-provisioned delivery agent."
-                    :open-on-load="$createModalHasErrors"
-                >
-                    @include('admin.users._delivery-agent-form', [
-                        'agent' => new \App\Models\User(),
-                        'modalContext' => 'create',
-                        'idPrefix' => 'delivery-agent-create',
-                    ])
-                </x-modal>
-            @endif
-
             @foreach ($users as $user)
-                @php
-                    $fullName = $user->full_name;
-                    $updatedAt = $user->updated_at->copy()->setTimezone(config('app.timezone'));
-                    $createdAt = $user->created_at->copy()->setTimezone(config('app.timezone'));
-                    $editModalHasErrors = $errors->any() && $agentModalContext === 'edit-'.$user->id;
-                @endphp
-
-                <x-modal
-                    :id="'user-details-'.$user->id"
-                    title="Account Details"
-                    description="Review account information. Credentials and passwords are never displayed."
-                >
-                    <dl class="admin-user-details">
-                        <div><dt>Name</dt><dd>{{ $fullName }}</dd></div>
-                        <div><dt>Email</dt><dd>{{ $user->email }}</dd></div>
-                        <div><dt>Phone</dt><dd>{{ $user->phone ?: 'Not provided' }}</dd></div>
-                        @if (! $roleSpecificView)
-                            <div><dt>Role</dt><dd>{{ $roleLabels[$user->role] }}</dd></div>
-                        @endif
-                        <div><dt>Account status</dt><dd><x-admin.status-badge :status="$user->account_status" /></dd></div>
-                        <div><dt>Email verification</dt><dd>{{ $user->email_verified_at ? 'Verified' : 'Not verified' }}</dd></div>
-                        @if ($user->address)
-                            <div class="admin-user-details__wide"><dt>Address</dt><dd>{{ $user->address }}</dd></div>
-                        @endif
-                        @if ($user->township)
-                            <div><dt>Township</dt><dd>{{ $user->township }}</dd></div>
-                        @endif
-                        <div><dt>Created</dt><dd><time datetime="{{ $createdAt->toAtomString() }}">{{ $createdAt->format('d M Y, H:i') }}</time></dd></div>
-                        <div><dt>Last updated</dt><dd><time datetime="{{ $updatedAt->toAtomString() }}">{{ $updatedAt->format('d M Y, H:i') }}</time></dd></div>
-                    </dl>
-                    <div class="admin-user-modal-actions">
-                        <x-button type="button" variant="quiet" data-dialog-close>Close</x-button>
-                    </div>
-                </x-modal>
-
-                @if ($canProvisionDeliveryAgents && $user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
-                    <x-modal
-                        :id="'delivery-agent-edit-'.$user->id"
-                        title="Edit Delivery Agent"
-                        :description="'Update account information for '.$fullName.'.'"
-                        :open-on-load="$editModalHasErrors"
-                    >
-                        @include('admin.users._delivery-agent-form', [
-                            'agent' => $user,
-                            'modalContext' => 'edit-'.$user->id,
-                            'idPrefix' => 'delivery-agent-edit-'.$user->id,
-                        ])
-                    </x-modal>
-                @endif
-
+                @php($fullName = $user->full_name)
                 @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
                     <x-modal
                         :id="'user-deactivate-'.$user->id"

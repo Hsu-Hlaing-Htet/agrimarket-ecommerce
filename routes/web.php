@@ -63,7 +63,10 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
         Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
         Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
         Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
+        Route::get('delivery-agents/create', [AdminDeliveryAgentController::class, 'create'])->name('delivery-agents.create');
+        Route::get('delivery-agents/{deliveryAgent}/edit', [AdminDeliveryAgentController::class, 'edit'])->name('delivery-agents.edit');
         Route::post('delivery-agents', [AdminDeliveryAgentController::class, 'store'])->name('delivery-agents.store');
         Route::put('delivery-agents/{deliveryAgent}', [AdminDeliveryAgentController::class, 'update'])->name('delivery-agents.update');
     });

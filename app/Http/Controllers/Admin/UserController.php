@@ -48,6 +48,21 @@ class UserController extends Controller
         ]);
     }
 
+    public function show(Request $request, User $user): View
+    {
+        abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
+        $list = $request->only(['search', 'role', 'role_view', 'status', 'page']);
+        if ($request->boolean('role_view')) {
+            abort_unless($request->query('role') === $user->role, 404);
+        }
+
+        $listTitle = $request->boolean('role_view')
+            ? str($user->role)->lower()->replace('_', ' ')->title()->plural()->toString()
+            : 'All Accounts';
+
+        return view('admin.users.show', compact('user', 'list', 'listTitle'));
+    }
+
     public function updateStatus(UpdateUserStatusRequest $request, User $user): RedirectResponse
     {
         abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);

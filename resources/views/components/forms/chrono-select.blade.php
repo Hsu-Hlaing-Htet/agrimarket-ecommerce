@@ -37,7 +37,7 @@
         @if ($errorMessage) aria-invalid="true" @endif
         data-chrono-trigger
     >
-        <span data-chrono-value>{{ $initialValue !== '' ? $initialValue : 'Select a date' }}</span>
+        <span data-chrono-value>{{ preg_match('/^\d{4}-\d{2}-\d{2}$/D', $initialValue) ? substr($initialValue, 8, 2).'/'.substr($initialValue, 5, 2).'/'.substr($initialValue, 2, 2) : 'DD/MM/YY' }}</span>
         <x-admin.icon name="chevron-down" size="16" />
     </button>
     <input
@@ -59,7 +59,9 @@
         data-chrono-calendar
     >
         <div class="chrono-select__calendar-header">
-            <button type="button" aria-label="Previous month" data-chrono-month-change="-1">‹</button>
+            <button type="button" class="admin-dropdown-select__trigger" aria-label="Previous month" data-chrono-month-change="-1">
+                <x-admin.icon name="chevron-left" size="16" />
+            </button>
             <div class="chrono-select__calendar-navigation">
                 <x-admin.dropdown-select
                     :id="$id.'-month'"
@@ -82,7 +84,9 @@
                     data-chrono-year
                 />
             </div>
-            <button type="button" aria-label="Next month" data-chrono-month-change="1">›</button>
+            <button type="button" class="admin-dropdown-select__trigger" aria-label="Next month" data-chrono-month-change="1">
+                <x-admin.icon name="chevron-right" size="16" />
+            </button>
         </div>
         <h3 class="sr-only" aria-live="polite" data-chrono-heading></h3>
         <div class="chrono-select__weekdays" role="row" data-chrono-weekdays></div>

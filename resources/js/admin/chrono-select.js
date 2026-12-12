@@ -76,6 +76,14 @@ export const initializeChronoSelects = () => {
             year: 'numeric',
         }).format(date);
 
+        const displayDate = new Intl.DateTimeFormat('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: '2-digit',
+        });
+        // These panels can be moved outside the calendar by the shared dropdown.
+        const interactionRoots = [root, calendar, ...calendar.querySelectorAll('[data-dropdown-panel]')];
+
         const focusDate = (date) => {
             const target = Array.from(grid.querySelectorAll('[data-chrono-day]'))
                 .find((button) => button.dataset.date === formatDate(date));
@@ -234,17 +242,13 @@ export const initializeChronoSelects = () => {
 
         const updateDisplay = () => {
             input.value = selectedDate ? formatDate(selectedDate) : '';
-            valueLabel.textContent = selectedDate ? formatLabel(selectedDate) : 'Select a date';
+            valueLabel.textContent = selectedDate ? displayDate.format(selectedDate) : 'DD/MM/YY';
             input.dispatchEvent(new Event('input', { bubbles: true }));
             input.dispatchEvent(new Event('change', { bubbles: true }));
         };
 
         trigger.addEventListener('click', () => {
-            if (trigger.getAttribute('aria-expanded') === 'true') {
-                closeCalendar();
-            } else {
-                openCalendar();
-            }
+            if (trigger.getAttribute('aria-expanded') !== 'true') openCalendar();
         });
 
         monthButtons.forEach((button) => {
@@ -335,11 +339,9 @@ export const initializeChronoSelects = () => {
         });
 
         document.addEventListener('click', (event) => {
-            if (
-                event.target instanceof Node
-                && !root.contains(event.target)
-                && !calendar.contains(event.target)
-            ) {
+            // The option may already have been replaced while handling its change.
+            const path = event.composedPath();
+            if (!interactionRoots.some((element) => path.includes(element))) {
                 closeCalendar();
             }
         });
@@ -363,9 +365,9 @@ export const initializeChronoSelects = () => {
         }, { capture: true, passive: true });
 
         if (selectedDate) {
-            valueLabel.textContent = formatLabel(selectedDate);
+            valueLabel.textContent = displayDate.format(selectedDate);
         } else {
-            valueLabel.textContent = 'Select a date';
+            valueLabel.textContent = 'DD/MM/YY';
         }
 
         renderCalendar();

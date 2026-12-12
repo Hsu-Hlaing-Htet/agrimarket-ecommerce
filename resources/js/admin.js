@@ -9,3 +9,10 @@ initializeAdminDataTables();
 initializeAdminDataTableAjax();
 initializeChronoSelects();
 initializeNrcSelectors();
+
+document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || !(event.target instanceof Element)
+        || event.target.closest('a, button, input, form, [data-no-row-dialog]')) return;
+
+    event.target.closest('[data-user-detail-row]')?.querySelector('[data-user-detail-link]')?.click();
+});

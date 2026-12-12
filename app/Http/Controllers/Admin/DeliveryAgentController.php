@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveDeliveryAgentRequest;
 use App\Models\User;
 use App\Support\MyanmarNrc;
+use Illuminate\View\View;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
@@ -17,6 +18,18 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class DeliveryAgentController extends Controller
 {
+    public function create(): View
+    {
+        return view('admin.users.delivery-agent-form', ['agent' => new User()]);
+    }
+
+    public function edit(User $deliveryAgent): View
+    {
+        abort_unless($deliveryAgent->role === User::ROLE_DELIVERY_AGENT, 404);
+
+        return view('admin.users.delivery-agent-form', ['agent' => $deliveryAgent]);
+    }
+
     public function store(SaveDeliveryAgentRequest $request): RedirectResponse
     {
         $data = $request->validated();
