@@ -307,58 +307,6 @@
         width: auto;
         max-height: calc(100dvh - var(--portal-header-height) - 24px);
     }
-}
-
-@media (max-width: 900px) {
-    .admin-category-toolbar-form {
-        gap: 10px;
-    }
-
-    .admin-category-toolbar-form__search {
-        min-width: 180px;
-    }
-
-    .admin-category-toolbar-form__actions {
-        gap: 6px;
-    }
-
-    .admin-category-toolbar-form__actions .admin-dropdown-select__trigger {
-        width: 128px;
-    }
-}
-
-@media (max-width: 640px) {
-    .admin-category-toolbar-form {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .admin-category-toolbar-form__search {
-        min-width: 0;
-        flex: 1 1 auto;
-    }
-
-    .admin-category-toolbar-form .admin-search-field {
-        width: 100%;
-    }
-
-    .admin-category-toolbar-form__actions {
-        flex-wrap: wrap;
-    }
-
-    .admin-category-toolbar-form__actions .admin-dropdown-select {
-        flex: 1 1 140px;
-    }
-
-    .admin-category-toolbar-form__actions .admin-dropdown-select__trigger {
-        width: 100%;
-    }
-
-    .admin-category-toolbar-form__actions .button {
-        flex: 1 1 auto;
-        justify-content: center;
-    }
 
     .admin-data-table__page-size,
     .admin-data-table__pagination {
@@ -369,3 +317,4 @@
         justify-content: space-between;
     }
 }
+

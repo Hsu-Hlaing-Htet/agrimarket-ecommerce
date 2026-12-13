@@ -12,8 +12,11 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->query('role') === User::ROLE_FARMER && $request->boolean('role_view')) {
+            return redirect()->route('admin.farmers.index', $request->only(['search', 'status', 'page']));
+        }
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
             'role' => ['nullable', Rule::in(User::MANAGEABLE_ROLES)],
@@ -48,9 +51,10 @@ class UserController extends Controller
         ]);
     }
 
-    public function show(Request $request, User $user): View
+    public function show(Request $request, User $user): View|RedirectResponse
     {
         abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
+        if ($user->role === User::ROLE_FARMER) return redirect()->route('admin.farmers.show', ['farmer' => $user]);
         $list = $request->only(['search', 'role', 'role_view', 'status', 'page']);
         if ($request->boolean('role_view')) {
             abort_unless($request->query('role') === $user->role, 404);

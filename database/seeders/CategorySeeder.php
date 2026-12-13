@@ -14,6 +14,8 @@ class CategorySeeder extends Seeder
             throw new RuntimeException('Development categories are restricted to the local environment.');
         }
 
+        DemoAccounts::guard();
+
         foreach ([
             'Vegetables',
             'Fruits',
@@ -27,5 +29,10 @@ class CategorySeeder extends Seeder
                 ['status' => Category::STATUS_ACTIVE],
             );
         }
+
+        Category::query()->firstOrCreate(
+            ['name' => 'Demo - Seasonal Seedlings'],
+            ['description' => 'Seasonal category temporarily unavailable (synthetic demo).', 'status' => Category::STATUS_INACTIVE],
+        );
     }
 }

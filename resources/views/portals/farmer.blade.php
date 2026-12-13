@@ -15,7 +15,7 @@
     @unless ($user->selling_enabled)
         <section class="admin-card farmer-dashboard-note" aria-label="Farmer selling eligibility">
             <div class="admin-card__header">
-                <div><h2>Selling is not enabled</h2><p>Farmer selling access requires KYC approval and Admin permission. Those workflows are not implemented yet.</p></div>
+                <div><h2>Selling is not enabled</h2><p>Farmer selling access requires KYC approval and Admin permission. Submit your application for Admin review.</p></div>
             </div>
         </section>
     @endunless
@@ -25,9 +25,9 @@
         <div class="admin-dashboard-card__content">
             <p class="admin-eyebrow">Account</p>
             <h2 id="farmer-dashboard-account-title">Your portal is ready to grow</h2>
-            <p>No dashboard statistics or business actions are shown until the corresponding database and workflow features are implemented.</p>
+            <p>Submit your farm details and verification documents, or check your application status.</p>
         </div>
-        <a class="admin-dashboard-card__link" href="{{ $portal['next_url'] }}">{{ $portal['next'] }} <span aria-hidden="true">→</span></a>
+        <a class="admin-dashboard-card__link" href="{{ route('farmer.application.edit') }}">Farmer application <span aria-hidden="true">→</span></a>
     </section>
 
     <section class="admin-card farmer-dashboard-note" aria-labelledby="farmer-notifications-title">

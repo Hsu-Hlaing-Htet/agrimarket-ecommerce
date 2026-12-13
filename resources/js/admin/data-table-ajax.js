@@ -98,10 +98,7 @@ const synchronizeFilterForm = (form, url) => {
 
     const clearLink = form.querySelector('[data-table-clear-filters]');
     if (clearLink instanceof HTMLAnchorElement) {
-        const hasFilters = [...form.querySelectorAll('[name]')].some((field) => (
-            (url.searchParams.get(field.name) ?? '').trim() !== ''
-        ));
-        clearLink.hidden = !hasFilters;
+        clearLink.hidden = false;
     }
 };
 

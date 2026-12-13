@@ -14,6 +14,7 @@ class UpdateUserStatusRequest extends FormRequest
 
         return ($this->user()?->hasRole(User::ROLE_ADMIN) ?? false)
             && $target instanceof User
+            && $target->role !== User::ROLE_FARMER
             && in_array($target->role, User::MANAGEABLE_ROLES, true);
     }
 

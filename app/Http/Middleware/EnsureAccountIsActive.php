@@ -20,7 +20,7 @@ class EnsureAccountIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'This account is suspended. Contact AgriMarket support for assistance.',
+                'email' => 'This account is suspended or banned. Contact AgriMarket support for assistance.',
             ]);
         }
 

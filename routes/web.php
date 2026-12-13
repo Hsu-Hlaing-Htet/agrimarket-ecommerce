@@ -60,7 +60,16 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/admin', [PortalController::class, 'show'])->middleware('role:ADMIN')->name('portal.admin');
     Route::get('/delivery-agent', [PortalController::class, 'show'])->middleware('role:DELIVERY_AGENT')->name('portal.delivery-agent');
 
+    Route::middleware('role:FARMER')->group(function (): void {
+        Route::get('/farmer/application', [\App\Http\Controllers\Farmer\ApplicationController::class, 'edit'])->name('farmer.application.edit');
+        Route::post('/farmer/application', [\App\Http\Controllers\Farmer\ApplicationController::class, 'store'])->middleware('throttle:6,1')->name('farmer.application.store');
+    });
+
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('farmers', [\App\Http\Controllers\Admin\FarmerController::class, 'index'])->name('farmers.index');
+        Route::get('farmers/{farmer}', [\App\Http\Controllers\Admin\FarmerController::class, 'show'])->name('farmers.show');
+        Route::patch('farmers/{farmer}', [\App\Http\Controllers\Admin\FarmerController::class, 'update'])->name('farmers.update');
+        Route::get('farmers/{farmer}/documents/{submission}/{kind}', [\App\Http\Controllers\Admin\FarmerController::class, 'document'])->name('farmers.document');
         Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
         Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');

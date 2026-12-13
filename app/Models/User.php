@@ -31,6 +31,36 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const STATUS_SUSPENDED = 'SUSPENDED';
 
+    public const STATUS_BANNED = 'BANNED';
+
+    public function farmerProfile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(FarmerProfile::class);
+    }
+
+    public function kycSubmissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(KycSubmission::class, 'farmer_id');
+    }
+
+    public function latestKycSubmission(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(KycSubmission::class, 'farmer_id')->latestOfMany();
+    }
+
+    public function farmerAccountActions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(FarmerAccountAction::class, 'farmer_id');
+    }
+
+    public function canSell(): bool
+    {
+        return $this->hasRole(self::ROLE_FARMER)
+            && $this->isActive()
+            && $this->selling_enabled
+            && $this->latestKycSubmission()->where('status', 'APPROVED')->exists();
+    }
+
     protected $fillable = [
         'first_name',
         'last_name',

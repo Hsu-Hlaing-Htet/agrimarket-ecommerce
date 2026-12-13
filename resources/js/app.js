@@ -13,3 +13,6 @@ initializeSidebars();
 initializeDialogs();
 initializeAdminDropdowns();
 initializeToasts();
+
+import { initializeFarmerRegistration } from './features/farmer-registration.js';
+initializeFarmerRegistration();

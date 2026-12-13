@@ -35,15 +35,14 @@
                             default => 'users',
                         };
                     @endphp
-                    <x-admin.nav-item :label="$item" :icon="$itemIcon" :href="$item === 'My Profile' ? route('account.edit') : null" :disabled="$item !== 'My Profile'" />
+                    <x-admin.nav-item :label="$item" :icon="$itemIcon" :href="$item === 'My Profile' ? route('account.edit') : ($item === 'KYC Verification' ? route('farmer.application.edit') : null)" :disabled="! in_array($item, ['My Profile', 'KYC Verification'])" :active="$item === 'KYC Verification' && request()->routeIs('farmer.application.*')" />
                 @endforeach
             </x-admin.nav-group>
         @else
         <x-admin.nav-group id="user-management" label="User Management">
             <x-admin.nav-item label="All Accounts" icon="users" :href="route('admin.users.index')" :active="request()->routeIs('admin.users.index', 'admin.users.show') && ! request()->boolean('role_view')" />
             <x-admin.nav-item label="Customers" icon="users" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_CUSTOMER, 'role_view' => 1])" :active="request()->routeIs('admin.users.*') && request()->boolean('role_view') && request()->query('role') === \App\Models\User::ROLE_CUSTOMER" />
-            <x-admin.nav-item label="Farmers" icon="farmer" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_FARMER, 'role_view' => 1])" :active="request()->routeIs('admin.users.*') && request()->boolean('role_view') && request()->query('role') === \App\Models\User::ROLE_FARMER" />
-            <x-admin.nav-item label="Farmer KYC" icon="kyc" :disabled="true" />
+            <x-admin.nav-item label="Farmers" icon="farmer" :href="route('admin.farmers.index')" :active="request()->routeIs('admin.farmers.*')" />
             <x-admin.nav-item label="Delivery Agents" icon="delivery" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_DELIVERY_AGENT, 'role_view' => 1])" :active="request()->routeIs('admin.delivery-agents.*') || (request()->routeIs('admin.users.*') && request()->boolean('role_view') && request()->query('role') === \App\Models\User::ROLE_DELIVERY_AGENT)" />
         </x-admin.nav-group>
 

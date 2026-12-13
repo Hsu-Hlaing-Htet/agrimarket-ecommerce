@@ -18,3 +18,5 @@ document.addEventListener('click', (event) => {
 
     event.target.closest('[data-user-detail-row]')?.querySelector('[data-user-detail-link]')?.click();
 });
+
+import './admin/farmers.js';

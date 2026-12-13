@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'active.account' => EnsureAccountIsActive::class,
+            'selling.eligible' => \App\Http\Middleware\EnsureFarmerCanSell::class,
             'role' => EnsureUserHasRole::class,
         ]);
 

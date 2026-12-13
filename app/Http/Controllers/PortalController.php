@@ -41,7 +41,7 @@ class PortalController extends Controller
                 'key' => 'farmer',
                 'title' => 'Farmer Portal',
                 'greeting' => 'Your farm workspace',
-                'description' => 'KYC review, selling permission, products and order tools will appear as their workflows are implemented.',
+                'description' => 'Manage your farm application and review status. Product and order tools will appear as their workflows are implemented.',
                 'items' => ['KYC Verification', 'My Products', 'Add Product', 'Inventory Management', 'Order Management', 'Order Details', 'Sales Reports', 'Notifications', 'My Profile'],
                 'next' => 'Review your account',
                 'next_url' => route('account.show'),

@@ -1,3 +1,6 @@
+import { initializeFarmerRegistration } from '../features/farmer-registration.js';
+let navigationHandler = null;
+export const visitAdminPage = (url, mode = 'push') => navigationHandler?.(url, mode);
 import { initializeAdminDataTableAjax } from './data-table-ajax.js';
 import { initializeAdminDataTables } from './data-table.js';
 import { initializeAdminDropdowns } from './dropdown-select.js';
@@ -6,6 +9,7 @@ import { initializeNrcSelectors } from './nrc-selector.js';
 
 const pageKey = (url) => {
     const target = new URL(url, window.location.href);
+    if (target.pathname.startsWith('/admin/farmers')) return target.pathname + target.search;
     return `${target.pathname}?role=${target.searchParams.get('role') ?? ''}&role_view=${target.searchParams.get('role_view') ?? ''}`;
 };
 
@@ -47,6 +51,7 @@ export const initializeAdminNavigation = () => {
         activeRequest?.abort();
         const controller = new AbortController();
         activeRequest = controller;
+        main.setAttribute('aria-busy', 'true');
 
         try {
             const response = await fetch(url.href, {
@@ -82,6 +87,7 @@ export const initializeAdminNavigation = () => {
             initializeAdminDataTableAjax();
             initializeChronoSelects();
             initializeNrcSelectors();
+            initializeFarmerRegistration();
             window.scrollTo(0, 0);
             if (historyMode === 'push') main.focus({ preventScroll: true });
         } catch (error) {
@@ -90,11 +96,13 @@ export const initializeAdminNavigation = () => {
                 window.location.assign(url.href);
             }
         } finally {
-            if (activeRequest === controller) activeRequest = null;
+            if (activeRequest === controller) { activeRequest = null; main.removeAttribute('aria-busy'); }
         }
     };
 
-    sidebar.addEventListener('click', (event) => {
+    navigationHandler = navigate;
+    document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest('[data-admin-sidebar], [data-farmer-link], [data-farmer-table] [data-table-pagination]')) return;
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
             || event.shiftKey || event.altKey) return;
         const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
