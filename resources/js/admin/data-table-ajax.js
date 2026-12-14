@@ -1,4 +1,5 @@
 import { initializeAdminDataTables } from './data-table.js';
+import { initializeAdminDropdowns, setAdminDropdownValue } from './dropdown-select.js';
 import { initializeChronoSelects } from './chrono-select.js';
 import { initializeNrcSelectors } from './nrc-selector.js';
 
@@ -67,7 +68,7 @@ const buildPaginationUrl = (link) => {
 
 const synchronizeFilterForm = (form, url) => {
     form.querySelectorAll('[name]').forEach((field) => {
-        const value = url.searchParams.get(field.name) ?? '';
+        const value = url.searchParams.get(field.name) ?? field.dataset.defaultValue ?? '';
 
         if (field.hasAttribute('data-dropdown-value')) {
             field.value = value;
@@ -83,7 +84,9 @@ const synchronizeFilterForm = (form, url) => {
                 option.setAttribute('aria-selected', String(option === selectedOption));
             });
 
-            const label = selectedOption?.querySelector('span')?.textContent?.trim() ?? '';
+            const label = selectedOption?.querySelector('[data-dropdown-option-label]')?.textContent?.trim()
+                ?? selectedOption?.querySelector('span')?.textContent?.trim()
+                ?? '';
             const selectedLabel = menu.querySelector('[data-dropdown-selected]');
             const trigger = menu.querySelector('[data-dropdown-trigger]');
 
@@ -91,18 +94,22 @@ const synchronizeFilterForm = (form, url) => {
             if (trigger instanceof HTMLButtonElement) {
                 trigger.setAttribute('aria-label', `${trigger.dataset.dropdownLabel}: ${label}`);
             }
-        } else if (field instanceof HTMLInputElement && field.type === 'search') {
+        } else if (field instanceof HTMLInputElement && (field.type === 'hidden' || field.matches('[data-table-search]'))) {
             field.value = value;
         }
     });
 
     const clearLink = form.querySelector('[data-table-clear-filters]');
     if (clearLink instanceof HTMLAnchorElement) {
-        const hasFilters = [...form.querySelectorAll('[name]')].some((field) => (
-            (url.searchParams.get(field.name) ?? '').trim() !== ''
-        ));
-        clearLink.hidden = !hasFilters;
+        clearLink.hidden = false;
     }
+};
+
+const synchronizePageSize = (container, url) => {
+    const menu = container.querySelector('[data-table-page-size]');
+    if (!menu) return;
+
+    setAdminDropdownValue(menu, url.searchParams.get('per_page') ?? '15');
 };
 
 const findResponseTable = (document, currentForm, responseUrl) => {
@@ -177,6 +184,8 @@ const updateTable = async (container, form, url, historyMode = 'push') => {
         currentScroll.replaceChildren(...[...responseScroll.childNodes].map((node) => node.cloneNode(true)));
         currentFooter.replaceWith(responseFooter.cloneNode(true));
         synchronizeFilterForm(form, url);
+        synchronizePageSize(container, url);
+        initializeAdminDropdowns();
         initializeChronoSelects();
         initializeNrcSelectors();
 
@@ -240,6 +249,16 @@ const initializeContainer = (container) => {
         event.preventDefault();
         updateTable(container, form, url);
     });
+
+    container.addEventListener('change', (event) => {
+        if (!(event.target instanceof HTMLInputElement)
+            || !event.target.matches('[data-table-page-size] [data-dropdown-value]')) return;
+
+        const url = buildFormUrl(form);
+        url.searchParams.set('per_page', event.target.value);
+        url.searchParams.delete('page');
+        updateTable(container, form, url);
+    });
 };
 
 export const initializeAdminDataTableAjax = () => {
@@ -260,6 +279,7 @@ export const initializeAdminDataTableAjax = () => {
             if (!(form instanceof HTMLFormElement) || !isSameRoute(url, form)) return;
 
             synchronizeFilterForm(form, url);
+            synchronizePageSize(container, url);
             updateTable(container, form, url, 'none');
         });
     });

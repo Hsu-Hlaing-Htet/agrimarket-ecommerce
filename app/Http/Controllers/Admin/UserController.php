@@ -12,13 +12,16 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->query('role') === User::ROLE_FARMER && $request->boolean('role_view')) {
+            return redirect()->route('admin.farmers.index', $request->only(['search', 'status', 'page']));
+        }
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
             'role' => ['nullable', Rule::in(User::MANAGEABLE_ROLES)],
             'role_view' => ['sometimes', 'boolean'],
-            'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
+            'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED, User::STATUS_BANNED])],
         ]);
 
         $search = trim((string) ($filters['search'] ?? ''));
@@ -48,9 +51,10 @@ class UserController extends Controller
         ]);
     }
 
-    public function show(Request $request, User $user): View
+    public function show(Request $request, User $user): View|RedirectResponse
     {
         abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
+        if ($user->role === User::ROLE_FARMER) return redirect()->route('admin.farmers.show', ['farmer' => $user]);
         $list = $request->only(['search', 'role', 'role_view', 'status', 'page']);
         if ($request->boolean('role_view')) {
             abort_unless($request->query('role') === $user->role, 404);
@@ -68,13 +72,29 @@ class UserController extends Controller
         abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
 
         $validated = $request->validated();
-        $user->account_status = $validated['status'];
-
-        if ($user->role === User::ROLE_DELIVERY_AGENT && $validated['status'] === User::STATUS_SUSPENDED) {
-            $user->is_online = false;
-        }
-
-        $user->save();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated, $request): void {
+            $actor = User::lockForUpdate()->findOrFail($request->user()->id);
+            abort_unless($actor->isActive() && $actor->hasRole(User::ROLE_ADMIN), 403);
+            $target = User::lockForUpdate()->findOrFail($user->id);
+            $restricted = match ($target->role) {
+                User::ROLE_CUSTOMER => User::STATUS_BANNED,
+                User::ROLE_DELIVERY_AGENT => User::STATUS_SUSPENDED,
+                default => abort(403),
+            };
+            if ($target->role === User::ROLE_DELIVERY_AGENT && $validated['status'] === User::STATUS_SUSPENDED
+                && \Illuminate\Support\Facades\Schema::hasTable('delivery_assignments')
+                && \App\Models\DeliveryAssignment::query()->where('agent_id', $target->id)->whereIn('status', ['PENDING', 'ACCEPTED'])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'This delivery agent has an active assignment and cannot be deactivated yet.']);
+            }
+            $expected = $validated['status'] === User::STATUS_ACTIVE ? $restricted : User::STATUS_ACTIVE;
+            abort_unless($target->account_status === $expected && in_array($validated['status'], [User::STATUS_ACTIVE, $restricted], true), 409);
+            $target->account_status = $validated['status'];
+            if ($target->role === User::ROLE_DELIVERY_AGENT) {
+                $target->is_online = false;
+            }
+            $target->revokeAccess();
+            $target->save();
+        });
 
         $query = array_filter([
             'search' => $validated['search_filter'] ?? null,
@@ -83,9 +103,9 @@ class UserController extends Controller
             'status' => $validated['status_filter'] ?? null,
         ], static fn ($value): bool => $value !== null && $value !== '');
 
-        $statusMessage = $validated['status'] === User::STATUS_SUSPENDED
-            ? 'user-deactivated'
-            : 'user-reactivated';
+        $statusMessage = $user->role === User::ROLE_CUSTOMER
+            ? ($validated['status'] === User::STATUS_ACTIVE ? 'user-unbanned' : 'user-banned')
+            : ($validated['status'] === User::STATUS_ACTIVE ? 'user-reactivated' : 'user-deactivated');
 
         return redirect()->route('admin.users.index', $query)->with('status', $statusMessage);
     }

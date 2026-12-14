@@ -54,3 +54,16 @@
 .admin-dashboard-card__link:hover {
     text-decoration: underline;
 }
+
+.farmer-dashboard-note {
+    max-width: 720px;
+    margin-bottom: 18px;
+}
+
+.farmer-dashboard-note .admin-card__header {
+    border-bottom: 0;
+}
+
+.farmer-dashboard-note + .admin-dashboard-card {
+    margin-bottom: 18px;
+}

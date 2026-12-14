@@ -30,12 +30,26 @@ class RegisteredUserController extends Controller
 
         unset($data['role']);
 
-        $user = new User($data);
-        $user->role = $role;
-        $user->account_status = User::STATUS_ACTIVE;
-        $user->selling_enabled = $role === User::ROLE_FARMER ? false : null;
-        $user->is_online = null;
-        $user->save();
+        $submission = null;
+        try {
+            $user = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $role, &$submission) {
+                $user = new User(\Illuminate\Support\Arr::except($data, ['farm', 'nrc_number', 'nrc_document', 'farm_photo']));
+                $user->role = $role;
+                $user->account_status = User::STATUS_ACTIVE;
+                $user->selling_enabled = $role === User::ROLE_FARMER ? false : null;
+                $user->is_online = null;
+                $user->save();
+                if ($role === User::ROLE_FARMER) {
+                    $submission = app(\App\Services\FarmerSubmissionService::class)->submit($user, $data);
+                }
+                return $user;
+            });
+        } catch (\Throwable $error) {
+            if ($submission) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete(array_filter([$submission->document_path, $submission->farm_photo_path]));
+            }
+            throw $error;
+        }
 
         Auth::login($user);
         $request->session()->regenerate();

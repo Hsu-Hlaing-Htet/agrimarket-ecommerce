@@ -25,8 +25,8 @@
             type="button"
             data-table-sort="{{ $column }}"
             data-sort-direction="{{ $defaultSort ?? '' }}"
-            aria-label="Sort current page by {{ $label }}"
-            title="Sort current page by {{ $label }}"
+            aria-label="Sort by {{ $label }}"
+            title="Sort by {{ $label }}"
         >
             <span>{{ $label }}</span>
             <x-admin.icon name="sort" size="15" />

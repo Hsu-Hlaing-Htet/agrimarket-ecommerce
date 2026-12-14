@@ -31,6 +31,46 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const STATUS_SUSPENDED = 'SUSPENDED';
 
+    public const STATUS_BANNED = 'BANNED';
+
+    public function farmerProfile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(FarmerProfile::class);
+    }
+
+    public function cartItems(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CartItem::class, 'customer_id');
+    }
+
+    public function deliveryAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DeliveryAssignment::class, 'agent_id');
+    }
+
+    public function kycSubmissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(KycSubmission::class, 'farmer_id');
+    }
+
+    public function latestKycSubmission(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(KycSubmission::class, 'farmer_id')->latestOfMany();
+    }
+
+    public function farmerAccountActions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(FarmerAccountAction::class, 'farmer_id');
+    }
+
+    public function canSell(): bool
+    {
+        return $this->hasRole(self::ROLE_FARMER)
+            && $this->isActive()
+            && $this->selling_enabled
+            && $this->latestKycSubmission()->where('status', 'APPROVED')->exists();
+    }
+
     protected $fillable = [
         'first_name',
         'last_name',
@@ -70,6 +110,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getFullNameAttribute(): string
     {
         return trim($this->first_name.' '.($this->last_name ?? ''));
+    }
+
+    // Keep a session generation across Laravel's normal remember-cookie rotations.
+    public function accessGeneration(): string
+    {
+        return substr((string) $this->getRememberToken(), 0, 3) === 'v1:'
+            ? substr($this->getRememberToken(), 0, 27) : '';
+    }
+
+    public function setRememberToken($value): void
+    {
+        $this->remember_token = $this->accessGeneration().$value;
+    }
+
+    public function revokeAccess(): void
+    {
+        $this->remember_token = 'v1:'.bin2hex(random_bytes(12)).\Illuminate\Support\Str::random(60);
     }
 
     public function isActive(): bool

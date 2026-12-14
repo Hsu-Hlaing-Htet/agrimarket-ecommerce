@@ -30,8 +30,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()->hasRole(User::ROLE_CUSTOMER)) {
+            return redirect()->intended(route('home'));
+        }
+
         return redirect()->route(match ($request->user()->role) {
-            User::ROLE_CUSTOMER => 'portal.customer',
             User::ROLE_FARMER => 'portal.farmer',
             User::ROLE_ADMIN => 'portal.admin',
             User::ROLE_DELIVERY_AGENT => 'portal.delivery-agent',

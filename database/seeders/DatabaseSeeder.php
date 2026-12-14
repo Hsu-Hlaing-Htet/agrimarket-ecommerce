@@ -13,12 +13,16 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('Demo seeders are restricted to the local environment.');
         }
 
+        DemoAccounts::guard();
+        DemoAccounts::password();
+
         $this->call([
             AdminSeeder::class,
             CategorySeeder::class,
             CustomerSeeder::class,
             FarmerSeeder::class,
             DeliveryAgentSeeder::class,
+            ProductSeeder::class,
         ]);
     }
 }

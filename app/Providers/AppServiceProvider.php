@@ -22,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($event): void {
+            if ($event->guard === 'web' && request()->hasSession()) {
+                request()->session()->put('access_generation', $event->user->accessGeneration());
+            }
+        });
+
         RateLimiter::for('login', function (Request $request): Limit {
             $submittedEmail = $request->input('email');
             $email = is_string($submittedEmail) ? mb_strtolower(trim($submittedEmail)) : '';

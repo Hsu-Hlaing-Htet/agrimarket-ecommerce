@@ -21,7 +21,7 @@
 
             <x-form-errors />
 
-            <form method="POST" action="{{ route('register') }}" class="form-stack">
+            <form method="POST" action="{{ route('register') }}" class="form-stack" enctype="multipart/form-data">
                 @csrf
                 <fieldset class="role-choice">
                     <legend>Account type <span class="required-mark">*</span></legend>
@@ -36,6 +36,7 @@
                     @error('role') <span class="field-error">{{ $message }}</span> @enderror
                 </fieldset>
 
+                <h3>Personal Information</h3>
                 <div class="form-grid">
                     <div class="form-field">
                         <label for="first_name">First name <span class="required-mark">*</span></label>
@@ -88,6 +89,8 @@
                         <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="12" required>
                     </div>
                 </div>
+
+                @include('farmer._fields')
 
                 <button class="button button--primary button--wide" type="submit">Create account</button>
             </form>

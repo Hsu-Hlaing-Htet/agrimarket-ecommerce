@@ -58,6 +58,79 @@
     margin: 0;
 }
 
+.site-nav__profile {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: var(--navigation-text);
+    text-decoration: none;
+}
+
+.site-nav__profile:hover { background: rgb(255 255 255 / 8%); }
+.site-nav__profile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.site-nav__cart { position:relative; display:inline-grid; width:44px; height:44px; flex:0 0 44px; place-items:center; border-radius:50%; color:var(--navigation-text); text-decoration:none; }
+.site-nav__cart:hover { background:rgb(255 255 255 / 8%); }
+.site-nav__cart:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.site-nav__cart-count { position:absolute; top:1px; right:0; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--action); color:var(--on-action); font-size:10px; font-weight:700; line-height:18px; text-align:center; }
+
+.site-profile-menu { position: relative; flex: 0 0 auto; }
+.site-profile-menu summary { cursor: pointer; list-style: none; }
+.site-profile-menu summary::-webkit-details-marker { display: none; }
+.site-profile-menu[open] .site-nav__profile { background: rgb(255 255 255 / 8%); }
+.site-profile-menu[open] .site-nav__profile > svg { transform: rotate(180deg); }
+.site-nav__profile > svg { transition: transform 180ms ease; }
+.site-profile-menu__panel {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(310px, calc(100vw - 24px));
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    animation: site-profile-open 180ms ease-out;
+}
+.site-profile-menu__identity { display:flex; align-items:center; gap:12px; min-width:0; padding:12px; }
+.site-profile-menu__identity .portal-profile-menu__avatar { flex:0 0 40px; width:40px; height:40px; }
+.site-profile-menu__identity div { display:grid; min-width:0; gap:3px; }
+.site-profile-menu__identity strong,.site-profile-menu__identity span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.site-profile-menu__identity strong { font-size:14px; }
+.site-profile-menu__identity span { color:var(--text-muted); font-size:12px; }
+.site-profile-menu__panel nav { display:grid; gap:2px; }
+.site-profile-menu__panel nav a,.site-profile-menu__panel nav button,.site-profile-menu__panel nav>span:not(.site-profile-menu__divider) {
+    display:flex;
+    width:100%;
+    min-height:40px;
+    align-items:center;
+    gap:11px;
+    padding:9px 11px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:13px;
+    text-align:left;
+    text-decoration:none;
+}
+.site-profile-menu__panel nav a,.site-profile-menu__panel nav button { cursor:pointer; transition:background 150ms ease, transform 150ms ease; }
+.site-profile-menu__panel nav a:hover,.site-profile-menu__panel nav button:hover { background:var(--surface-muted); transform:translateX(2px); }
+.site-profile-menu__panel nav a:focus-visible,.site-profile-menu__panel nav button:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+.site-profile-menu__panel nav>span[aria-disabled='true'] { color:var(--text-muted); opacity:.65; cursor:not-allowed; }
+.site-profile-menu__divider { height:1px; margin:6px 4px; background:var(--border); }
+.site-profile-menu__panel nav form { width:100%; }
+.site-profile-menu__panel nav .site-profile-menu__logout { color:var(--danger); }
+.site-profile-menu__panel nav .site-profile-menu__logout:hover { background:color-mix(in srgb,var(--danger) 10%,var(--surface)); }
+@keyframes site-profile-open { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .site-profile-menu__panel { animation:none; } .site-profile-menu__panel nav a,.site-profile-menu__panel nav button,.site-nav__profile>svg { transition:none; } }
+@media (max-width:640px) { .site-nav:has(.site-profile-menu) { flex-wrap:wrap; overflow:visible; } .site-profile-menu { margin-left:auto; } }
+
 .site-nav__register {
     border-color: var(--brand-sage);
     background: var(--brand-sage);

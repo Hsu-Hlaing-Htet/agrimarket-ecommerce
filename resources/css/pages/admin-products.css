@@ -1,0 +1,2 @@
+.admin-product-image { display:block; width:46px; height:46px; border-radius:8px; object-fit:cover; background:var(--surface-muted); }
+.admin-product-image--empty { display:grid; place-items:center; color:var(--text-muted); }

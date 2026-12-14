@@ -18,17 +18,7 @@
             @if ($user->role === \App\Models\User::ROLE_DELIVERY_AGENT && ($list['role_view'] ?? false))
                 <a class="admin-table-action" href="{{ route('admin.delivery-agents.edit', $user) }}" aria-label="Edit {{ $user->full_name }}" title="Edit delivery agent"><x-admin.icon name="edit" size="18" /></a>
             @endif
-            @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
-                <button class="admin-table-action admin-user-row-actions__deactivate" type="button" data-dialog-open="user-deactivate" aria-label="Deactivate {{ $user->full_name }}" title="Deactivate account"><x-admin.icon name="user-minus" size="18" /></button>
-            @else
-                <form method="POST" action="{{ route('admin.users.status', $user) }}" data-modal-form>
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="ACTIVE">
-                    @include('admin.users._status-list-filters')
-                    <button class="admin-table-action" type="submit" aria-label="Activate {{ $user->full_name }}" title="Activate account" data-modal-submit><x-admin.icon name="user-check" size="18" /></button>
-                </form>
-            @endif
+            @include('admin.users._access', ['dialog' => false])
         </div>
     </header>
 
@@ -59,20 +49,5 @@
     </section>
     </article>
     </div>
-    @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
-        <x-modal id="user-deactivate" title="Deactivate Account" :description="'Suspend access for '.$user->full_name.'.'">
-            <div class="admin-user-confirmation">
-                <span class="toast__icon admin-user-confirmation__icon" aria-hidden="true"><x-toast-icon variant="warning" /></span>
-                <p>This account will remain in the system and can be reactivated later. The user will be signed out on their next protected request.</p>
-            </div>
-            <form method="POST" action="{{ route('admin.users.status', $user) }}" class="admin-user-modal-actions" data-modal-form>
-                @csrf
-                @method('PATCH')
-                <input type="hidden" name="status" value="SUSPENDED">
-                @include('admin.users._status-list-filters')
-                <x-button type="submit" data-modal-submit data-modal-loading-text="Deactivating..."><span data-modal-submit-label>Deactivate</span></x-button>
-                <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
-            </form>
-        </x-modal>
-    @endif
+    @include('admin.users._access', ['dialog' => true])
 @endsection

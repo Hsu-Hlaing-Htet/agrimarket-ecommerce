@@ -1,0 +1,35 @@
+/* Customer pages use the shared Admin tokens and controls without the Admin shell. */
+:root[data-app-shell='customer'] .customer-storefront {
+    font-size: 14px;
+}
+
+:root[data-app-shell='customer'] .customer-storefront :is(.auth-card, .account-card, .public-page-content, .step-card, .principle-card, .landing-section--tinted, .empty-state) {
+    border-radius: 12px;
+    box-shadow: var(--admin-shadow);
+}
+
+:root[data-app-shell='customer'] .customer-storefront :is(.form-field input, .form-field textarea, .form-field > .admin-dropdown-select .admin-dropdown-select__trigger) {
+    min-height: 40px;
+    border-radius: 8px;
+    background: var(--admin-input-surface);
+    font-size: 13px;
+}
+
+:root[data-app-shell='customer'] .customer-storefront .form-field label {
+    font-size: 13px;
+}
+
+:root[data-app-shell='customer'] .customer-storefront .form-field :is(input, select, textarea):disabled {
+    background: var(--surface-muted);
+    color: var(--text-disabled);
+}
+
+:root[data-app-shell='customer'] .customer-storefront .form-field :is(input, select, textarea):focus-visible {
+    border-color: var(--focus);
+    outline: 2px solid color-mix(in srgb, var(--focus) 35%, transparent);
+    outline-offset: 1px;
+}
+
+:root[data-app-shell='customer'] .customer-storefront .ui-modal {
+    border-radius: 12px;
+}

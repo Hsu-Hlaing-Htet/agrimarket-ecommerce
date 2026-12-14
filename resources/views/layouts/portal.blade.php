@@ -48,6 +48,10 @@
                         <x-admin.icon :name="$itemIcon" size="19" />
                         <span class="portal-nav__label">{{ $item }}</span>
                     </a>
+                @elseif ($item === 'Incoming Assignments' && $portal['key'] === 'delivery-agent')
+                    <a class="portal-nav__item {{ request()->routeIs('delivery-agent.assignments.*') ? 'portal-nav__item--active' : '' }}" href="{{ route('delivery-agent.assignments.index') }}" aria-label="{{ $item }}" data-sidebar-tooltip="{{ $item }}">
+                        <x-admin.icon :name="$itemIcon" size="19" /><span class="portal-nav__label">{{ $item }}</span>
+                    </a>
                 @elseif ($item === 'My Profile')
                     <a class="portal-nav__item portal-nav__item--profile" href="{{ route('account.edit') }}" aria-label="{{ $item }}" data-sidebar-tooltip="{{ $item }}">
                         <x-admin.icon name="users" size="19" />

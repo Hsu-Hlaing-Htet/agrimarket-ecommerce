@@ -1,0 +1,25 @@
+@if ($user->role !== 'FARMER')
+    @php
+        $agent = $user->role === 'DELIVERY_AGENT';
+        $restrict = $user->isActive();
+        $label = $agent ? ($restrict ? 'Deactivate' : 'Activate') : ($restrict ? 'Ban' : 'Unban');
+        $modalId = 'account-access-'.$user->id;
+    @endphp
+    @if ($dialog)
+        <x-modal :id="$modalId" :title="$label.' Account'" :description="$label.' '.$user->full_name.'?'">
+            <p>{{ $restrict ? 'This ends existing sessions and blocks sign-in.' : 'This restores account access.' }}</p>
+            <form method="POST" action="{{ route('admin.users.status', $user) }}" class="admin-user-modal-actions" data-modal-form>
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="{{ $restrict ? ($agent ? 'SUSPENDED' : 'BANNED') : 'ACTIVE' }}">
+                @include('admin.users._status-list-filters')
+                <x-button type="submit" data-modal-submit>{{ $label }}</x-button>
+                <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
+            </form>
+        </x-modal>
+    @else
+        <button type="button" class="admin-table-action {{ $restrict ? 'admin-user-row-actions__deactivate' : '' }}" data-dialog-open="{{ $modalId }}" title="{{ $label }} account" aria-label="{{ $label }} {{ $user->full_name }}">
+            <x-admin.icon :name="$restrict ? 'user-minus' : 'user-check'" size="18" />
+        </button>
+    @endif
+@endif

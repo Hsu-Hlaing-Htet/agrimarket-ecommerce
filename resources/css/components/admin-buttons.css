@@ -1,4 +1,4 @@
-.admin-body .button {
+:is(.admin-body, .customer-storefront) .button {
     min-height: 40px;
     gap: 8px;
     padding: 9px 14px;
@@ -8,11 +8,11 @@
     transform: none;
 }
 
-.admin-body .button:hover {
+:is(.admin-body, .customer-storefront) .button:hover {
     transform: none;
 }
 
-.admin-body .button--quiet {
+:is(.admin-body, .customer-storefront) .button--quiet {
     background: var(--surface);
 }
 
@@ -31,7 +31,7 @@
     color: var(--on-action);
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary {
     border-color: var(--admin-primary-button-border);
     background: var(--admin-primary-button-bg);
     color: var(--admin-primary-button-text);
@@ -39,38 +39,38 @@
     transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:hover {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary:hover {
     border-color: var(--action-hover);
     background: var(--admin-primary-button-hover);
     color: var(--admin-primary-button-text);
     box-shadow: 0 0 0 3px var(--admin-primary-glow-hover);
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:active {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary:active {
     transform: translateY(1px);
     box-shadow: 0 0 0 2px var(--admin-primary-glow);
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--primary:focus-visible {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
     box-shadow: 0 0 0 2px var(--admin-primary-glow-focus);
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--quiet {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--quiet {
     border-color: var(--admin-interactive-border);
     background: var(--surface);
     color: var(--text);
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button--quiet:hover {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--quiet:hover {
     border-color: var(--border);
     background: var(--admin-hover-surface);
 }
 
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button:disabled,
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button[aria-disabled='true'],
-:root[data-app-shell='admin']:not([data-theme='dark']) .admin-body .button[aria-busy='true'] {
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button:disabled,
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button[aria-disabled='true'],
+:root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button[aria-busy='true'] {
     border-color: var(--border);
     background: var(--surface-muted);
     color: var(--text-disabled);
@@ -80,7 +80,7 @@
     transform: none;
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary {
     border-color: var(--admin-primary-button-border);
     background: var(--admin-primary-button-bg);
     color: var(--admin-primary-button-text);
@@ -88,38 +88,38 @@
     transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary:hover {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary:hover {
     border-color: var(--action-hover);
     background: var(--admin-primary-button-hover);
     color: var(--admin-primary-button-text);
     box-shadow: 0 0 0 1px var(--admin-primary-glow-hover), 0 0 16px var(--admin-primary-glow-hover);
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary:active {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary:active {
     transform: translateY(1px);
     box-shadow: 0 0 0 1px var(--admin-primary-glow), 0 0 7px var(--admin-primary-glow);
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--primary:focus-visible {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
     box-shadow: 0 0 0 1px var(--admin-primary-glow-focus), 0 0 14px var(--admin-primary-glow-focus);
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--quiet {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--quiet {
     border-color: var(--admin-interactive-border);
     background: var(--surface-muted);
     color: var(--text);
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button--quiet:hover {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--quiet:hover {
     border-color: var(--border);
     background: var(--admin-hover-surface);
 }
 
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button:disabled,
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button[aria-disabled='true'],
-:root[data-app-shell='admin'][data-theme='dark'] .admin-body .button[aria-busy='true'] {
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button:disabled,
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button[aria-disabled='true'],
+:root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button[aria-busy='true'] {
     border-color: var(--border);
     background: var(--surface-muted);
     color: var(--text-disabled);

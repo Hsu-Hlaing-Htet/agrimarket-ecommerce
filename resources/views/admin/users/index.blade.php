@@ -38,8 +38,8 @@
             :selectable="false"
         >
             <x-slot:toolbar>
-                <form class="admin-user-toolbar" method="GET" action="{{ route('admin.users.index') }}" aria-label="Search and filter users" data-table-filter-form>
-                    <div class="admin-user-toolbar__search">
+                <form class="admin-table-toolbar" method="GET" action="{{ route('admin.users.index') }}" aria-label="Search and filter users" data-table-filter-form>
+                    <div class="admin-table-toolbar__search">
                         <label class="sr-only" for="user-search">Search users</label>
                         <div class="admin-search-field">
                             <x-admin.icon name="search" size="18" />
@@ -47,7 +47,7 @@
                         </div>
                     </div>
 
-                    <div class="admin-user-toolbar__actions">
+                    <div class="admin-table-toolbar__actions">
                         @if (! $roleSpecificView)
                             <x-admin.dropdown-select
                                 id="user-role"
@@ -70,27 +70,26 @@
                             :options="[
                                 ['value' => '', 'label' => 'All statuses'],
                                 ['value' => \App\Models\User::STATUS_ACTIVE, 'label' => 'Active'],
-                                ['value' => \App\Models\User::STATUS_SUSPENDED, 'label' => 'Suspended'],
+                                ...($roleSpecificRole === 'CUSTOMER' ? [] : [['value' => 'SUSPENDED', 'label' => 'Deactivated']]),
+                                ...($roleSpecificRole === 'DELIVERY_AGENT' ? [] : [['value' => 'BANNED', 'label' => 'Banned']]),
                             ]"
                         />
-                        <x-button type="submit" variant="quiet">
-                            <x-admin.icon name="filter" size="16" /> Filter
+                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters">
+                            <x-admin.icon name="filter" size="18" />
                         </x-button>
-                        <a
-                            class="admin-clear-filter"
-                            href="{{ route('admin.users.index') }}"
+                        <x-button
+                            variant="quiet"
+                            class="admin-toolbar-icon"
+                            title="Reset filters"
+                            aria-label="Reset filters"
+                            :href="route('admin.users.index')"
                             data-table-clear-filters
-                            @if (($filters['search'] ?? '') === '' && ($filters['status'] ?? '') === '' && ($roleSpecificView || ($filters['role'] ?? '') === '')) hidden @endif
-                        >Clear</a>
+                        ><x-admin.icon name="refresh" size="18" /></x-button>
                     </div>
                 </form>
             </x-slot:toolbar>
 
-            <x-slot:pagination>
-                @if ($users->total() > 0)
-                    <div class="admin-pagination">{{ $users->links() }}</div>
-                @endif
-            </x-slot:pagination>
+            <x-slot:pagination>@if ($users->total() > 0) {{ $users->links() }} @endif</x-slot:pagination>
 
             @if ($users->isEmpty())
                 <div class="admin-table-empty">
@@ -131,7 +130,6 @@
                             @php
                                 $fullName = $user->full_name;
                                 $updatedAt = $user->updated_at->copy()->setTimezone(config('app.timezone'));
-                                $deactivateModalId = 'user-deactivate-'.$user->id;
                             @endphp
                             <tr data-user-detail-row>
                                 <td class="admin-data-table__row-number" data-table-row-number>{{ $users->firstItem() + $loop->index }}</td>
@@ -151,26 +149,7 @@
                                                 <x-admin.icon name="edit" size="18" />
                                             </a>
                                         @endif
-                                        @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
-                                            <button class="admin-table-action admin-user-row-actions__deactivate" type="button" data-dialog-open="{{ $deactivateModalId }}" aria-label="Deactivate {{ $fullName }}" title="Deactivate account">
-                                                <x-admin.icon name="user-minus" size="18" />
-                                            </button>
-                                        @else
-                                            <form method="POST" action="{{ route('admin.users.status', $user) }}" data-modal-form>
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="{{ \App\Models\User::STATUS_ACTIVE }}">
-                                                <input type="hidden" name="search_filter" value="{{ $filters['search'] ?? '' }}">
-                                                <input type="hidden" name="role_filter" value="{{ $filters['role'] ?? '' }}">
-                                                @if ($roleSpecificView)
-                                                    <input type="hidden" name="role_view_filter" value="1">
-                                                @endif
-                                                <input type="hidden" name="status_filter" value="{{ $filters['status'] ?? '' }}">
-                                                <button class="admin-table-action" type="submit" aria-label="Activate {{ $fullName }}" title="Activate account" data-modal-submit>
-                                                    <x-admin.icon name="user-check" size="18" />
-                                                </button>
-                                            </form>
-                                        @endif
+                                        @include('admin.users._access', ['dialog' => false])
                                     </div>
                                 </td>
                             </tr>
@@ -180,34 +159,7 @@
             @endif
 
             @foreach ($users as $user)
-                @php($fullName = $user->full_name)
-                @if ($user->account_status === \App\Models\User::STATUS_ACTIVE)
-                    <x-modal
-                        :id="'user-deactivate-'.$user->id"
-                        title="Deactivate Account"
-                        :description="'Suspend access for '.$fullName.'.'"
-                    >
-                        <div class="admin-user-confirmation">
-                            <span class="toast__icon admin-user-confirmation__icon" aria-hidden="true"><x-toast-icon variant="warning" /></span>
-                            <p>This account will remain in the system and can be reactivated later. The user will be signed out on their next protected request.</p>
-                        </div>
-                        <form method="POST" action="{{ route('admin.users.status', $user) }}" class="admin-user-modal-actions" data-modal-form>
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="{{ \App\Models\User::STATUS_SUSPENDED }}">
-                            <input type="hidden" name="search_filter" value="{{ $filters['search'] ?? '' }}">
-                            <input type="hidden" name="role_filter" value="{{ $filters['role'] ?? '' }}">
-                            @if ($roleSpecificView)
-                                <input type="hidden" name="role_view_filter" value="1">
-                            @endif
-                            <input type="hidden" name="status_filter" value="{{ $filters['status'] ?? '' }}">
-                            <x-button type="submit" data-modal-submit data-modal-loading-text="Deactivating...">
-                                <span data-modal-submit-label>Deactivate</span>
-                            </x-button>
-                            <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
-                        </form>
-                    </x-modal>
-                @endif
+                @include('admin.users._access', ['dialog' => true, 'list' => $filters])
             @endforeach
         </x-admin.data-table>
     </section>

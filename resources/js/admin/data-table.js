@@ -126,8 +126,34 @@ export const initializeAdminDataTables = (root = document) => {
                 const heading = button.closest('th');
                 if (!heading) return;
 
-                const columnIndex = heading.cellIndex;
                 const direction = button.dataset.sortDirection === 'asc' ? 'desc' : 'asc';
+
+                if (table.hasAttribute('data-server-sort')) {
+                    const form = container.querySelector('[data-table-filter-form]');
+                    const sortField = form?.querySelector('[data-table-sort-field]');
+                    const directionField = form?.querySelector('[data-table-direction-field]');
+                    if (!(form instanceof HTMLFormElement) || !(sortField instanceof HTMLInputElement) || !(directionField instanceof HTMLInputElement)) return;
+
+                    sortButtons.forEach((otherButton) => {
+                        const otherHeading = otherButton.closest('th');
+                        otherButton.dataset.sortDirection = '';
+                        otherHeading?.setAttribute('aria-sort', 'none');
+                    });
+
+                    button.dataset.sortDirection = direction;
+                    heading.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : 'descending');
+                    sortField.value = button.dataset.tableSort ?? '';
+                    directionField.value = direction;
+                    form.requestSubmit();
+
+                    if (sortStatus) {
+                        const label = button.querySelector('span')?.textContent?.trim() ?? 'column';
+                        sortStatus.textContent = `Sorted all results by ${label} in ${direction === 'asc' ? 'ascending' : 'descending'} order.`;
+                    }
+                    return;
+                }
+
+                const columnIndex = heading.cellIndex;
                 const multiplier = direction === 'asc' ? 1 : -1;
                 const type = heading.dataset.sortType;
 
@@ -307,10 +333,13 @@ export const initializeAdminDataTables = (root = document) => {
             const handle = heading.querySelector('[data-column-resizer]');
             if (!(handle instanceof HTMLElement)) return;
 
+            handle.addEventListener('click', (event) => event.stopPropagation());
+
             handle.addEventListener('pointerdown', (event) => {
                 if (!event.isPrimary || event.button !== 0) return;
 
                 event.preventDefault();
+                event.stopPropagation();
                 const columnIndex = heading.cellIndex;
                 const pointerId = event.pointerId;
                 const startX = event.clientX;

@@ -11,4 +11,6 @@
 @import './pages/admin-dashboard.css';
 @import './pages/admin-categories.css';
 @import './pages/admin-users.css';
+@import './pages/admin-orders.css';
+@import './pages/admin-products.css';
 @import './layouts/admin-responsive.css';

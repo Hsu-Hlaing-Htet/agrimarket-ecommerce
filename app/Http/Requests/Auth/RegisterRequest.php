@@ -24,7 +24,7 @@ class RegisterRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['nullable', 'string', 'max:120'],
             'gender' => ['nullable', Rule::in(['MALE', 'FEMALE', 'OTHER'])],
@@ -35,5 +35,9 @@ class RegisterRequest extends FormRequest
             'role' => ['required', Rule::in(['CUSTOMER', 'FARMER'])],
             'password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()],
         ];
+
+        return $this->input('role') === 'FARMER'
+            ? array_merge($rules, \App\Support\FarmerRegistration::rules($this->input('farm.state_region')))
+            : $rules;
     }
 }

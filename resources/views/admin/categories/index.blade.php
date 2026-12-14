@@ -22,8 +22,8 @@
             :selectable="false"
         >
             <x-slot:toolbar>
-                <form class="admin-category-toolbar-form" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories" data-table-filter-form>
-                    <div class="admin-category-toolbar-form__search">
+                <form class="admin-table-toolbar" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories" data-table-filter-form>
+                    <div class="admin-table-toolbar__search">
                         <label class="sr-only" for="category-search">Search categories</label>
                         <div class="admin-search-field">
                             <x-admin.icon name="search" size="18" />
@@ -31,7 +31,7 @@
                         </div>
                     </div>
 
-                    <div class="admin-category-toolbar-form__actions">
+                    <div class="admin-table-toolbar__actions">
                         <x-admin.dropdown-select
                             id="category-status"
                             name="status"
@@ -44,8 +44,8 @@
                             ]"
                         />
 
-                        <x-button type="submit" variant="quiet">
-                            <x-admin.icon name="filter" size="16" /> Filter
+                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters">
+                            <x-admin.icon name="filter" size="18" />
                         </x-button>
                         <x-button
                             type="button"
@@ -58,21 +58,19 @@
                         </x-button>
                         <span class="sr-only" id="category-export-note">Export is disabled because an export workflow has not been implemented.</span>
 
-                        <a
-                            class="admin-clear-filter"
-                            href="{{ route('admin.categories.index') }}"
+                        <x-button
+                            variant="quiet"
+                            class="admin-toolbar-icon"
+                            title="Reset filters"
+                            aria-label="Reset filters"
+                            :href="route('admin.categories.index')"
                             data-table-clear-filters
-                            @if (($filters['search'] ?? '') === '' && ($filters['status'] ?? '') === '') hidden @endif
-                        >Clear</a>
+                        ><x-admin.icon name="refresh" size="18" /></x-button>
                     </div>
                 </form>
             </x-slot:toolbar>
 
-            <x-slot:pagination>
-                @if ($categories->total() > 0)
-                    <div class="admin-pagination">{{ $categories->links() }}</div>
-                @endif
-            </x-slot:pagination>
+            <x-slot:pagination>@if ($categories->total() > 0) {{ $categories->links() }} @endif</x-slot:pagination>
 
             @if ($categories->isEmpty())
                 <div class="admin-table-empty">

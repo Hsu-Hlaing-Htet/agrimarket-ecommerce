@@ -53,6 +53,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/account', [AccountController::class, 'show'])->name('account.show');
     Route::get('/account/profile', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/account/profile', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/account/kyc-documents/{submission}/{kind}', [AccountController::class, 'document'])->name('account.kyc-document');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('/customer', [PortalController::class, 'show'])->middleware('role:CUSTOMER')->name('portal.customer');
@@ -60,7 +61,48 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/admin', [PortalController::class, 'show'])->middleware('role:ADMIN')->name('portal.admin');
     Route::get('/delivery-agent', [PortalController::class, 'show'])->middleware('role:DELIVERY_AGENT')->name('portal.delivery-agent');
 
+    Route::middleware('role:CUSTOMER')->prefix('cart')->name('customer.cart.')->group(function (): void {
+        Route::get('/', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('index');
+        Route::post('/products/{product}', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('store');
+        Route::patch('/items/{cartItem}', [\App\Http\Controllers\Customer\CartController::class, 'update'])->name('update');
+        Route::delete('/items/{cartItem}', [\App\Http\Controllers\Customer\CartController::class, 'destroy'])->name('destroy');
+    });
+    Route::middleware('role:CUSTOMER')->prefix('checkout')->name('customer.checkout.')->group(function (): void {
+        Route::get('/{farmer}', [\App\Http\Controllers\Customer\CheckoutController::class, 'create'])->name('create');
+        Route::post('/{farmer}', [\App\Http\Controllers\Customer\CheckoutController::class, 'store'])->middleware('throttle:6,1')->name('store');
+    });
+    Route::get('/orders', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->middleware('role:CUSTOMER')->name('customer.orders.index');
+    Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware('role:CUSTOMER')->name('customer.orders.show');
+
+    Route::middleware('role:FARMER')->group(function (): void {
+        Route::get('farmer/orders', [\App\Http\Controllers\Farmer\OrderController::class, 'index'])->name('farmer.orders.index');
+        Route::get('farmer/orders/{order}', [\App\Http\Controllers\Farmer\OrderController::class, 'show'])->name('farmer.orders.show');
+        Route::patch('farmer/orders/{order}/{action}', [\App\Http\Controllers\Farmer\OrderController::class, 'transition'])->whereIn('action', ['accept', 'reject', 'preparing', 'ready'])->middleware('throttle:30,1')->name('farmer.orders.transition');
+        Route::get('farmer/inventory', [\App\Http\Controllers\Farmer\InventoryController::class, 'index'])->name('farmer.inventory.index');
+        Route::post('farmer/inventory/{product}/adjust', [\App\Http\Controllers\Farmer\InventoryController::class, 'adjust'])->name('farmer.inventory.adjust');
+        Route::patch('farmer/products/{product}/status', [\App\Http\Controllers\Farmer\ProductController::class, 'status'])->name('farmer.products.status');
+        Route::resource('farmer/products', \App\Http\Controllers\Farmer\ProductController::class)->names('farmer.products');
+        Route::get('/farmer/application', [\App\Http\Controllers\Farmer\ApplicationController::class, 'edit'])->name('farmer.application.edit');
+        Route::post('/farmer/application', [\App\Http\Controllers\Farmer\ApplicationController::class, 'store'])->middleware('throttle:6,1')->name('farmer.application.store');
+    });
+
+    Route::middleware('role:DELIVERY_AGENT')->prefix('delivery-agent')->name('delivery-agent.')->group(function (): void {
+        Route::patch('availability', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'availability'])->name('availability');
+        Route::get('assignments', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'index'])->name('assignments.index');
+        Route::patch('assignments/{assignment}/{action}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'respond'])->whereIn('action', ['accept','reject'])->middleware('throttle:30,1')->name('assignments.respond');
+    });
+
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
+        Route::get('products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show'])->name('products.show');
+        Route::get('orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
+        Route::get('orders/{order}/eligible-delivery-agents', [\App\Http\Controllers\Admin\OrderController::class, 'eligibleAgents'])->name('orders.eligible-agents');
+        Route::post('orders/{order}/delivery-assignment', [\App\Http\Controllers\Admin\OrderController::class, 'assign'])->middleware('throttle:30,1')->name('orders.assign');
+        Route::get('farmers', [\App\Http\Controllers\Admin\FarmerController::class, 'index'])->name('farmers.index');
+        Route::get('farmers/{farmer}', [\App\Http\Controllers\Admin\FarmerController::class, 'show'])->name('farmers.show');
+        Route::patch('farmers/{farmer}', [\App\Http\Controllers\Admin\FarmerController::class, 'update'])->name('farmers.update');
+        Route::get('farmers/{farmer}/documents/{submission}/{kind}', [\App\Http\Controllers\Admin\FarmerController::class, 'document'])->name('farmers.document');
         Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
         Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');

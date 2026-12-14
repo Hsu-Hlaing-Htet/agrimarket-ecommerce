@@ -1,0 +1,58 @@
+@extends('layouts.app', ['title' => 'Checkout · AgriMarket'])
+
+@section('content')
+<div class="page-shell cart-page checkout-page">
+    <header class="cart-page__heading">
+        <span class="cart-page__heading-icon"><x-admin.icon name="order" size="22" /></span>
+        <div><h1>Checkout</h1><p>Review this farmer's items and your registered delivery details.</p></div>
+    </header>
+    <x-form-errors />
+    <ol class="checkout-steps" aria-label="Checkout progress" data-checkout-steps>
+        <li class="is-current" data-checkout-step="review"><span>1</span><strong>Order Review</strong></li>
+        <li data-checkout-step="payment"><span>2</span><strong>Payment</strong></li>
+        <li data-checkout-step="confirmation"><span>3</span><strong>Confirmation</strong></li>
+    </ol>
+    <form method="POST" action="{{ route('customer.checkout.store', $farmer) }}" data-checkout-form>
+        @csrf
+        <input type="hidden" name="checkout_token" value="{{ $token }}">
+        <input type="hidden" name="quote_signature" value="{{ $quote['signature'] }}">
+        <div class="cart-layout checkout-layout">
+            <div class="cart-layout__items">
+                <div class="checkout-panel" data-checkout-panel="review">
+                <section class="cart-group" aria-labelledby="checkout-farmer">
+                    <header class="cart-group__header"><div class="cart-group__farmer"><x-portal.avatar :user="$farmer" /><div><h2 id="checkout-farmer">{{ $farmer->full_name }}</h2><span>Farmer · {{ count($quote['lines']) }} products</span></div></div></header>
+                    <div class="cart-group__lines">
+                        @foreach ($quote['lines'] as $line)
+                            @php
+                                $product = $line['product'];
+                                $image = $product->images->firstWhere('is_main', true) ?? $product->images->first();
+                            @endphp
+                            <article class="cart-line">
+                                <div class="cart-line__product">
+                                    @if ($image)<img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="" loading="lazy">@else<div class="cart-line__placeholder"><x-admin.icon name="product" size="24" /></div>@endif
+                                    <div class="cart-line__description"><h3>{{ $product->name }}</h3><p>{{ $product->category?->name ?? 'Category' }}</p><span>{{ number_format((int) $line['price']) }} MMK/kg · {{ rtrim(rtrim($line['quantity'], '0'), '.') }} kg</span></div>
+                                </div>
+                                <strong class="checkout-line__subtotal">{{ number_format((int) $line['subtotal']) }} MMK</strong>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+                <section class="checkout-section" aria-labelledby="delivery-details"><h2 id="delivery-details">Delivery details</h2><div class="checkout-section__grid"><div><span>Registered address</span><strong>{{ auth()->user()->address }}</strong><small>{{ auth()->user()->township }}, Yangon</small></div><div><span>Contact</span><strong>{{ auth()->user()->full_name }}</strong><small>{{ auth()->user()->phone }}</small></div></div><a href="{{ route('account.edit') }}">Edit registered address</a></section>
+                </div>
+                <div class="checkout-panel" data-checkout-panel="payment" hidden>
+                    <section class="checkout-section" aria-labelledby="payment-method"><h2 id="payment-method">Payment method</h2><div class="checkout-payment-options"><label><input type="radio" name="payment_method" value="COD" @checked(old('payment_method', 'COD') === 'COD')><span><strong>Cash on Delivery</strong><small>Pay after receiving your goods.</small></span></label><label><input type="radio" name="payment_method" value="MOCK_ONLINE" @checked(old('payment_method') === 'MOCK_ONLINE')><span><strong>Mock Online Payment</strong><small>Demo payment is processed after farmer acceptance.</small></span></label></div></section>
+                </div>
+            </div>
+            <aside class="cart-summary checkout-summary" aria-label="Order summary">
+                <h2>Order summary</h2>
+                <div class="cart-summary__farmer"><span>Product subtotal</span><strong>{{ number_format((int) $quote['subtotal']) }} MMK</strong></div>
+                <div class="cart-summary__farmer"><span>Delivery fee</span><strong>{{ number_format((int) $quote['fee']) }} MMK</strong></div>
+                <div class="cart-summary__total"><span>Total payable</span><strong>{{ number_format((int) $quote['total']) }} MMK</strong></div>
+                <div class="checkout-summary__review-actions" data-checkout-summary-actions="review"><a class="button button--quiet" href="{{ route('customer.cart.index') }}">Back</a><button class="button button--primary" type="button" data-checkout-continue>Continue</button></div>
+                <div class="checkout-summary__payment-actions" data-checkout-summary-actions="payment" hidden><button class="button button--quiet" type="button" data-checkout-back>Back</button><button class="button button--primary checkout-summary__submit" type="submit">Place order</button></div>
+                <p>One order and one payment for this farmer.</p>
+            </aside>
+        </div>
+    </form>
+</div>
+@endsection

@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\DeliveryAssignment;
+use App\Models\Order;
+use App\Models\User;
+use App\Services\DeliveryAssignmentService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', Rule::in(['PENDING','CONFIRMED','PACKING','READY_FOR_PICKUP','ASSIGNED','PICKED_UP','IN_TRANSIT','DELIVERED','REJECTED','CANCELLED','DELIVERY_FAILED'])],
+            'sort' => ['nullable', Rule::in(['number','customer','farmer','total','payment','status','date'])],
+            'direction' => ['nullable', Rule::in(['asc','desc'])],
+            'per_page' => ['nullable', 'integer', Rule::in([15,30,50])],
+        ]);
+        $columns = ['number'=>'id','customer'=>'customer_name','farmer'=>'farmer_name','total'=>'total_mmk','payment'=>'payment_method','status'=>'status','date'=>'created_at'];
+        $sort = $filters['sort'] ?? 'number';
+        $direction = $filters['direction'] ?? 'desc';
+        $perPage = (int) ($filters['per_page'] ?? 15);
+        $hasFilters = filled($filters['search'] ?? null) || filled($filters['status'] ?? null);
+        $orders = Order::query()->with(['farmer','payment','items'])->withCount('items')
+            ->when($filters['search'] ?? null, function ($query, string $term): void {
+                $id = preg_replace('/^#+\s*/', '', trim($term));
+                $query->where(function ($search) use ($term, $id): void {
+                    if ($id !== '') $search->where('id', 'like', '%'.$id.'%');
+                    $search->orWhere('customer_name','like','%'.$term.'%')->orWhere('customer_phone','like','%'.$term.'%')
+                        ->orWhere('farmer_name','like','%'.$term.'%')->orWhereHas('items', fn ($items) => $items->where('product_name','like','%'.$term.'%'));
+                });
+            })->when($filters['status'] ?? null, fn ($query,$status) => $query->where('status',$status))
+            ->orderBy($columns[$sort],$direction)->when($columns[$sort] !== 'id', fn ($query) => $query->orderBy('id',$direction))
+            ->paginate($perPage)->withQueryString();
+
+        return view('admin.orders.index', compact('orders','filters','sort','direction','hasFilters'));
+    }
+
+    public function show(Request $request, Order $order): View
+    {
+        $order->load(['customer','farmer','items.product.images','payment','deliveryAssignments.agent','deliveryAssignments.offeredByAdmin']);
+        $selectedAgent = $order->status === 'READY_FOR_PICKUP' && $request->old('agent_id')
+            ? $this->eligibleAgentsQuery()->whereKey($request->old('agent_id'))->first()
+            : null;
+        $agentOptions = $selectedAgent ? [[
+            'value' => (string) $selectedAgent->id,
+            'label' => $selectedAgent->full_name,
+            'initials' => $this->initials($selectedAgent),
+        ]] : [];
+
+        return view('admin.orders.show', compact('order','selectedAgent','agentOptions'));
+    }
+
+    public function eligibleAgents(Request $request, Order $order)
+    {
+        abort_unless($order->status === 'READY_FOR_PICKUP', 409);
+        $filters = $request->validate(['search' => ['nullable','string','max:100']]);
+        $term = trim($filters['search'] ?? '');
+        $agents = $this->eligibleAgentsQuery()->when($term !== '', function ($query) use ($term): void {
+            $like = '%'.addcslashes($term, '\\%_').'%';
+            $query->where(function ($matches) use ($like): void {
+                $matches->where('first_name', 'like', $like)
+                    ->orWhere('last_name', 'like', $like)
+                    ->orWhereRaw("CONCAT(first_name, ' ', COALESCE(last_name, '')) LIKE ?", [$like]);
+            });
+        })->limit(30)->get(['id','first_name','last_name']);
+
+        return response()->json(['options' => $agents->map(fn (User $agent) => [
+            'value' => (string) $agent->id,
+            'label' => $agent->full_name,
+            'initials' => $this->initials($agent),
+            'avatar_url' => null,
+        ])])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function eligibleAgentsQuery()
+    {
+        return User::query()->where('role', User::ROLE_DELIVERY_AGENT)
+            ->where('account_status', User::STATUS_ACTIVE)
+            ->where('is_online', true)
+            ->whereDoesntHave('deliveryAssignments', fn ($query) => $query->whereIn('status', ['PENDING','ACCEPTED']))
+            ->orderBy('first_name')->orderBy('last_name');
+    }
+
+    private function initials(User $agent): string
+    {
+        return mb_strtoupper(mb_substr($agent->first_name, 0, 1).mb_substr($agent->last_name ?? '', 0, 1));
+    }
+
+    public function assign(Request $request, Order $order, DeliveryAssignmentService $service): RedirectResponse
+    {
+        $data = $request->validate(['agent_id' => ['required','integer',Rule::exists('users','id')->where('role',User::ROLE_DELIVERY_AGENT)]]);
+        $service->offer($request->user(), $order, (int) $data['agent_id']);
+        return back()->with('success','Delivery offer sent. The agent has five minutes to respond.');
+    }
+}

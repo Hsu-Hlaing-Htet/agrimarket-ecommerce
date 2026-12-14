@@ -18,7 +18,7 @@ class PortalController extends Controller
 
         $portal = self::dataFor($user);
 
-        return view('portals.show', [
+        return view($user->hasRole(User::ROLE_FARMER) ? 'portals.farmer' : 'portals.show', [
             'portal' => $portal,
             'user' => $user,
         ]);
@@ -41,8 +41,8 @@ class PortalController extends Controller
                 'key' => 'farmer',
                 'title' => 'Farmer Portal',
                 'greeting' => 'Your farm workspace',
-                'description' => 'KYC review, selling permission, products and order tools will appear as their workflows are implemented.',
-                'items' => ['KYC Verification', 'My Products', 'Add Product', 'Inventory Management', 'Order Management', 'Order Details', 'Sales Reports', 'Notifications', 'My Profile'],
+                'description' => 'Manage your farm application and review status. Product and order tools will appear as their workflows are implemented.',
+                'items' => ['Products', 'Inventory', 'Orders', 'Sales Reports'],
                 'next' => 'Review your account',
                 'next_url' => route('account.show'),
                 'mobile_first' => false,
@@ -62,7 +62,7 @@ class PortalController extends Controller
                 'title' => 'Delivery Agent Portal',
                 'greeting' => 'Your delivery workspace',
                 'description' => 'This mobile-first portal foundation does not yet offer delivery actions or GPS tracking.',
-                'items' => ['Online / Offline Availability', 'Incoming Assignments', 'Active Delivery', 'Pickup Information', 'Delivery Information', 'Live GPS Tracking', 'Delivery History', 'Notifications', 'My Profile'],
+                'items' => ['Incoming Assignments', 'Active Delivery', 'Pickup Information', 'Delivery Information', 'Live GPS Tracking', 'Delivery History', 'Notifications', 'My Profile'],
                 'next' => 'Review your account',
                 'next_url' => route('account.show'),
                 'mobile_first' => true,
