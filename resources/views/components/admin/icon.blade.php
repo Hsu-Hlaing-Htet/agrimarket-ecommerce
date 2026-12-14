@@ -83,6 +83,21 @@
         @case('check')
             <path d="m5 12 4 4L19 6"/>
             @break
+        @case('heart')
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>
+            @break
+        @case('cart')
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M2 3h2l2.4 12.5a2 2 0 0 0 2 1.5h10.2a2 2 0 0 0 2-1.6L22 7H5"/>
+            @break
+        @case('trash')
+            <path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+            @break
+        @case('help')
+            <circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 0 1 4.6 1.3c0 1.7-2.3 2.2-2.3 3.7M12 17h.01"/>
+            @break
+        @case('logout')
+            <path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+            @break
         @case('user-check')
         @case('user-minus')
             <circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2"/>

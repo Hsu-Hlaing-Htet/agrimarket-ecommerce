@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\View\View;
+use App\Models\Product;
+use Illuminate\Support\Facades\Schema;
 
 class PublicPageController extends Controller
 {
@@ -13,7 +15,13 @@ class PublicPageController extends Controller
 
     public function marketplace(): View
     {
-        return view('public.marketplace');
+        $products = Schema::hasTable('products') && Schema::hasTable('kyc_submissions')
+            ? Product::purchasable()->with(['category', 'farmer', 'images'])->latest('id')->paginate(12)
+            : null;
+
+        $cartReady = Schema::hasTable('cart_items');
+
+        return view('public.marketplace', compact('products', 'cartReady'));
     }
 
     public function productDetails(string $slug): View

@@ -18,25 +18,34 @@
             </div>
         </form>
     </x-slot:toolbar>
-    <x-slot:pagination>{{ $farmers->links() }}</x-slot:pagination>
+    <x-slot:pagination>@if ($farmers->total() > 0) {{ $farmers->links() }} @endif</x-slot:pagination>
     @if ($farmers->isEmpty())
         <div class="admin-table-empty"><x-empty-state title="No matching farmers" message="Try another search or filter. Applications appear here after submission." /></div>
     @else
-        <table class="ui-table admin-data-table__table admin-user-table" data-data-table-grid>
+        <table class="ui-table admin-data-table__table admin-user-table" data-data-table-grid data-row-number-start="{{ $farmers->firstItem() ?? 1 }}">
             <thead><tr>
-                @foreach (['No.', 'Full Name', 'Email', 'Phone Number', 'Farm Name', $tab === 'verified' ? 'Account Status' : 'Registration Date', $tab === 'verified' ? 'Approved Date' : 'Application Status'] as $heading)
-                    <th scope="col" data-min-width="{{ in_array($heading, ['Email', 'Farm Name', 'Full Name']) ? 160 : 100 }}">{{ $heading }}</th>
-                @endforeach
+                <x-admin.table-heading label="No." column="row-number" :sortable="false" :resizable="false" min-width="64" />
+                <x-admin.table-heading label="Full Name" column="name" min-width="160" />
+                <x-admin.table-heading label="Email" column="email" min-width="190" />
+                <x-admin.table-heading label="Phone Number" column="phone" min-width="130" />
+                <x-admin.table-heading label="Farm Name" column="farm" min-width="160" />
+                @if ($tab === 'verified')
+                    <x-admin.table-heading label="Account Status" column="status" min-width="130" />
+                    <x-admin.table-heading label="Approved Date" column="date" type="number" min-width="130" />
+                @else
+                    <x-admin.table-heading label="Registration Date" column="date" type="number" min-width="150" />
+                    <x-admin.table-heading label="Application Status" column="status" min-width="150" />
+                @endif
             </tr></thead>
             <tbody>
             @foreach ($farmers as $farmer)
                 @php($detailUrl = route('admin.farmers.show', array_merge(['farmer' => $farmer], request()->only(['tab', 'search', 'status', 'page']))))
                 <tr data-farmer-row tabindex="0" aria-label="View {{ $farmer->full_name }}">
-                    <td>{{ $farmers->firstItem() + $loop->index }}</td><td><a href="{{ $detailUrl }}" data-farmer-link>{{ $farmer->full_name }}</a></td><td>{{ $farmer->email }}</td><td>{{ $farmer->phone ?: '—' }}</td><td>{{ $farmer->farmerProfile?->farm_name ?? '—' }}</td>
+                    <td class="admin-data-table__row-number" data-table-row-number>{{ $farmers->firstItem() + $loop->index }}</td><td data-sort-value="{{ $farmer->full_name }}"><a href="{{ $detailUrl }}" data-farmer-link>{{ $farmer->full_name }}</a></td><td>{{ $farmer->email }}</td><td>{{ $farmer->phone ?: '—' }}</td><td>{{ $farmer->farmerProfile?->farm_name ?? '—' }}</td>
                     @if ($tab === 'verified')
-                        <td><x-admin.status-badge :status="$farmer->account_status" /></td><td>{{ $farmer->latestKycSubmission->reviewed_at?->format('d/m/y') ?? '—' }}</td>
+                        <td data-sort-value="{{ $farmer->account_status }}"><x-admin.status-badge :status="$farmer->account_status" /></td><td data-sort-value="{{ $farmer->latestKycSubmission->reviewed_at?->getTimestamp() ?? 0 }}">{{ $farmer->latestKycSubmission->reviewed_at?->format('d/m/y') ?? '—' }}</td>
                     @else
-                        <td>{{ $farmer->created_at->format('d/m/y') }}</td><td><x-admin.status-badge :status="$farmer->latestKycSubmission->status" /></td>
+                        <td data-sort-value="{{ $farmer->created_at->getTimestamp() }}">{{ $farmer->created_at->format('d/m/y') }}</td><td data-sort-value="{{ $farmer->latestKycSubmission->status }}"><x-admin.status-badge :status="$farmer->latestKycSubmission->status" /></td>
                     @endif
                 </tr>
             @endforeach

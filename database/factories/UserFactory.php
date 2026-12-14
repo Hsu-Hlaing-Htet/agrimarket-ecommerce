@@ -28,7 +28,7 @@ class UserFactory extends Factory
         return [
             'first_name' => Arr::random(['Aung', 'Thiri', 'Htet', 'Nandar', 'Wai', 'Min']),
             'last_name' => Arr::random(['Kyaw Thu', 'Hlaing Win', 'Phyo Aung', 'May Zin', 'Thet Naing']),
-            'email' => 'synthetic.'.Str::uuid().'@example.test',
+            'email' => 'synthetic.'.Str::uuid().'@gmail.com',
             'phone' => '+959'.random_int(770000000, 779999999),
             'address' => 'No. '.random_int(1, 300).', '.Arr::random(['Thazin', 'Padauk', 'Mingalar', 'Shwe Taung']).' Demo Street, Yangon',
             'township' => 'Kamayut',
@@ -66,7 +66,7 @@ class UserFactory extends Factory
             'address' => 'No. '.(10 + $number).', Thazin Street, Ward '.(1 + $number % 12).', '.$township.', Yangon (synthetic demo)',
             'township' => $township,
             'role' => $role,
-            'account_status' => $role !== User::ROLE_ADMIN && $number % 10 === 0 ? User::STATUS_SUSPENDED : User::STATUS_ACTIVE,
+            'account_status' => $role !== User::ROLE_ADMIN && $number % 10 === 0 ? ($role === User::ROLE_DELIVERY_AGENT ? User::STATUS_SUSPENDED : User::STATUS_BANNED) : User::STATUS_ACTIVE,
             'selling_enabled' => $role === User::ROLE_FARMER ? false : null,
             'is_online' => $role === User::ROLE_DELIVERY_AGENT ? $number % 3 === 0 : null,
             'email_verified_at' => $role !== User::ROLE_ADMIN && $number % 11 === 0 ? null : now()->subDays(180 + $number),
@@ -90,11 +90,6 @@ class UserFactory extends Factory
             'selling_enabled' => false,
             'is_online' => null,
         ]);
-    }
-
-    public function suspendedFarmer(): static
-    {
-        return $this->farmer()->state(fn () => ['account_status' => User::STATUS_SUSPENDED]);
     }
 
     public function bannedFarmer(): static

@@ -7,7 +7,6 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
 
@@ -34,9 +33,9 @@ class NewPasswordController extends Controller
             'password' => ['required', 'confirmed', PasswordRule::min(12)->letters()->numbers()],
         ]);
         $status = Password::reset($data, function ($user, string $password): void {
+            $user->revokeAccess();
             $user->forceFill([
                 'password' => $password,
-                'remember_token' => Str::random(60),
             ])->save();
 
             event(new PasswordReset($user));

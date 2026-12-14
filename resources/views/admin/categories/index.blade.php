@@ -70,11 +70,7 @@
                 </form>
             </x-slot:toolbar>
 
-            <x-slot:pagination>
-                @if ($categories->total() > 0)
-                    <div class="admin-pagination">{{ $categories->links() }}</div>
-                @endif
-            </x-slot:pagination>
+            <x-slot:pagination>@if ($categories->total() > 0) {{ $categories->links() }} @endif</x-slot:pagination>
 
             @if ($categories->isEmpty())
                 <div class="admin-table-empty">

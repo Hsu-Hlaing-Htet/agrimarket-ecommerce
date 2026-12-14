@@ -382,3 +382,15 @@ Run `php artisan migrate` only when new project migrations are added or a databa
 ## Compatibility and Verification Notes
 
 The constraints above come from `composer.json`, `composer.lock`, `package-lock.json`, Laravel's PHP requirements, the database migrations, and `.env.example`. `composer.json` permits PHP 8.3+ within the PHP 8 major line, while Laravel 13 documents support through PHP 8.5; use PHP 8.3–8.5 for the documented supported range. The locked Vite toolchain requires Node 20.19+ or 22.12+. The schema includes MySQL `CHECK` constraints, so use MySQL 8.0.16 or later. These notes describe compatibility requirements, not cross-platform test results. No Windows, macOS, or Linux setup verification is claimed here.
+
+### Farmer registration and Admin review
+
+Farmer registrations now include personal, farm and private verification sections. Existing farmers can submit/resubmit at `/farmer/application`. Admins manage applications at `/admin/farmers`; Verified Farmers is the default tab. Documents are available only through authorized Admin preview routes. Unban leaves an account suspended until explicitly reactivated. Existing accounts are not automatically approved or populated with invented farm data.
+
+For a local development environment, apply pending additive migrations with `php artisan migrate`, then `npm run build`. The Farmer-history migration intentionally refuses rollback because dropping verification/admin history is destructive; use a reviewed forward migration if a schema correction is needed. Keep private storage and the application encryption key backed up together.
+
+Run `php tests/Workflow/farmer-workflow.php` against local MySQL after migrations. This standalone Laravel integration runner uses transactions to roll back synthetic test records and removes temporary uploads. It does not reset the database or require PHPUnit to be installed. It verifies validation, dependent locations, upload constraints, review/resubmission history, transitions, selling eligibility, authorization, private previews, search, filters and pagination. The repository's existing PHPUnit files are preserved; the current Composer installation does not include PHPUnit.
+
+Authenticated Chrome verification covered real registration, rejection, resubmission, approval, suspension, banning, reactivation, unbanning, private previews, blocked sessions/login, keyboard row navigation, state-preserving return links, AJAX tabs/history and 1440/768/390px layouts in light/dark mode. Browser fixtures are temporary and cleaned up after verification. No bulk demo dataset was seeded.
+
+`FarmerSeeder` remains a local-only, log-mail-only, idempotent unverified-account helper. If manually needed, configure `DEMO_FARMER_EMAIL` and `DEMO_FARMER_PASSWORD` in the ignored local environment before `php artisan db:seed --class=FarmerSeeder`. It never invents KYC approval or verification documents. Bulk demo seeding remains a separate task.

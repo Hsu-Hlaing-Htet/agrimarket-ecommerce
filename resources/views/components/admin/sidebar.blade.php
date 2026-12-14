@@ -24,19 +24,10 @@
 
         @if ($isFarmer)
             <x-admin.nav-group id="farmer-workspace" label="Farm Workspace" :active="true">
-                @foreach ($portal['items'] as $item)
-                    @php
-                        $itemIcon = match (true) {
-                            str_contains(strtolower($item), 'kyc') => 'kyc',
-                            str_contains(strtolower($item), 'product'), str_contains(strtolower($item), 'inventory') => 'product',
-                            str_contains(strtolower($item), 'order') => 'order',
-                            str_contains(strtolower($item), 'sales') => 'dashboard',
-                            str_contains(strtolower($item), 'notification') => 'bell',
-                            default => 'users',
-                        };
-                    @endphp
-                    <x-admin.nav-item :label="$item" :icon="$itemIcon" :href="$item === 'My Profile' ? route('account.edit') : ($item === 'KYC Verification' ? route('farmer.application.edit') : null)" :disabled="! in_array($item, ['My Profile', 'KYC Verification'])" :active="$item === 'KYC Verification' && request()->routeIs('farmer.application.*')" />
-                @endforeach
+                <x-admin.nav-item label="Products" icon="product" :href="route('farmer.products.index')" :active="request()->routeIs('farmer.products.*')" />
+                <x-admin.nav-item label="Inventory" icon="product" :href="route('farmer.inventory.index')" :active="request()->routeIs('farmer.inventory.*')" />
+                <x-admin.nav-item label="Orders" icon="order" :href="route('farmer.orders.index')" :active="request()->routeIs('farmer.orders.*')" />
+                <x-admin.nav-item label="Sales Reports" icon="dashboard" :disabled="true" />
             </x-admin.nav-group>
         @else
         <x-admin.nav-group id="user-management" label="User Management">
@@ -46,13 +37,13 @@
             <x-admin.nav-item label="Delivery Agents" icon="delivery" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_DELIVERY_AGENT, 'role_view' => 1])" :active="request()->routeIs('admin.delivery-agents.*') || (request()->routeIs('admin.users.*') && request()->boolean('role_view') && request()->query('role') === \App\Models\User::ROLE_DELIVERY_AGENT)" />
         </x-admin.nav-group>
 
-        <x-admin.nav-group id="catalog" label="Catalog" :active="request()->routeIs('admin.categories.*')">
+        <x-admin.nav-group id="catalog" label="Catalog" :active="request()->routeIs('admin.categories.*', 'admin.products.*')">
             <x-admin.nav-item label="Categories" icon="category" :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')" />
-            <x-admin.nav-item label="Products" icon="product" :disabled="true" />
+            <x-admin.nav-item label="Products" icon="product" :href="route('admin.products.index')" :active="request()->routeIs('admin.products.*')" />
         </x-admin.nav-group>
 
         <x-admin.nav-group id="operations" label="Operations">
-            <x-admin.nav-item label="Orders" icon="order" :disabled="true" />
+            <x-admin.nav-item label="Orders" icon="order" :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')" />
             <x-admin.nav-item label="Payments & Refunds" icon="payment" :disabled="true" accessible-label="Payments and Refunds — unavailable" />
             <x-admin.nav-item label="Delivery Assignments" icon="assignment" :disabled="true" />
         </x-admin.nav-group>

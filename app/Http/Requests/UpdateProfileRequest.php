@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -39,6 +40,9 @@ class UpdateProfileRequest extends FormRequest
             'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s().-]{6,30}$/'],
             'address' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:2000'],
             'township' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:100'],
+            'current_password' => ['required_with:password', 'current_password:web'],
+            'password' => ['nullable', 'confirmed', Password::min(12)->letters()->numbers()],
+            'password_confirmation' => ['nullable', 'string'],
         ];
     }
 }

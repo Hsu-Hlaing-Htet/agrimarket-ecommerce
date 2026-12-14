@@ -11,18 +11,18 @@
                     <a class="button button--primary" href="{{ route('marketplace') }}">Explore Products</a>
                     <a class="button button--quiet" href="{{ route('register', ['role' => 'FARMER']) }}">Become a Farmer</a>
                 </div>
-                <p class="landing-rollout-note">Marketplace ordering is being prepared. No products are currently published.</p>
+                <p class="landing-rollout-note">Browse current listings in the Marketplace. Checkout is not available yet.</p>
             </div>
         </section>
 
         <section class="landing-section" aria-labelledby="categories-title">
             <div class="section-heading"><div><p class="eyebrow">Browse by crop</p><h2 id="categories-title">Agricultural categories</h2></div><a href="{{ route('marketplace') }}">View shop</a></div>
-            <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">✳</span><h3>Categories will appear here</h3><p>Category listings will load from AgriMarket when the category and product modules are implemented.</p></div>
+            <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">✳</span><h3>Browse crop categories</h3><p>Explore current product categories in the Marketplace.</p></div>
         </section>
 
         <section class="landing-section" aria-labelledby="products-title">
             <div class="section-heading"><div><p class="eyebrow">From the marketplace</p><h2 id="products-title">Fresh product listings</h2></div><a href="{{ route('marketplace') }}">Explore products</a></div>
-            <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">⌂</span><h3>No products published yet</h3><p>Real prices, availability and product images will be shown here after Farmer product listings are available.</p></div>
+            <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">⌂</span><h3>Explore crop products</h3><p>See available farmer listings, current prices and images in the Marketplace.</p></div>
         </section>
 
         <section class="landing-section landing-section--tinted" aria-labelledby="steps-title">

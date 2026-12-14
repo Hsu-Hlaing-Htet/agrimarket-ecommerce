@@ -38,6 +38,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(FarmerProfile::class);
     }
 
+    public function cartItems(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CartItem::class, 'customer_id');
+    }
+
+    public function deliveryAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DeliveryAssignment::class, 'agent_id');
+    }
+
     public function kycSubmissions(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(KycSubmission::class, 'farmer_id');
@@ -100,6 +110,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getFullNameAttribute(): string
     {
         return trim($this->first_name.' '.($this->last_name ?? ''));
+    }
+
+    // Keep a session generation across Laravel's normal remember-cookie rotations.
+    public function accessGeneration(): string
+    {
+        return substr((string) $this->getRememberToken(), 0, 3) === 'v1:'
+            ? substr($this->getRememberToken(), 0, 27) : '';
+    }
+
+    public function setRememberToken($value): void
+    {
+        $this->remember_token = $this->accessGeneration().$value;
+    }
+
+    public function revokeAccess(): void
+    {
+        $this->remember_token = 'v1:'.bin2hex(random_bytes(12)).\Illuminate\Support\Str::random(60);
     }
 
     public function isActive(): bool

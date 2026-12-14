@@ -45,21 +45,16 @@ class FarmerReviewService
             abort_unless($actor->hasRole(User::ROLE_ADMIN) && $actor->isActive(), 403);
             $farmer = User::query()->whereKey($farmer->id)->lockForUpdate()->firstOrFail();
             abort_unless($farmer->hasRole(User::ROLE_FARMER), 404);
-            if ($farmer->latestKycSubmission?->status !== 'APPROVED') {
-                throw ValidationException::withMessages(['action' => 'Account actions require an approved farmer application.']);
-            }
             $transitions = [
-                'suspend' => ['ACTIVE' => 'SUSPENDED'],
-                'ban' => ['ACTIVE' => 'BANNED', 'SUSPENDED' => 'BANNED'],
-                'reactivate' => ['SUSPENDED' => 'ACTIVE'],
-                'unban' => ['BANNED' => 'SUSPENDED'],
+                'ban' => ['ACTIVE' => 'BANNED'],
+                'unban' => ['BANNED' => 'ACTIVE'],
             ];
             $next = $transitions[$action][$farmer->account_status] ?? null;
             if (! $next || $farmer->account_status !== $expectedStatus) {
                 throw ValidationException::withMessages(['action' => 'This account has changed or the action is not allowed.']);
             }
             $reason = trim($reason ?? '');
-            if ((in_array($action, ['suspend', 'ban'], true) && $reason === '') || mb_strlen($reason) > 2000) {
+            if (($action === 'ban' && $reason === '') || mb_strlen($reason) > 2000) {
                 throw ValidationException::withMessages(['reason' => 'Provide a reason of at most 2000 characters.']);
             }
             $farmer->farmerAccountActions()->create([
@@ -67,6 +62,7 @@ class FarmerReviewService
                 'previous_status' => $farmer->account_status, 'new_status' => $next,
                 'reason' => $reason ?: null,
             ]);
+            $farmer->revokeAccess();
             $farmer->account_status = $next;
             $farmer->save();
         });

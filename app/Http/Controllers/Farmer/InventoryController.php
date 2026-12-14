@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Farmer;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class InventoryController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'stock' => ['nullable', Rule::in(['IN_STOCK', 'OUT_OF_STOCK'])],
+        ]);
+        $search = trim((string) ($filters['search'] ?? ''));
+        $products = Product::query()->where('farmer_id', $request->user()->id)
+            ->with(['category', 'images'])
+            ->when($search !== '', function ($query) use ($search): void {
+                $term = '%'.addcslashes($search, '\\%_').'%';
+                $query->where(function ($matches) use ($term): void {
+                    $matches->where('name', 'like', $term)
+                        ->orWhereHas('category', fn ($category) => $category->where('name', 'like', $term));
+                });
+            })
+            ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category_id', $category))
+            ->when($filters['stock'] ?? null, fn ($query, $stock) => $stock === 'IN_STOCK'
+                ? $query->where('stock_kg', '>', 0)
+                : $query->where('stock_kg', '=', 0))
+            ->latest('id')->paginate(15)->withQueryString();
+        $categories = Category::query()
+            ->whereIn('id', Product::query()->select('category_id')->where('farmer_id', $request->user()->id))
+            ->orderBy('name')->get(['id', 'name']);
+        $selectedProduct = $request->session()->has('errors') && old('inventory_product')
+            ? Product::query()->with(['category', 'images'])->where('farmer_id', $request->user()->id)->find(old('inventory_product'))
+            : null;
+
+        return view('farmer.inventory.index', compact('products', 'categories', 'filters', 'selectedProduct'));
+    }
+
+    public function adjust(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate([
+            'direction' => ['required', Rule::in(['IN', 'OUT'])],
+            'quantity_kg' => ['required', 'regex:/\A(?:0|[1-9][0-9]{0,9})(?:\.(?:00|25|50|75))?\z/'],
+        ]);
+        abort_unless($product->farmer_id === $request->user()->id, 404);
+        $change = self::hundredths($data['quantity_kg']);
+        if ($change === 0) {
+            throw ValidationException::withMessages(['quantity_kg' => 'Enter a quantity greater than zero.']);
+        }
+
+        DB::transaction(function () use ($request, $product, $data, $change): void {
+            $farmer = User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($farmer->canSell(), 403);
+            $lockedProduct = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedProduct->farmer_id === $farmer->id, 404);
+            $current = self::hundredths((string) $lockedProduct->stock_kg);
+            $next = $data['direction'] === 'IN' ? $current + $change : $current - $change;
+            if ($next < 0 || $next > 999999999975) {
+                throw ValidationException::withMessages(['quantity_kg' => 'The resulting stock is outside the allowed range.']);
+            }
+            // Until the order workflow defines reservation quantities, do not reduce stock
+            // on a product with order items: that could consume stock already reserved.
+            if ($data['direction'] === 'OUT' && Schema::hasTable('order_items')
+                && DB::table('order_items')->where('product_id', $lockedProduct->id)->exists()) {
+                throw ValidationException::withMessages(['quantity_kg' => 'Stock cannot be reduced while order reservations require review.']);
+            }
+            $lockedProduct->stock_kg = sprintf('%d.%02d', intdiv($next, 100), $next % 100);
+            $lockedProduct->save();
+        });
+
+        return back()->with('success', 'Stock updated.');
+    }
+
+    private static function hundredths(string $amount): int
+    {
+        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
+        return (int) $whole * 100 + (int) str_pad($fraction, 2, '0');
+    }
+}

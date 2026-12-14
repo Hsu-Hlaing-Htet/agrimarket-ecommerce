@@ -55,22 +55,45 @@
     display: inline-flex;
     min-height: 24px;
     align-items: center;
-    gap: 7px;
-    padding: 3px 9px;
-    border: 1px solid transparent;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
     border-radius: 999px;
     background: var(--surface-muted);
     color: var(--text-muted);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
     line-height: 1;
 }
 
 .admin-status-badge__dot {
+    position: relative;
+    display: inline-flex;
     width: 6px;
     height: 6px;
+    flex: 0 0 6px;
     border-radius: 50%;
     background: currentColor;
+}
+
+.admin-status-badge__dot::before {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: .32;
+    content: "";
+    animation: admin-status-ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+}
+
+.admin-status-badge__label { line-height: 1; }
+
+@keyframes admin-status-ping {
+    75%,100% { transform: scale(2.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-status-badge__dot::before { animation: none; }
 }
 
 .admin-status-badge--active {
@@ -92,6 +115,29 @@
 .admin-status-badge--suspended {
     background: color-mix(in srgb, var(--admin-status-error) 12%, var(--surface));
     color: var(--admin-status-error);
+}
+
+.admin-status-badge--pending {
+    background: color-mix(in srgb, var(--admin-status-warning, #a16207) 10%, var(--surface));
+    color: var(--admin-status-warning, #a16207);
+}
+
+.admin-status-badge--approved,
+.admin-status-badge--confirmed,
+.admin-status-badge--paid,
+.admin-status-badge--delivered,
+.admin-status-badge--active {
+    background: color-mix(in srgb, var(--action) 9%, var(--surface));
+    color: var(--action);
+}
+
+.admin-status-badge--rejected,
+.admin-status-badge--cancelled,
+.admin-status-badge--failed,
+.admin-status-badge--delivery_failed,
+.admin-status-badge--banned {
+    background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+    color: var(--danger);
 }
 
 .admin-data-table__row-number {

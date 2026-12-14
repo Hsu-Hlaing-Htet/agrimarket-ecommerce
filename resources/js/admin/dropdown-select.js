@@ -1,6 +1,36 @@
 const panelPortals = new WeakMap();
 const validatedForms = new WeakSet();
 
+const optionLabel = (option) => {
+    if (!option) return null;
+    return option.querySelector('[data-dropdown-option-label]')?.textContent?.trim()
+        ?? option.querySelector('span')?.textContent?.trim()
+        ?? '';
+};
+
+const syncDropdownAvatar = (menu, option = null) => {
+    const avatar = menu.querySelector('[data-dropdown-trigger-avatar]');
+    if (!(avatar instanceof HTMLElement)) return;
+
+    avatar.hidden = !option;
+    if (!option) return;
+
+    const image = avatar.querySelector('[data-dropdown-trigger-image]');
+    const initials = avatar.querySelector('[data-dropdown-trigger-initials]');
+    const imageUrl = option.dataset.avatarUrl ?? '';
+    const initialsText = option.dataset.initials ?? '';
+
+    if (image instanceof HTMLImageElement) {
+        if (imageUrl) image.src = imageUrl;
+        else image.removeAttribute('src');
+        image.hidden = imageUrl === '';
+    }
+    if (initials instanceof HTMLElement) {
+        initials.textContent = initialsText;
+        initials.hidden = imageUrl !== '';
+    }
+};
+
 export const mountAdminDropdownPanel = (anchor, panel) => {
     const dialog = anchor.closest('dialog');
 
@@ -115,11 +145,12 @@ const initializeRequiredDropdownValidation = (form) => {
     });
 };
 
-export const setAdminDropdownOptions = (menu, items, selectedValue = '') => {
+export const setAdminDropdownOptions = (menu, items, selectedValue = '', preserveSelection = false) => {
     const panel = menu.querySelector('[data-dropdown-panel]');
     const template = menu.querySelector('[data-dropdown-option-template]');
+    const optionList = panel?.querySelector('[data-dropdown-options]') ?? panel;
 
-    if (!(panel instanceof HTMLElement) || !(template instanceof HTMLTemplateElement)) return;
+    if (!(panel instanceof HTMLElement) || !(optionList instanceof HTMLElement) || !(template instanceof HTMLTemplateElement)) return;
 
     const fragment = document.createDocumentFragment();
     let selectedLabel = menu.querySelector('[data-dropdown-label]')?.dataset.dropdownPlaceholder ?? 'Select an option';
@@ -130,12 +161,27 @@ export const setAdminDropdownOptions = (menu, items, selectedValue = '') => {
 
         if (!(option instanceof HTMLElement)) return;
 
-        const selected = !foundSelection && item.value === selectedValue;
-        const label = option.querySelector('span');
+        const selected = !foundSelection && String(item.value) === String(selectedValue);
+        const label = option.querySelector('[data-dropdown-option-label]') ?? option.querySelector('span');
+        const avatar = option.querySelector('[data-dropdown-option-avatar]');
+        const avatarImage = option.querySelector('[data-dropdown-option-image]');
+        const avatarInitials = option.querySelector('[data-dropdown-option-initials]');
 
-        option.dataset.value = item.value;
+        option.dataset.value = String(item.value);
+        option.dataset.avatarUrl = item.avatar_url ?? '';
+        option.dataset.initials = item.initials ?? '';
         option.setAttribute('aria-selected', String(selected));
         if (label) label.textContent = item.label;
+        if (avatar instanceof HTMLElement) avatar.hidden = false;
+        if (avatarImage instanceof HTMLImageElement) {
+            if (item.avatar_url) avatarImage.src = item.avatar_url;
+            else avatarImage.removeAttribute('src');
+            avatarImage.hidden = !item.avatar_url;
+        }
+        if (avatarInitials instanceof HTMLElement) {
+            avatarInitials.textContent = item.initials ?? '';
+            avatarInitials.hidden = Boolean(item.avatar_url);
+        }
         fragment.append(option);
 
         if (selected) {
@@ -144,18 +190,22 @@ export const setAdminDropdownOptions = (menu, items, selectedValue = '') => {
         }
     });
 
-    panel.replaceChildren(fragment);
+    optionList.replaceChildren(fragment);
 
     const valueInput = menu.querySelector('[data-dropdown-value]');
     const display = menu.querySelector('[data-dropdown-selected]');
     const trigger = menu.querySelector('[data-dropdown-trigger]');
 
-    if (valueInput instanceof HTMLInputElement) valueInput.value = foundSelection ? selectedValue : '';
-    if (display) display.textContent = selectedLabel;
+    if (valueInput instanceof HTMLInputElement && (foundSelection || !preserveSelection)) valueInput.value = foundSelection ? selectedValue : '';
+    if (display && (foundSelection || !preserveSelection)) display.textContent = selectedLabel;
+    if (foundSelection || !preserveSelection) {
+        syncDropdownAvatar(menu, foundSelection ? [...optionList.querySelectorAll('[data-dropdown-option]')].find((option) => option.dataset.value === String(selectedValue)) : null);
+    }
 
     if (trigger instanceof HTMLButtonElement) {
         trigger.disabled = menu.dataset.dropdownDisableEmpty === 'true' && items.length === 0;
-        trigger.setAttribute('aria-label', `${trigger.dataset.dropdownLabel}: ${selectedLabel}`);
+        const currentLabel = display?.textContent?.trim();
+        trigger.setAttribute('aria-label', `${trigger.dataset.dropdownLabel}: ${foundSelection || !preserveSelection ? selectedLabel : (currentLabel || selectedLabel)}`);
     }
 };
 
@@ -165,7 +215,7 @@ export const setAdminDropdownValue = (menu, value, dispatchChange = false) => {
     const valueInput = menu.querySelector('[data-dropdown-value]');
     const display = menu.querySelector('[data-dropdown-selected]');
     const trigger = menu.querySelector('[data-dropdown-trigger]');
-    const label = selectedOption?.querySelector('span')?.textContent?.trim()
+    const label = optionLabel(selectedOption)
         ?? trigger?.dataset.dropdownPlaceholder
         ?? 'Select an option';
 
@@ -181,6 +231,7 @@ export const setAdminDropdownValue = (menu, value, dispatchChange = false) => {
         }
     }
     if (display) display.textContent = label;
+    syncDropdownAvatar(menu, selectedOption ?? null);
     if (trigger instanceof HTMLButtonElement) {
         trigger.setAttribute('aria-label', `${trigger.dataset.dropdownLabel}: ${label}`);
     }
@@ -195,6 +246,9 @@ export const initializeAdminDropdowns = () => {
         const selectedLabel = menu.querySelector('[data-dropdown-selected]');
         const valueInput = menu.querySelector('[data-dropdown-value]');
         const error = menu.querySelector('[data-dropdown-error]');
+        const asyncUrl = menu.dataset.dropdownAsyncUrl;
+        const searchInput = menu.querySelector('[data-dropdown-search]');
+        const searchStatus = menu.querySelector('[data-dropdown-search-status]');
 
         if (!(trigger instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) return;
 
@@ -205,6 +259,41 @@ export const initializeAdminDropdowns = () => {
         const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
         const options = () => [...panel.querySelectorAll('[data-dropdown-option]')];
         const selectedIndex = () => Math.max(options().findIndex((option) => option.getAttribute('aria-selected') === 'true'), 0);
+        let searchTimeout = null;
+        let searchRequest = null;
+
+        const setSearchStatus = (message = '') => {
+            if (!(searchStatus instanceof HTMLElement)) return;
+            searchStatus.textContent = message;
+            searchStatus.hidden = message === '';
+        };
+
+        const loadAsyncOptions = async (term = '') => {
+            if (!asyncUrl) return;
+            searchRequest?.abort();
+            const controller = new AbortController();
+            searchRequest = controller;
+            setSearchStatus('Loading delivery agents…');
+            const url = new URL(asyncUrl, window.location.href);
+            if (term.trim()) url.searchParams.set('search', term.trim());
+            else url.searchParams.delete('search');
+
+            try {
+                const response = await fetch(url.href, {
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: controller.signal,
+                });
+                if (!response.ok) throw new Error(`Agent lookup failed (${response.status}).`);
+                const result = await response.json();
+                setAdminDropdownOptions(menu, result.options ?? [], valueInput?.value ?? '', true);
+                setSearchStatus((result.options ?? []).length ? '' : 'No eligible delivery agents found.');
+                if (isOpen()) updatePlacement();
+            } catch (error) {
+                if (error?.name !== 'AbortError') setSearchStatus('Delivery agents could not be loaded. Try again.');
+            } finally {
+                if (searchRequest === controller) searchRequest = null;
+            }
+        };
 
         const updatePlacement = () => {
             positionAdminDropdownPanel(trigger, panel);
@@ -261,7 +350,7 @@ export const initializeAdminDropdowns = () => {
         };
 
         const open = () => {
-            if (isOpen() || trigger.disabled || !options().length) return;
+            if (isOpen() || trigger.disabled || (!options().length && !asyncUrl)) return;
 
             if (closeTimeout !== null) {
                 window.clearTimeout(closeTimeout);
@@ -280,7 +369,13 @@ export const initializeAdminDropdowns = () => {
                 if (!isOpen()) return;
 
                 panel.dataset.state = 'open';
-                focusOption(selectedIndex());
+                if (asyncUrl && searchInput instanceof HTMLInputElement) {
+                    searchInput.value = '';
+                    searchInput.focus();
+                    loadAsyncOptions('');
+                } else {
+                    focusOption(selectedIndex());
+                }
             });
         };
 
@@ -288,7 +383,7 @@ export const initializeAdminDropdowns = () => {
             if (option.getAttribute('aria-disabled') === 'true') return;
 
             const value = option.dataset.value ?? '';
-            const label = option.querySelector('span')?.textContent?.trim() ?? '';
+            const label = optionLabel(option);
 
             options().forEach((item) => {
                 item.setAttribute('aria-selected', String(item === option));
@@ -306,6 +401,7 @@ export const initializeAdminDropdowns = () => {
             if (trigger.dataset.serverInvalid !== 'true') trigger.removeAttribute('aria-invalid');
             if (error instanceof HTMLElement) error.hidden = true;
             if (selectedLabel) selectedLabel.textContent = label;
+            syncDropdownAvatar(menu, option);
 
             trigger.setAttribute('aria-label', `${trigger.dataset.dropdownLabel}: ${label}`);
             close(true);
@@ -339,6 +435,17 @@ export const initializeAdminDropdowns = () => {
         panel.addEventListener('keydown', (event) => {
             if (!(event.target instanceof HTMLElement)) return;
 
+            if (event.target.matches('[data-dropdown-search]')) {
+                if (event.key === 'ArrowDown' && options().length) {
+                    event.preventDefault();
+                    focusOption(0);
+                } else if (event.key === 'Enter' && options().length) {
+                    event.preventDefault();
+                    selectOption(options()[selectedIndex()]);
+                }
+                return;
+            }
+
             const option = event.target.closest('[data-dropdown-option]');
             if (!(option instanceof HTMLElement)) return;
 
@@ -362,6 +469,11 @@ export const initializeAdminDropdowns = () => {
                 event.preventDefault();
                 close(true);
             }
+        });
+
+        searchInput?.addEventListener('input', () => {
+            if (searchTimeout !== null) window.clearTimeout(searchTimeout);
+            searchTimeout = window.setTimeout(() => loadAsyncOptions(searchInput.value), 220);
         });
 
         const form = menu.closest('form');
@@ -398,7 +510,7 @@ export const initializeAdminDropdowns = () => {
             if (isOpen()) updatePlacement();
         }, { capture: true, passive: true });
 
-        if (menu.dataset.dropdownDisableEmpty === 'true') {
+        if (menu.dataset.dropdownDisableEmpty === 'true' && !asyncUrl) {
             trigger.disabled = options().length === 0;
         }
     });

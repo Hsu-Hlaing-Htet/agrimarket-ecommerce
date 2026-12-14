@@ -95,18 +95,13 @@ class FarmerSeeder extends Seeder
     private function seedAccountHistory(User $admin, User $farmer, int $number, Carbon $registeredAt): void
     {
         $actions = match (true) {
-            $number === 49 => ['suspend', 'reactivate'],
-            $number === 50 => ['ban', 'unban', 'reactivate'],
-            $number === 57 => ['ban', 'unban'],
-            $number >= 58 => ['suspend', 'ban'],
-            $number >= 51 => ['suspend'],
+            $number === 49, $number === 50 => ['ban', 'unban'],
+            $number >= 51 => ['ban'],
             default => [],
         };
         $reasons = [
-            'suspend' => 'Temporary restriction while an inaccurate farm contact detail is reviewed (demo).',
             'ban' => 'Repeated false farm information after an earlier warning (demo).',
-            'unban' => 'Appeal accepted; account remains suspended pending reactivation (demo).',
-            'reactivate' => 'Corrected information reviewed; account restriction resolved (demo).',
+            'unban' => 'Appeal accepted after review (demo).',
         ];
         foreach ($actions as $index => $action) {
             Carbon::withTestNow($registeredAt->copy()->addDays(25 + $index * 7), function () use ($admin, $farmer, $action, $reasons): void {

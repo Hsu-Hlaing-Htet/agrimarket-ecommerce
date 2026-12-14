@@ -3,6 +3,8 @@
 @php
     $portalUser = auth()->user();
     $displayName = $portalUser->full_name;
+    $farmerProfileMenu = $portalUser->role === \App\Models\User::ROLE_FARMER;
+    $approvedKyc = $farmerProfileMenu && $portalUser->latestKycSubmission?->status === 'APPROVED';
     $displayRole = $roleLabel ?? str_replace('_', ' ', ucfirst(strtolower($portalUser->role)));
 @endphp
 
@@ -36,7 +38,7 @@
                 <span class="sr-only" data-theme-toggle-label>Dark mode</span>
             </button>
 
-            @if ($admin)
+            @if ($admin || $farmerProfileMenu)
                 <x-portal.notification-menu />
                 <span class="portal-header__separator" aria-hidden="true"></span>
             @endif
@@ -46,20 +48,21 @@
                     <x-portal.avatar :user="$portalUser" />
                     <span class="portal-profile-menu__identity">
                         <strong>{{ $displayName }}</strong>
-                        <small>{{ $displayRole }}</small>
+                        <span class="portal-profile-menu__role"><small>{{ $displayRole }}</small>@if ($approvedKyc)<span class="portal-profile-menu__kyc-check" aria-label="KYC approved" title="KYC approved"><x-admin.icon name="check" size="11" /></span>@endif</span>
                     </span>
                     <x-admin.icon name="chevron-down" size="16" />
                 </summary>
                 <div class="portal-profile-menu__panel">
                     <div class="portal-profile-menu__details">
+                        @if ($farmerProfileMenu)<x-portal.avatar :user="$portalUser" />@endif
                         <strong>{{ $displayName }}</strong>
-                        <span>{{ $portalUser->email }}</span>
-                        <small>{{ $displayRole }}</small>
+                        @unless ($farmerProfileMenu)<span>{{ $portalUser->email }}</span>@endunless
+                        <span class="portal-profile-menu__role"><small>{{ $displayRole }}</small>@if ($approvedKyc)<span class="portal-profile-menu__kyc-check" aria-label="KYC approved" title="KYC approved"><x-admin.icon name="check" size="11" /></span>@endif</span>
                     </div>
-                    <a href="{{ route('account.show') }}">Manage account</a>
+                    <a href="{{ $farmerProfileMenu ? route('account.edit') : route('account.show') }}">{{ $farmerProfileMenu ? 'My Profile' : 'Manage account' }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit">Sign out</button>
+                        <button type="submit">{{ $farmerProfileMenu ? 'Logout' : 'Sign out' }}</button>
                     </form>
                 </div>
             </details>

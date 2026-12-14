@@ -12,8 +12,8 @@ final class DemoAccounts
 
     public static function guard(): void
     {
-        if (! app()->environment('local') || config('mail.default') !== 'log') {
-            throw new RuntimeException('Demo seeding requires APP_ENV=local and MAIL_MAILER=log.');
+        if (! app()->environment('local') || config('mail.default') !== 'log' || ! filter_var(env('AGRIMARKET_SEED_DEMO_USERS', false), FILTER_VALIDATE_BOOL)) {
+            throw new RuntimeException('Demo seeding requires APP_ENV=local, MAIL_MAILER=log, and AGRIMARKET_SEED_DEMO_USERS=true.');
         }
     }
 
@@ -25,7 +25,13 @@ final class DemoAccounts
 
     public static function email(string $role, int $number): string
     {
-        return sprintf('demo.%s.%03d@agrimarket.example.test', strtolower($role), $number);
+        $roleOffset = [User::ROLE_ADMIN => 0, User::ROLE_CUSTOMER => 1000, User::ROLE_FARMER => 2000, User::ROLE_DELIVERY_AGENT => 3000][$role];
+        $serial = $roleOffset + $number;
+        $given = ['aung', 'su', 'thiri', 'kyaw', 'may', 'htet', 'nandar', 'min', 'wai', 'phyo', 'zin', 'thant'];
+        $family = ['aung', 'myatnoe', 'htun', 'win', 'kyaw', 'thandar', 'naing', 'oo', 'mon', 'lin', 'soe', 'phyo'];
+        $name = $given[($serial - 1) % count($given)].$family[intdiv($serial - 1, count($given)) % count($family)];
+
+        return $name.$serial.'@gmail.com';
     }
 
     public static function create(string $role, int $number, array $overrides = []): User

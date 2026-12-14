@@ -46,6 +46,10 @@ try {
     check(Validator::make($bad, FarmerRegistration::rules('MMR013'))->fails(), 'require products');
     $submit = app(FarmerSubmissionService::class); $review = app(FarmerReviewService::class);
     $first = $submit->submit($farmer, $data); $paths[] = $first->document_path; $paths[] = $first->farm_photo_path;
+    $review->accountAction($admin, $farmer, 'ban', 'ACTIVE', 'Pending review');
+    $review->accountAction($admin, $farmer, 'unban', 'BANNED', null);
+    check($farmer->fresh()->isActive() && ! $farmer->fresh()->canSell(), 'pending account unban keeps KYC restrictions');
+    $farmer->refresh();
     check($first->status === 'PENDING' && ! $farmer->fresh()->canSell(), 'new farmer is pending and cannot sell');
     check(Storage::disk('local')->exists($first->document_path), 'document stored privately');
     check(Storage::disk('local')->exists($first->farm_photo_path), 'optional farm photo stored privately');
@@ -62,20 +66,18 @@ try {
     $review->review($admin, $farmer, $second->id, 'APPROVED', null);
     check($farmer->fresh()->account_status === 'BANNED' && ! $farmer->fresh()->canSell(), 'approval preserves existing ban');
     $review->accountAction($admin, $farmer, 'unban', 'BANNED', null);
-    check($farmer->fresh()->account_status === 'SUSPENDED' && ! $farmer->fresh()->canSell(), 'unban requires separate reactivation');
-    $review->accountAction($admin, $farmer, 'reactivate', 'SUSPENDED', null);
-    check($farmer->fresh()->canSell(), 'approved active selling-enabled farmer can sell');
-    denied(fn () => $review->accountAction($admin, $farmer, 'suspend', 'ACTIVE', null), 'suspension requires reason');
-    $review->accountAction($admin, $farmer, 'suspend', 'ACTIVE', 'Account review');
-    check(! $farmer->fresh()->canSell(), 'suspension blocks selling');
-    $review->accountAction($admin, $farmer, 'ban', 'SUSPENDED', 'Confirmed violation');
+    check($farmer->fresh()->canSell(), 'unban restores approved eligible farmer access');
+    denied(fn () => $review->accountAction($admin, $farmer, 'suspend', 'ACTIVE', 'Legacy'), 'legacy suspension rejected');
+    denied(fn () => $review->accountAction($admin, $farmer, 'ban', 'ACTIVE', null), 'ban requires reason');
+    $review->accountAction($admin, $farmer, 'ban', 'ACTIVE', 'Confirmed violation');
+    check(! $farmer->fresh()->canSell(), 'ban blocks selling');
     denied(fn () => $review->accountAction($admin, $farmer, 'reactivate', 'BANNED', null), 'ban cannot be bypassed through reactivate');
     check($farmer->farmerAccountActions()->count() === 4, 'account history preserves all transitions');
     check(User::whereKey($farmer->id)->count() === 1, 'review never duplicates account');
 
     // Render the real controller views under authenticated role context.
     Illuminate\Support\Facades\Auth::setUser($admin);
-    $request = Illuminate\Http\Request::create('/admin/farmers?tab=verified');
+    $request = Illuminate\Http\Request::create('/admin/farmers?tab=verified&search=Workflow%20Farm');
     $request->setUserResolver(fn () => $admin);
     $app->instance('request', $request);
     $html = app(App\Http\Controllers\Admin\FarmerController::class)->index($request)->render();
@@ -120,7 +122,7 @@ try {
     denied(fn () => app(App\Http\Middleware\EnsureFarmerCanSell::class)->handle($request, fn () => response('ok')), 'selling middleware denies ineligible farmer');
     $farmer->selling_enabled = true; $farmer->save();
     check(app(App\Http\Middleware\EnsureFarmerCanSell::class)->handle($request, fn () => response('ok'))->getStatusCode() === 200, 'selling middleware allows eligible farmer');
-    denied(fn () => $review->accountAction($admin, $farmer, 'suspend', 'BANNED', 'Stale request'), 'account action rejects stale status');
+    denied(fn () => $review->accountAction($admin, $farmer, 'ban', 'BANNED', 'Stale request'), 'account action rejects stale status');
     echo "Completed $checks checks. Database changes will be rolled back.\n";
 } catch (Throwable $error) {
     $failure = $error;

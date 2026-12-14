@@ -23,11 +23,11 @@ class FarmerController extends Controller
         $filters = $request->validate([
             'tab' => ['nullable', Rule::in(['verified', 'new'])],
             'search' => ['nullable', 'string', 'max:120'],
-            'status' => ['nullable', Rule::in(['ACTIVE', 'SUSPENDED', 'BANNED', 'PENDING', 'REJECTED'])],
+            'status' => ['nullable', Rule::in(['ACTIVE', 'BANNED', 'PENDING', 'REJECTED'])],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
         $tab = $filters['tab'] ?? 'verified';
-        $statuses = $tab === 'verified' ? ['ACTIVE', 'SUSPENDED', 'BANNED'] : ['PENDING', 'REJECTED'];
+        $statuses = $tab === 'verified' ? ['ACTIVE', 'BANNED'] : ['PENDING', 'REJECTED'];
         if (! in_array($filters['status'] ?? '', $statuses, true)) unset($filters['status']);
         $query = User::query()->where('role', User::ROLE_FARMER)
             ->with(['farmerProfile', 'latestKycSubmission'])
@@ -64,10 +64,10 @@ class FarmerController extends Controller
         $this->authorizeAdmin($request);
         abort_unless($farmer->hasRole(User::ROLE_FARMER), 404);
         $data = $request->validate([
-            'action' => ['required', Rule::in(['approve', 'reject', 'suspend', 'ban', 'reactivate', 'unban'])],
-            'reason' => ['required_if:action,reject,suspend,ban', 'nullable', 'string', 'max:2000'],
+            'action' => ['required', Rule::in(['approve', 'reject', 'ban', 'unban'])],
+            'reason' => ['required_if:action,reject,ban', 'nullable', 'string', 'max:2000'],
             'submission_id' => ['required_if:action,approve,reject', 'nullable', 'integer'],
-            'expected_status' => ['required_unless:action,approve,reject', 'nullable', Rule::in(['ACTIVE', 'SUSPENDED', 'BANNED'])],
+            'expected_status' => ['required_unless:action,approve,reject', 'nullable', Rule::in(['ACTIVE', 'BANNED'])],
         ]);
         if (in_array($data['action'], ['approve', 'reject'], true)) {
             $service->review($request->user(), $farmer, (int) $data['submission_id'], $data['action'] === 'approve' ? 'APPROVED' : 'REJECTED', $data['reason'] ?? null);
@@ -76,8 +76,8 @@ class FarmerController extends Controller
         }
         $message = 'Farmer '.match ($data['action']) {
             'approve' => 'registration approved.', 'reject' => 'registration rejected.',
-            'suspend' => 'account suspended.', 'ban' => 'account banned.',
-            'reactivate' => 'account reactivated.', 'unban' => 'ban removed. The account remains suspended until reactivated.',
+            'ban' => 'account banned.',
+            'unban' => 'unbanned. Selling still requires KYC approval and permission.',
         };
         if ($request->expectsJson()) return response()->json(['message' => $message]);
         return back()->with('success', $message);

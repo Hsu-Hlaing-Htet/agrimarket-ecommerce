@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-scope="{{ ($portalTheme ?? false) ? 'portal' : 'public' }}" data-theme-storage-key="agrimarket-theme">
+<html lang="en" data-app-shell="{{ ($portalTheme ?? false) && ! ($profileDesign ?? false) ? 'portal' : 'customer' }}" data-theme="light" data-theme-scope="{{ ($portalTheme ?? false) ? 'portal' : 'public' }}" data-theme-storage-key="agrimarket-theme">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
     <x-theme-initializer />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body @if(! ($portalTheme ?? false) || ($profileDesign ?? false)) class="customer-storefront" @endif>
     <x-toast-container />
     @if (($portalTheme ?? false) && auth()->check())
         <x-portal.header
@@ -29,19 +29,53 @@
                     <a class="site-nav__link site-nav__optional" href="{{ route('how-it-works') }}">How it works</a>
                     <a class="site-nav__link site-nav__optional" href="{{ route('contact') }}">Contact</a>
                     @auth
-                        @php
+                        @if (auth()->user()->hasRole(\App\Models\User::ROLE_CUSTOMER))
+                            @php
+                                $cartCount = \Illuminate\Support\Facades\Schema::hasTable('cart_items')
+                                    ? auth()->user()->cartItems()->count()
+                                    : 0;
+                            @endphp
+                            <a class="site-nav__cart" href="{{ route('customer.cart.index') }}" aria-label="Cart, {{ $cartCount }} items" title="Cart">
+                                <x-admin.icon name="cart" size="20" />
+                                @if($cartCount > 0)<span class="site-nav__cart-count">{{ $cartCount }}</span>@endif
+                            </a>
+                            <details class="site-profile-menu" data-site-profile-menu>
+                                <summary class="site-nav__profile" aria-label="Open profile menu">
+                                    <x-portal.avatar :user="auth()->user()" />
+                                    <x-admin.icon name="chevron-down" size="16" />
+                                </summary>
+                                <div class="site-profile-menu__panel">
+                                    <div class="site-profile-menu__identity">
+                                        <x-portal.avatar :user="auth()->user()" />
+                                        <div><strong>{{ auth()->user()->full_name }}</strong><span>{{ auth()->user()->email }}</span></div>
+                                    </div>
+                                    <nav aria-label="Customer account">
+                                        <a href="{{ route('account.edit') }}"><x-admin.icon name="users" size="18" />Profile</a>
+                                        <a href="{{ route('customer.orders.index') }}"><x-admin.icon name="order" size="18" />Orders</a>
+                                        <span aria-disabled="true" title="Favorites are not available yet"><x-admin.icon name="heart" size="18" />Favorites</span>
+                                        <a href="{{ route('customer.cart.index') }}"><x-admin.icon name="cart" size="18" />Cart</a>
+                                        <span class="site-profile-menu__divider" role="separator"></span>
+                                        <a href="{{ route('faq') }}"><x-admin.icon name="help" size="18" />Help &amp; FAQ</a>
+                                        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="site-profile-menu__logout"><x-admin.icon name="logout" size="18" />Logout</button></form>
+                                    </nav>
+                                </div>
+                            </details>
+                        @else
+                            @php
                             $portalRouteName = match (auth()->user()->role) {
-                                'CUSTOMER' => 'portal.customer',
                                 'FARMER' => 'portal.farmer',
                                 'ADMIN' => 'portal.admin',
                                 'DELIVERY_AGENT' => 'portal.delivery-agent',
                             };
-                        @endphp
-                        <a class="site-nav__link" href="{{ route($portalRouteName) }}">My Portal</a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="site-nav__link site-nav__button site-nav__optional" type="submit">Sign out</button>
-                        </form>
+                            @endphp
+                            <a class="site-nav__link" href="{{ route($portalRouteName) }}">My Portal</a>
+                        @endif
+                        @unless (auth()->user()->hasRole(\App\Models\User::ROLE_CUSTOMER))
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button class="site-nav__link site-nav__button site-nav__optional" type="submit">Sign out</button>
+                            </form>
+                        @endunless
                     @else
                         <a class="site-nav__link" href="{{ route('login') }}">Login</a>
                         <a class="site-nav__register" href="{{ route('register') }}">Register</a>

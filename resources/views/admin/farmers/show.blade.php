@@ -6,12 +6,7 @@
     $locations = \App\Support\FarmerRegistration::locations();
     $actions = [];
     if ($submission?->status === 'PENDING') $actions = ['approve' => 'Approve Registration', 'reject' => 'Reject Registration'];
-    if ($submission?->status === 'APPROVED') $actions = match ($farmer->account_status) {
-        'ACTIVE' => ['suspend' => 'Suspend Account', 'ban' => 'Ban Account'],
-        'SUSPENDED' => ['reactivate' => 'Reactivate Account', 'ban' => 'Ban Account'],
-        'BANNED' => ['unban' => 'Unban Account'],
-        default => [],
-    };
+    $actions += $farmer->isActive() ? ['ban' => 'Ban Account'] : ['unban' => 'Unban Account'];
 @endphp
 <div class="admin-user-detail-page">
 <x-admin.page-heading title="Farmer Details"><x-button variant="quiet" :href="route('admin.farmers.index', $list)" data-farmer-link>Back</x-button></x-admin.page-heading>
@@ -87,17 +82,23 @@
     @endif
     @if ($actions)
     <section class="admin-user-section farmer-actions" aria-label="Farmer actions">
-        @foreach ($actions as $action => $label)<x-button type="button" variant="quiet" :data-dialog-open="'farmer-'.$action">{{ $label }}</x-button>@endforeach
+        @foreach ($actions as $action => $label)
+            @if (in_array($action, ['ban', 'unban']))
+                <button type="button" class="admin-table-action {{ $action === 'ban' ? 'admin-user-row-actions__deactivate' : '' }}" data-dialog-open="farmer-{{ $action }}" title="{{ $label }}" aria-label="{{ $label }}"><x-admin.icon :name="$action === 'ban' ? 'user-minus' : 'user-check'" size="18" /></button>
+            @else
+                <x-button type="button" variant="quiet" :data-dialog-open="'farmer-'.$action">{{ $label }}</x-button>
+            @endif
+        @endforeach
     </section>
     @endif
 </article>
 </div>
 @foreach ($actions as $action => $label)
-<x-modal :id="'farmer-'.$action" :title="$label" :description="$action === 'unban' ? 'Removing the ban leaves the account suspended. Reactivate it separately after review.' : 'Confirm this action for '.$farmer->full_name.'.'">
+<x-modal :id="'farmer-'.$action" :title="$label" :description="$action === 'unban' ? 'Restore account access? Selling still requires approved KYC and selling permission.' : 'Confirm this action for '.$farmer->full_name.'.'">
     <form method="POST" action="{{ route('admin.farmers.update', $farmer) }}" class="form-stack" data-farmer-action>
         @csrf @method('PATCH')
         <input type="hidden" name="action" value="{{ $action }}"><input type="hidden" name="submission_id" value="{{ $submission?->id }}"><input type="hidden" name="expected_status" value="{{ $farmer->account_status }}">
-        @if (in_array($action, ['reject', 'suspend', 'ban']))<div class="form-field"><label for="reason-{{ $action }}">Reason *</label><textarea id="reason-{{ $action }}" name="reason" required maxlength="2000"></textarea></div>@endif
+        @if (in_array($action, ['reject', 'ban']))<div class="form-field"><label for="reason-{{ $action }}">Reason *</label><textarea id="reason-{{ $action }}" name="reason" required maxlength="2000"></textarea></div>@endif
         <p role="alert" data-farmer-error hidden></p>
         <div class="farmer-actions"><x-button type="submit">{{ $label }}</x-button><x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button></div>
     </form>

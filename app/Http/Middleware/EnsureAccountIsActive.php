@@ -14,13 +14,14 @@ class EnsureAccountIsActive
     {
         $user = $request->user();
 
-        if ($user instanceof User && ! $user->isActive()) {
-            Auth::logout();
+        if ($user instanceof User && (! $user->isActive()
+            || $user->accessGeneration() !== $request->session()->get('access_generation', ''))) {
+            Auth::logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'This account is suspended or banned. Contact AgriMarket support for assistance.',
+                'email' => 'Access has changed. Sign in again or contact support.',
             ]);
         }
 
