@@ -1,6 +1,7 @@
 @extends('layouts.admin', ['pageTitle' => $product->name, 'breadcrumbs' => ['Farmer', 'Products', $product->name], 'sidebarPortal' => \App\Http\Controllers\PortalController::dataFor(auth()->user()), 'portalContext' => 'Farmer Portal', 'portalIsAdmin' => false])
 @section('content')
-<x-admin.page-heading :title="$product->name"><a class="admin-table-action" href="{{ route('farmer.products.index') }}" aria-label="Back to products" title="Back"><x-admin.icon name="chevron-left" size="20" /></a>@if(auth()->user()->canSell())<a class="admin-table-action" href="{{ route('farmer.products.edit',$product) }}" aria-label="Edit product" title="Edit"><x-admin.icon name="edit" size="20" /></a>@endif</x-admin.page-heading>
+<x-back-button :href="route('farmer.products.index')" />
+<x-admin.page-heading :title="$product->name">@if(auth()->user()->canSell())<a class="admin-table-action" href="{{ route('farmer.products.edit',$product) }}" aria-label="Edit product" title="Edit"><x-admin.icon name="edit" size="20" /></a>@endif</x-admin.page-heading>
 @php
     $galleryImages = $product->images->sortByDesc('is_main')->values();
     $mainImage = $galleryImages->first();
@@ -23,13 +24,13 @@
         @endif
     </section>
     <section class="product-detail-information" aria-labelledby="product-information-title">
-        <h2 id="product-information-title"><x-admin.icon name="product" size="22" /> Product Information</h2>
+        <h2 id="product-information-title" class="admin-section-heading"><x-admin.icon name="product" size="22" /> Product Information</h2>
         <dl class="product-detail-fields">
             <div><dt>Product Name</dt><dd>{{ $product->name }}</dd></div>
             <div><dt>Category</dt><dd>{{ $product->category->name }}</dd></div>
             <div class="product-detail-description"><dt>Description</dt><dd>{{ $product->description }}</dd></div>
-            <div class="product-detail-value"><dt>Price (MMK/kg)</dt><dd>{{ $product->price_mmk_per_kg }} MMK/kg</dd></div>
-            <div class="product-detail-value"><dt>Stock (kg)</dt><dd>{{ $product->stock_kg }} kg</dd></div>
+            <div class="product-detail-value"><dt>Price (MMK/kg)</dt><dd>{{ number_format((int) $product->price_mmk_per_kg) }} MMK/kg</dd></div>
+            <div class="product-detail-value"><dt>Stock (kg)</dt><dd>{{ rtrim(rtrim((string) $product->stock_kg, '0'), '.') ?: '0' }} kg</dd></div>
         </dl>
     </section>
 </article>

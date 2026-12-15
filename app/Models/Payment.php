@@ -9,5 +9,7 @@ class Payment extends Model
 {
     protected $fillable = ['method', 'status', 'amount_mmk', 'reference', 'paid_at', 'refunded_at'];
 
+    protected function casts(): array { return ['paid_at' => 'datetime', 'refunded_at' => 'datetime']; }
+
     public function order(): BelongsTo { return $this->belongsTo(Order::class); }
 }

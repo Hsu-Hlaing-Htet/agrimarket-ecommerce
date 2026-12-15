@@ -19,7 +19,7 @@
                 </div>
                 <button class="button button--primary button--wide" type="submit">Send reset link</button>
             </form>
-            <p class="auth-card__footer"><a href="{{ route('login') }}">Back to sign in</a></p>
+            <p class="auth-card__footer"><x-back-button :href="route('login')" /></p>
         </section>
     </div>
 @endsection

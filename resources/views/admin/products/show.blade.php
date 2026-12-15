@@ -1,8 +1,7 @@
 @extends('layouts.admin', ['pageTitle' => $product->name, 'breadcrumbs' => ['Admin', 'Catalog', 'Products', $product->name]])
 @section('content')
-<x-admin.page-heading :title="$product->name">
-    <a class="admin-table-action" href="{{ route('admin.products.index',request()->only(['search','farmer','category','status','sort','direction','per_page','page'])) }}" aria-label="Back to products" title="Back to Products"><x-admin.icon name="chevron-left" size="20" /></a>
-</x-admin.page-heading>
+<x-back-button :href="route('admin.products.index', request()->only(['search','farmer','category','status','sort','direction','per_page','page']))" />
+<x-admin.page-heading :title="$product->name" />
 @php
     $galleryImages = $product->images->sortByDesc('is_main')->values();
     $mainImage = $galleryImages->first();

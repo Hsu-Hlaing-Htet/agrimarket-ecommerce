@@ -37,7 +37,7 @@ class AuthenticatedSessionController extends Controller
         return redirect()->route(match ($request->user()->role) {
             User::ROLE_FARMER => 'portal.farmer',
             User::ROLE_ADMIN => 'portal.admin',
-            User::ROLE_DELIVERY_AGENT => 'portal.delivery-agent',
+            User::ROLE_DELIVERY_AGENT => 'delivery-agent.assignments.index',
         });
     }
 

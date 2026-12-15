@@ -20,19 +20,19 @@
         </section>
     @endunless
 
-    <section class="admin-dashboard-card" aria-labelledby="farmer-dashboard-account-title">
-        <div class="admin-dashboard-card__icon"><x-admin.icon name="farmer" size="22" /></div>
-        <div class="admin-dashboard-card__content">
-            <p class="admin-eyebrow">Account</p>
-            <h2 id="farmer-dashboard-account-title">Your portal is ready to grow</h2>
-            <p>Submit your farm details and verification documents, or check your application status.</p>
-        </div>
-        <a class="admin-dashboard-card__link" href="{{ route('farmer.application.edit') }}">Farmer application <span aria-hidden="true">→</span></a>
-    </section>
+    <div class="admin-summary-grid" aria-label="Farm workspace overview">
+        <a class="admin-summary-card farmer-dashboard-link" href="{{ route('farmer.products.index') }}">
+            <span class="admin-summary-card__icon"><x-admin.icon name="product" size="21" /></span>
+            <span class="admin-summary-card__content"><p>Products</p><strong>{{ number_format($farmerDashboard['products']) }}</strong></span>
+        </a>
+        <a class="admin-summary-card farmer-dashboard-link" href="{{ route('farmer.orders.index') }}">
+            <span class="admin-summary-card__icon"><x-admin.icon name="order" size="21" /></span>
+            <span class="admin-summary-card__content"><p>Orders</p><strong>{{ number_format($farmerDashboard['orders']) }}</strong></span>
+        </a>
+        <a class="admin-summary-card farmer-dashboard-link" href="{{ route('farmer.application.edit') }}">
+            <span class="admin-summary-card__icon"><x-admin.icon name="kyc" size="21" /></span>
+            <span class="admin-summary-card__content"><p>KYC Verification</p><x-admin.status-badge :status="$farmerDashboard['kyc']" /></span>
+        </a>
+    </div>
 
-    <section class="admin-card farmer-dashboard-note" aria-labelledby="farmer-notifications-title">
-        <div class="admin-card__header">
-            <div><p class="admin-eyebrow">Notifications</p><h2 id="farmer-notifications-title">Stay informed</h2><p>Your own notification history and read status will appear here after the notification workflow is implemented.</p></div>
-        </div>
-    </section>
 @endsection

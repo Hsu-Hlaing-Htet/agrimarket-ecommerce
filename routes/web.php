@@ -89,13 +89,18 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::middleware('role:DELIVERY_AGENT')->prefix('delivery-agent')->name('delivery-agent.')->group(function (): void {
         Route::patch('availability', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'availability'])->name('availability');
         Route::get('assignments', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('history', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'history'])->name('history');
+        Route::get('assignments/{assignment}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'show'])->name('assignments.show');
         Route::patch('assignments/{assignment}/{action}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'respond'])->whereIn('action', ['accept','reject'])->middleware('throttle:30,1')->name('assignments.respond');
+        Route::patch('assignments/{assignment}/task/{action}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'transition'])->whereIn('action', ['pickup','start','deliver'])->middleware('throttle:30,1')->name('assignments.transition');
     });
 
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
         Route::get('products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
         Route::get('products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show'])->name('products.show');
         Route::get('orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
+        Route::get('deliveries', [\App\Http\Controllers\Admin\DeliveryController::class, 'index'])->name('deliveries.index');
+        Route::get('deliveries/{order}', [\App\Http\Controllers\Admin\DeliveryController::class, 'show'])->name('deliveries.show');
         Route::get('orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
         Route::get('orders/{order}/eligible-delivery-agents', [\App\Http\Controllers\Admin\OrderController::class, 'eligibleAgents'])->name('orders.eligible-agents');
         Route::post('orders/{order}/delivery-assignment', [\App\Http\Controllers\Admin\OrderController::class, 'assign'])->middleware('throttle:30,1')->name('orders.assign');

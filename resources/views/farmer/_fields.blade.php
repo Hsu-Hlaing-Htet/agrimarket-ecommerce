@@ -11,7 +11,7 @@
     $options = fn ($values) => collect($values)->map(fn ($value) => ['value' => $value, 'label' => $value])->all();
 @endphp
 <fieldset class="form-stack farmer-registration-fields" data-farmer-fields>
-    <legend>Farm Information</legend>
+    <legend class="admin-section-heading">Farm Information</legend>
     <div class="form-grid">
         <div class="form-field"><label for="farm-name">Farm Name *</label><input id="farm-name" name="farm[farm_name]" value="{{ $fieldValue('farm_name') }}" maxlength="160" required></div>
         <div class="form-field"><label for="farm-region">State / Region *</label>
@@ -36,7 +36,7 @@
         </div>
     </fieldset>
     <div class="form-field"><label for="farm-description">Farm Description</label><textarea id="farm-description" name="farm[description]" maxlength="5000">{{ $fieldValue('description') }}</textarea></div>
-    <fieldset class="form-stack"><legend>Verification Documents</legend>
+    <fieldset class="form-stack"><legend class="admin-section-heading">Verification Documents</legend>
         <div class="form-field"><label for="kyc-nrc">NRC Number *</label><input id="kyc-nrc" name="nrc_number" value="{{ is_string(old('nrc_number')) ? old('nrc_number') : '' }}" placeholder="10/ThaHtaNa(N)293178" maxlength="80" required></div>
         <div class="form-field"><label for="kyc-document">NRC front and back (one PDF, maximum 5 MB) *</label><input id="kyc-document" type="file" name="nrc_document" accept="application/pdf,.pdf" required></div>
         <div class="form-field"><label for="farm-photo">Farm Photo (optional, JPG, PNG or WebP, maximum 5 MB)</label><input id="farm-photo" type="file" name="farm_photo" accept="image/jpeg,image/png,image/webp"></div>

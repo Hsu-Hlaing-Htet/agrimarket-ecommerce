@@ -36,7 +36,7 @@
     @endif
     <header class="order-detail__heading">
         <div class="order-detail__title-wrap">
-            <a class="order-detail__back" href="{{ route('customer.orders.index') }}"><x-admin.icon name="chevron-left" size="17" />Back to Orders</a>
+            <x-back-button :href="route('customer.orders.index')" />
             <h1>Order Details</h1>
         </div>
         <x-admin.status-badge :status="$order->status" :label="($order->status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $order->status))))" />

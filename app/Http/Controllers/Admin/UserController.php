@@ -26,6 +26,7 @@ class UserController extends Controller
 
         $search = trim((string) ($filters['search'] ?? ''));
         $users = User::query()
+            ->withExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')])
             ->whereIn('role', User::MANAGEABLE_ROLES)
             ->when($search !== '', function ($query) use ($search): void {
                 $term = '%'.addcslashes($search, '\\%_').'%';
@@ -55,6 +56,9 @@ class UserController extends Controller
     {
         abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
         if ($user->role === User::ROLE_FARMER) return redirect()->route('admin.farmers.show', ['farmer' => $user]);
+        if ($user->role === User::ROLE_DELIVERY_AGENT) {
+            $user->loadExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')]);
+        }
         $list = $request->only(['search', 'role', 'role_view', 'status', 'page']);
         if ($request->boolean('role_view')) {
             abort_unless($request->query('role') === $user->role, 404);
