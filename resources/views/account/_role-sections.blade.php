@@ -2,7 +2,7 @@
     @php($farm = $user->farmerProfile)
     @php($submission = $user->latestKycSubmission)
     <section class="customer-profile__section" aria-labelledby="farm-information-{{ $sectionId }}">
-        <h2 id="farm-information-{{ $sectionId }}">Farm Information</h2>
+        <h2 id="farm-information-{{ $sectionId }}" class="admin-section-heading">Farm Information</h2>
         <dl class="account-details">
             <div><dt>Farm Name</dt><dd>{{ $farm?->farm_name ?? '—' }}</dd></div>
             <div><dt>Farm Type</dt><dd>{{ $farm?->farm_type ?? '—' }}</dd></div>
@@ -17,7 +17,7 @@
         </dl>
     </section>
     <section class="customer-profile__section" aria-labelledby="kyc-information-{{ $sectionId }}">
-        <h2 id="kyc-information-{{ $sectionId }}">KYC Verification</h2>
+        <h2 id="kyc-information-{{ $sectionId }}" class="admin-section-heading">KYC Verification</h2>
         <dl class="account-details">
             <div><dt>Verification Status</dt><dd>{{ $submission?->status ?? 'Not submitted' }}</dd></div>
             <div><dt>Submitted At</dt><dd>{{ $submission?->created_at?->timezone(config('app.timezone'))->format('d M Y, H:i') ?? '—' }}</dd></div>
@@ -31,7 +31,7 @@
     </section>
 @elseif ($user->hasRole('DELIVERY_AGENT'))
     <section class="customer-profile__section" aria-labelledby="delivery-information-{{ $sectionId }}">
-        <h2 id="delivery-information-{{ $sectionId }}">Delivery Agent Information</h2>
+        <h2 id="delivery-information-{{ $sectionId }}" class="admin-section-heading">Delivery Agent Information</h2>
         <dl class="account-details">
             <div><dt>Date of Birth</dt><dd>{{ $user->date_of_birth?->format('d/m/y') ?? '—' }}</dd></div>
             <div><dt>NRC</dt><dd>{{ $user->nrc ?: '—' }}</dd></div>

@@ -53,3 +53,12 @@
 .button--wide {
     width: 100%;
 }
+
+.back-button {
+    width: max-content;
+    gap: 8px;
+}
+
+.back-button + .admin-page-heading {
+    margin-top: 16px;
+}

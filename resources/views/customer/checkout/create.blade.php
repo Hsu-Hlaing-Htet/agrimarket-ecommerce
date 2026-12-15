@@ -48,8 +48,8 @@
                 <div class="cart-summary__farmer"><span>Product subtotal</span><strong>{{ number_format((int) $quote['subtotal']) }} MMK</strong></div>
                 <div class="cart-summary__farmer"><span>Delivery fee</span><strong>{{ number_format((int) $quote['fee']) }} MMK</strong></div>
                 <div class="cart-summary__total"><span>Total payable</span><strong>{{ number_format((int) $quote['total']) }} MMK</strong></div>
-                <div class="checkout-summary__review-actions" data-checkout-summary-actions="review"><a class="button button--quiet" href="{{ route('customer.cart.index') }}">Back</a><button class="button button--primary" type="button" data-checkout-continue>Continue</button></div>
-                <div class="checkout-summary__payment-actions" data-checkout-summary-actions="payment" hidden><button class="button button--quiet" type="button" data-checkout-back>Back</button><button class="button button--primary checkout-summary__submit" type="submit">Place order</button></div>
+                <div class="checkout-summary__review-actions" data-checkout-summary-actions="review"><x-back-button :href="route('customer.cart.index')" /><button class="button button--primary" type="button" data-checkout-continue>Continue</button></div>
+                <div class="checkout-summary__payment-actions" data-checkout-summary-actions="payment" hidden><x-back-button data-checkout-back /><button class="button button--primary checkout-summary__submit" type="submit">Place order</button></div>
                 <p>One order and one payment for this farmer.</p>
             </aside>
         </div>

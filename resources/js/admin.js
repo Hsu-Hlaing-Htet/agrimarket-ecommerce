@@ -5,12 +5,25 @@ import { initializeAdminDropdowns } from './admin/dropdown-select.js';
 import { initializeChronoSelects } from './admin/chrono-select.js';
 import { initializeNrcSelectors } from './admin/nrc-selector.js';
 import { initializeAdminNavigation } from './admin/navigation.js';
+import { updateAssignmentCountdown } from './features/assignment-countdown.js';
+import { refreshAdminDataTable } from './admin/data-table-ajax.js';
 
 initializeAdminDropdowns();
 initializeAdminDataTables();
 initializeChronoSelects();
 initializeNrcSelectors();
 initializeAdminNavigation();
+updateAssignmentCountdown();
+window.setInterval(updateAssignmentCountdown, 1000);
+let refreshingDeliveries = false;
+window.setInterval(async () => {
+    const table = document.querySelector('[data-admin-deliveries]');
+    if (!table || document.hidden || refreshingDeliveries || table.contains(document.activeElement)
+        || table.querySelector('[aria-expanded="true"]')) return;
+    refreshingDeliveries = true;
+    try { await refreshAdminDataTable(table); }
+    finally { refreshingDeliveries = false; }
+}, 15000);
 
 document.addEventListener('click', (event) => {
     if (event.defaultPrevented || !(event.target instanceof Element)

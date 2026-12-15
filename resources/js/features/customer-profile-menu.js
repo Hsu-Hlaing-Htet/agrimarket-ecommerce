@@ -10,7 +10,7 @@ document.addEventListener('click', (event) => {
     if (!menu?.open || !(event.target instanceof Element)) return;
     if (!menu.contains(event.target)) {
         closeMenu(menu);
-    } else if (event.target.closest('.site-profile-menu__panel a, .site-profile-menu__panel button')) {
+    } else if (event.target.closest('.site-profile-menu__panel a, .site-profile-menu__panel button:not([data-agent-availability-toggle])')) {
         closeMenu(menu);
     }
 });

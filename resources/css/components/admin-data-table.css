@@ -111,6 +111,9 @@
     background: var(--surface-muted);
     color: var(--text-muted);
 }
+.admin-status-badge--online { background: color-mix(in srgb, var(--action) 9%, var(--surface)); color: var(--action); }
+.admin-status-badge--offline { border-color: var(--border); background: var(--surface-muted); color: var(--text-muted); }
+.admin-status-badge--busy { background: color-mix(in srgb, var(--admin-status-warning, #a16207) 10%, var(--surface)); color: var(--admin-status-warning, #a16207); }
 
 .admin-status-badge--suspended {
     background: color-mix(in srgb, var(--admin-status-error) 12%, var(--surface));
@@ -126,9 +129,23 @@
 .admin-status-badge--confirmed,
 .admin-status-badge--paid,
 .admin-status-badge--delivered,
+.admin-status-badge--completed,
 .admin-status-badge--active {
     background: color-mix(in srgb, var(--action) 9%, var(--surface));
     color: var(--action);
+}
+
+.admin-status-badge--assigned,
+.admin-status-badge--picked_up,
+.admin-status-badge--in_transit {
+    background: color-mix(in srgb, var(--admin-status-info, #2563eb) 9%, var(--surface));
+    color: var(--admin-status-info, #2563eb);
+}
+
+.admin-status-badge--expired {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-muted);
 }
 
 .admin-status-badge--rejected,

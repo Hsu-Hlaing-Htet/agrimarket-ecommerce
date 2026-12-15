@@ -4,12 +4,12 @@
     text-align: center;
 }
 
-.auth-card__footer a {
+.auth-card__footer a:not(.back-button) {
     color: var(--action);
     font-weight: 700;
 }
 
-:root[data-theme='dark'] .auth-card__footer a {
+:root[data-theme='dark'] .auth-card__footer a:not(.back-button) {
     color: var(--brand-sage);
 }
 

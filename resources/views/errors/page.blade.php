@@ -70,9 +70,7 @@
                         </div>
 
                         <div class="admin-category-toolbar-form__actions">
-                            <x-button href="{{ route('home') }}" variant="quiet" data-error-back>
-                                <x-admin.icon name="chevron-left" size="16" /> Go Back
-                            </x-button>
+                            <x-back-button :href="route('home')" data-error-back />
 
                             @if ($dashboardRoute)
                                 <x-button href="{{ route($dashboardRoute) }}" variant="quiet">

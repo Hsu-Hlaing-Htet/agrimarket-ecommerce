@@ -45,7 +45,7 @@
         <x-admin.nav-group id="operations" label="Operations">
             <x-admin.nav-item label="Orders" icon="order" :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')" />
             <x-admin.nav-item label="Payments & Refunds" icon="payment" :disabled="true" accessible-label="Payments and Refunds — unavailable" />
-            <x-admin.nav-item label="Delivery Assignments" icon="assignment" :disabled="true" />
+            <x-admin.nav-item label="Deliveries" icon="delivery" :href="route('admin.deliveries.index')" :active="request()->routeIs('admin.deliveries.*')" />
         </x-admin.nav-group>
         @endif
     </nav>

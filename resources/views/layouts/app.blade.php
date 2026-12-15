@@ -1,17 +1,24 @@
+@php
+    $deliveryAgentShell = ($portalTheme ?? false)
+        && auth()->check()
+        && auth()->user()->hasRole(\App\Models\User::ROLE_DELIVERY_AGENT);
+@endphp
 <!doctype html>
-<html lang="en" data-app-shell="{{ ($portalTheme ?? false) && ! ($profileDesign ?? false) ? 'portal' : 'customer' }}" data-theme="light" data-theme-scope="{{ ($portalTheme ?? false) ? 'portal' : 'public' }}" data-theme-storage-key="agrimarket-theme">
+<html lang="en" data-app-shell="{{ $deliveryAgentShell ? 'admin' : ((($portalTheme ?? false) && ! ($profileDesign ?? false)) ? 'portal' : 'customer') }}" data-theme="light" data-theme-scope="{{ ($portalTheme ?? false) ? 'portal' : 'public' }}" data-theme-storage-key="agrimarket-theme" data-theme-light-color="{{ $deliveryAgentShell ? '#F5F6F2' : '#F7F6EF' }}" data-theme-dark-color="{{ $deliveryAgentShell ? '#0D0F10' : '#122B1E' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#F7F6EF">
+    <meta name="theme-color" content="{{ $deliveryAgentShell ? '#F5F6F2' : '#F7F6EF' }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
     <title>{{ $title ?? 'AgriMarket' }}</title>
     <x-theme-initializer />
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite($deliveryAgentShell
+        ? ['resources/css/app.css', 'resources/css/admin.css', 'resources/js/app.js']
+        : ['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body @if(! ($portalTheme ?? false) || ($profileDesign ?? false)) class="customer-storefront" @endif>
+<body @if($deliveryAgentShell) class="delivery-agent-shell admin-body" @elseif(! ($portalTheme ?? false) || ($profileDesign ?? false)) class="customer-storefront" @endif>
     <x-toast-container />
     @if (($portalTheme ?? false) && auth()->check())
         <x-portal.header

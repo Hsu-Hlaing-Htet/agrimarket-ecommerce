@@ -3,16 +3,21 @@
 @section('content')
     @php($role = str($user->role)->lower()->replace('_', ' ')->title())
     <div class="admin-user-detail-page">
+    <x-back-button :href="route('admin.users.index', $list)" />
     <x-admin.page-heading title="Account Details" />
-    <x-button variant="quiet" :href="route('admin.users.index', $list)">
-        <x-admin.icon name="chevron-left" size="16" /> Back
-    </x-button>
     <article class="admin-card admin-user-detail-card">
     <header class="admin-profile-heading">
         <x-portal.avatar :user="$user" />
         <div>
             <h2>{{ $user->full_name }}</h2>
-            <div class="admin-profile-heading__meta">{{ $role }} <x-admin.status-badge :status="$user->account_status" /></div>
+            <div class="admin-profile-heading__meta">{{ $role }} <x-admin.status-badge :status="$user->account_status" />
+                @if($user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
+                    @php
+                        $availability = $user->account_status !== \App\Models\User::STATUS_ACTIVE || ! $user->is_online ? 'OFFLINE' : ($user->has_active_delivery ? 'BUSY' : 'ONLINE');
+                    @endphp
+                    <span data-agent-availability="{{ $user->id }}"><x-admin.status-badge :status="$availability" /></span>
+                @endif
+            </div>
         </div>
         <div class="admin-user-row-actions admin-profile-actions">
             @if ($user->role === \App\Models\User::ROLE_DELIVERY_AGENT && ($list['role_view'] ?? false))

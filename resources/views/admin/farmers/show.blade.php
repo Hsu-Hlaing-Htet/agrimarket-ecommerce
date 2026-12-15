@@ -9,7 +9,8 @@
     $actions += $farmer->isActive() ? ['ban' => 'Ban Account'] : ['unban' => 'Unban Account'];
 @endphp
 <div class="admin-user-detail-page">
-<x-admin.page-heading title="Farmer Details"><x-button variant="quiet" :href="route('admin.farmers.index', $list)" data-farmer-link>Back</x-button></x-admin.page-heading>
+<x-back-button :href="route('admin.farmers.index', $list)" data-farmer-link />
+<x-admin.page-heading title="Farmer Details" />
 <x-form-errors />
 <article class="admin-card admin-user-detail-card">
     <header class="admin-profile-heading">

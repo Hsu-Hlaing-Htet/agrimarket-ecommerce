@@ -2,7 +2,7 @@ export const initializeNotificationMenus = () => {
     document.querySelectorAll('[data-notification-menu]').forEach((menu) => {
         const button = menu.querySelector('[data-notification-toggle]');
         const panel = menu.querySelector('[data-notification-panel]');
-        const profileMenu = menu.parentElement?.querySelector('.portal-profile-menu');
+        const profileMenu = menu.parentElement?.querySelector('.portal-profile-menu, .site-profile-menu');
 
         if (!(button instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) return;
 

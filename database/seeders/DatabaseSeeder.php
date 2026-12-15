@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             FarmerSeeder::class,
             DeliveryAgentSeeder::class,
             ProductSeeder::class,
+            OrderWorkflowSeeder::class,
         ]);
     }
 }

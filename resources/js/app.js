@@ -4,6 +4,7 @@ import './features/customer-profile-menu.js';
 import './features/customer-profile.js';
 import './features/customer-cart.js';
 import './features/customer-checkout.js';
+import './features/delivery-agent.js';
 import { initializeDialogs } from './features/dialogs.js';
 import { initializeAdminDropdowns } from './admin/dropdown-select.js';
 import { initializeAdminDataTables } from './admin/data-table.js';

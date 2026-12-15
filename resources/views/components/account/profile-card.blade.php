@@ -1,16 +1,24 @@
 @props(['user'])
-@php($editing = $errors->any())
-@php($marketplaceUser = $user->hasRole('CUSTOMER', 'FARMER'))
+@php
+    $editing = $errors->any();
+    $marketplaceUser = $user->hasRole('CUSTOMER', 'FARMER');
+@endphp
 
-<section class="account-card customer-profile__card" data-customer-profile data-profile-cancel-url="{{ route('account.show') }}" aria-labelledby="customer-profile-title">
+<section class="account-card customer-profile__card" data-customer-profile data-profile-cancel-url="{{ route('account.show') }}" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) aria-label="Profile" @else aria-labelledby="customer-profile-title" @endif>
+    @if($user->hasRole('DELIVERY_AGENT', 'FARMER'))
+    <x-admin.page-heading title="Profile" description="Your account information">
+        <button class="button button--quiet" type="button" data-profile-edit-button @if($editing) hidden @endif><x-admin.icon name="edit" size="17" /> Edit Profile</button>
+    </x-admin.page-heading>
+    @else
     <header class="customer-profile__heading">
         <div><h1 id="customer-profile-title">Profile</h1><p>Your account information</p></div>
         <button class="button button--quiet" type="button" data-profile-edit-button @if($editing) hidden @endif><x-admin.icon name="edit" size="17" /> Edit Profile</button>
     </header>
+    @endif
     <div data-profile-view @if($editing) hidden @endif>
         <div class="customer-profile__identity"><x-portal.avatar :user="$user" /><div><strong>{{ $user->full_name }}</strong><span>{{ $user->email }}</span></div></div>
         <section class="customer-profile__section" aria-labelledby="personal-heading">
-            <h2 id="personal-heading">Personal Information</h2>
+            <h2 id="personal-heading" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) class="admin-section-heading" @endif>Personal Information</h2>
             <dl class="account-details">
                 <div><dt>First Name</dt><dd>{{ $user->first_name }}</dd></div>
                 <div><dt>Last Name</dt><dd>{{ $user->last_name ?: '—' }}</dd></div>
@@ -23,7 +31,7 @@
         </section>
         @include('account._role-sections', ['sectionId' => 'view'])
         <section class="customer-profile__section" aria-labelledby="security-heading">
-            <h2 id="security-heading">Security</h2>
+            <h2 id="security-heading" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) class="admin-section-heading" @endif>Security</h2>
             <dl class="account-details"><div><dt>Password</dt><dd>••••••••</dd></div><div><dt>Email Verification</dt><dd>{{ $user->hasVerifiedEmail() ? 'Verified' : 'Verification needed' }} @unless($user->hasVerifiedEmail())<a href="{{ route('verification.notice') }}">Review verification</a>@endunless</dd></div></dl>
         </section>
     </div>
@@ -32,7 +40,7 @@
         <x-form-errors />
         <div class="customer-profile__identity"><x-portal.avatar :user="$user" /><div><strong>{{ $user->full_name }}</strong><span>{{ $user->email }}</span></div></div>
         <section class="customer-profile__section" aria-labelledby="personal-edit-heading">
-            <h2 id="personal-edit-heading">Personal Information</h2>
+            <h2 id="personal-edit-heading" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) class="admin-section-heading" @endif>Personal Information</h2>
             <div class="form-grid">
                 <div class="form-field"><label for="first_name">First Name</label><input id="first_name" name="first_name" value="{{ old('first_name', $user->first_name) }}" maxlength="120" autocomplete="given-name" required></div>
                 <div class="form-field"><label for="last_name">Last Name</label><input id="last_name" name="last_name" value="{{ old('last_name', $user->last_name) }}" maxlength="120" autocomplete="family-name"></div>
@@ -45,7 +53,7 @@
         </section>
         @include('account._role-sections', ['sectionId' => 'edit'])
         <section class="customer-profile__section" aria-labelledby="security-edit-heading">
-            <h2 id="security-edit-heading">Security</h2>
+            <h2 id="security-edit-heading" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) class="admin-section-heading" @endif>Security</h2>
             <p class="customer-profile__hint">Leave password fields blank to keep your current password.</p>
             <div class="form-grid">
                 <div class="form-field"><label for="current_password">Current Password</label><input id="current_password" name="current_password" type="password" autocomplete="current-password"></div>

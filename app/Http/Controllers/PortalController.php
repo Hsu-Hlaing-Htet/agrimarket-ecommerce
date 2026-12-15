@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PortalController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request): View|RedirectResponse
     {
         $user = $request->user();
 
@@ -16,11 +17,22 @@ class PortalController extends Controller
             return view('admin.dashboard', ['admin' => $user]);
         }
 
+        if ($user->hasRole(User::ROLE_DELIVERY_AGENT)) {
+            return redirect()->route('delivery-agent.assignments.index');
+        }
+
         $portal = self::dataFor($user);
+
+        $farmerDashboard = $user->hasRole(User::ROLE_FARMER) ? [
+            'products' => \App\Models\Product::query()->where('farmer_id', $user->id)->count(),
+            'orders' => \App\Models\Order::query()->where('farmer_id', $user->id)->count(),
+            'kyc' => $user->latestKycSubmission?->status ?? 'NOT_SUBMITTED',
+        ] : null;
 
         return view($user->hasRole(User::ROLE_FARMER) ? 'portals.farmer' : 'portals.show', [
             'portal' => $portal,
             'user' => $user,
+            'farmerDashboard' => $farmerDashboard,
         ]);
     }
 
@@ -41,7 +53,7 @@ class PortalController extends Controller
                 'key' => 'farmer',
                 'title' => 'Farmer Portal',
                 'greeting' => 'Your farm workspace',
-                'description' => 'Manage your farm application and review status. Product and order tools will appear as their workflows are implemented.',
+                'description' => 'Manage your products, inventory, orders, and farm verification.',
                 'items' => ['Products', 'Inventory', 'Orders', 'Sales Reports'],
                 'next' => 'Review your account',
                 'next_url' => route('account.show'),

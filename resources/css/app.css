@@ -5,6 +5,7 @@
 @import './base/reset.css';
 @import './layouts/site-navigation.css';
 @import './layouts/portal-header.css';
+@import './layouts/admin-header.css';
 @import './components/brand-hero.css';
 @import './components/button.css';
 @import './components/admin-buttons.css';
@@ -32,3 +33,4 @@
 @source '../../storage/framework/views/*.php';
 
 @import './pages/farmers.css';
+@import './pages/delivery-agent.css';

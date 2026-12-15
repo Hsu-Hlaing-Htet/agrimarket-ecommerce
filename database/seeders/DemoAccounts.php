@@ -12,8 +12,8 @@ final class DemoAccounts
 
     public static function guard(): void
     {
-        if (! app()->environment('local') || config('mail.default') !== 'log' || ! filter_var(env('AGRIMARKET_SEED_DEMO_USERS', false), FILTER_VALIDATE_BOOL)) {
-            throw new RuntimeException('Demo seeding requires APP_ENV=local, MAIL_MAILER=log, and AGRIMARKET_SEED_DEMO_USERS=true.');
+        if (! app()->environment('local') || config('mail.default') !== 'log') {
+            throw new RuntimeException('Demo seeding requires APP_ENV=local and MAIL_MAILER=log.');
         }
     }
 

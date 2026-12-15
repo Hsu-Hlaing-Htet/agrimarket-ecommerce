@@ -209,6 +209,12 @@ const updateTable = async (container, form, url, historyMode = 'push') => {
     }
 };
 
+export const refreshAdminDataTable = (container) => {
+    const form = container?.querySelector('[data-table-filter-form]');
+    if (!(form instanceof HTMLFormElement)) return Promise.resolve();
+    return updateTable(container, form, new URL(window.location.href), 'none');
+};
+
 const initializeContainer = (container) => {
     if (initializedContainers.has(container)) return;
     initializedContainers.add(container);

@@ -56,6 +56,12 @@
         @case('chevron-left')
             <path d="m14 18-6-6 6-6"/>
             @break
+        @case('arrow-left')
+            <path d="M19 12H5m7 7-7-7 7-7"/>
+            @break
+        @case('map-pin')
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+            @break
         @case('chevron-right')
             <path d="m10 18 6-6-6-6"/>
             @break

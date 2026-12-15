@@ -121,6 +121,9 @@
                                 <x-admin.table-heading label="Role" column="role" min-width="124" />
                             @endif
                             <x-admin.table-heading label="Status" column="status" min-width="120" />
+                            @if($roleSpecificRole === null || $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT)
+                                <x-admin.table-heading label="Availability" column="availability" :sortable="false" min-width="120" />
+                            @endif
                             <x-admin.table-heading label="Updated" column="updated" type="number" min-width="112" />
                             <x-admin.table-heading label="Actions" column="actions" :sortable="false" :resizable="false" min-width="100" />
                         </tr>
@@ -141,6 +144,14 @@
                                     <td data-sort-value="{{ $user->role }}">{{ $roleLabels[$user->role] }}</td>
                                 @endif
                                 <td data-sort-value="{{ $user->account_status }}"><x-admin.status-badge :status="$user->account_status" /></td>
+                                @if($roleSpecificRole === null || $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT)
+                                    <td>@if($user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
+                                        @php
+                                            $availability = $user->account_status !== \App\Models\User::STATUS_ACTIVE || ! $user->is_online ? 'OFFLINE' : ($user->has_active_delivery ? 'BUSY' : 'ONLINE');
+                                        @endphp
+                                        <span data-agent-availability="{{ $user->id }}"><x-admin.status-badge :status="$availability" /></span>
+                                    @else — @endif</td>
+                                @endif
                                 <td data-sort-value="{{ $updatedAt->getTimestamp() }}"><time datetime="{{ $updatedAt->toAtomString() }}">{{ $updatedAt->format('d M Y') }}</time></td>
                                 <td>
                                     <div class="admin-user-row-actions" data-no-row-dialog>
