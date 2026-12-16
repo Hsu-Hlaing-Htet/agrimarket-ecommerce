@@ -216,7 +216,7 @@ export const refreshAdminDataTable = (container) => {
 };
 
 const initializeContainer = (container) => {
-    if (initializedContainers.has(container)) return;
+    if (container.hasAttribute('data-table-custom-ajax') || initializedContainers.has(container)) return;
     initializedContainers.add(container);
 
     const form = container.querySelector('[data-table-filter-form]');
@@ -229,6 +229,14 @@ const initializeContainer = (container) => {
 
     container.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;
+
+        const refreshLink = event.target.closest('[data-table-refresh]');
+        if (refreshLink && !event.defaultPrevented && event.button === 0
+            && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            refreshAdminDataTable(container);
+            return;
+        }
 
         const clearLink = event.target.closest('[data-table-clear-filters]');
         const paginationLink = event.target.closest('[data-table-pagination] a[href]');
@@ -281,6 +289,7 @@ export const initializeAdminDataTableAjax = () => {
         const url = new URL(window.location.href);
 
         document.querySelectorAll('[data-data-table]').forEach((container) => {
+            if (container.hasAttribute('data-table-custom-ajax')) return;
             const form = container.querySelector('[data-table-filter-form]');
             if (!(form instanceof HTMLFormElement) || !isSameRoute(url, form)) return;
 

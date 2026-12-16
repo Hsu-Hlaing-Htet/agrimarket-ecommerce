@@ -2,6 +2,39 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @switch($name)
+        @case('brand-facebook')
+            <path fill="currentColor" stroke="none" d="M14 22v-9h3l.5-4H14V6.5c0-1.2.4-2 2-2h1.7V1.2C16.9 1.1 16.1 1 15.3 1 12 1 10 3 10 6.5V9H7v4h3v9h4Z"/>
+            @break
+        @case('brand-instagram')
+            <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            @break
+        @case('brand-x')
+            <path fill="currentColor" stroke="none" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.394h2.039L6.487 3.332H4.3L17.61 20.547Z"/>
+            @break
+        @case('brand-linkedin')
+            <g fill="currentColor" stroke="none"><circle cx="4.5" cy="4.5" r="2"/><path d="M3 8h3v13H3zM9 8h3v1.8c.7-1.2 1.8-2 3.6-2 3.4 0 5.4 2.1 5.4 6V21h-3.5v-6.7c0-2-.7-3.2-2.3-3.2-1.8 0-2.7 1.2-2.7 3.2V21H9V8Z"/></g>
+            @break
+        @case('shopping-bag')
+            <path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+            @break
+        @case('circle-check')
+            <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+            @break
+        @case('package-check')
+            <path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v8l7 4M12 13v4M21 8v4"/><path d="m14 19 3 3 5-6"/>
+            @break
+        @case('hand')
+            <path d="M8 13V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v8c0 4-3 7-7 7h-1c-2 0-4-1-5-3l-4-5a2 2 0 0 1 3-3l2 2Z"/>
+            @break
+        @case('star')
+            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>
+            @break
+        @case('plus')
+            <path d="M12 5v14M5 12h14"/>
+            @break
+        @case('chart')
+            <path d="M3 3v18h18M7 14l5-6 4 3 5-7"/>
+            @break
         @case('dashboard')
             <rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>
             @break
@@ -58,9 +91,6 @@
             @break
         @case('arrow-left')
             <path d="M19 12H5m7 7-7-7 7-7"/>
-            @break
-        @case('map-pin')
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
             @break
         @case('chevron-right')
             <path d="m10 18 6-6-6-6"/>

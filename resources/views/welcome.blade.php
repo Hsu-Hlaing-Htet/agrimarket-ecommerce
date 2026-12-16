@@ -22,7 +22,11 @@
 
         <section class="landing-section" aria-labelledby="products-title">
             <div class="section-heading"><div><p class="eyebrow">From the marketplace</p><h2 id="products-title">Fresh product listings</h2></div><a href="{{ route('marketplace') }}">Explore products</a></div>
-            <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">⌂</span><h3>Explore crop products</h3><p>See available farmer listings, current prices and images in the Marketplace.</p></div>
+            @if($products->isNotEmpty())
+                <div class="market-product-grid">@foreach($products as $product)<x-products.card :product="$product" :cart-ready="$cartReady" />@endforeach</div>
+            @else
+                <x-empty-state title="No products to show" message="Eligible crop listings will appear here when available." />
+            @endif
         </section>
 
         <section class="landing-section landing-section--tinted" aria-labelledby="steps-title">
@@ -49,9 +53,8 @@
             <a class="button button--primary" href="{{ route('register', ['role' => 'FARMER']) }}">Become a Farmer</a>
         </section>
 
-        <section class="landing-section" aria-labelledby="faq-preview-title">
-            <div class="section-heading"><div><p class="eyebrow">Helpful answers</p><h2 id="faq-preview-title">Frequently asked questions</h2></div><a href="{{ route('faq') }}">All FAQs</a></div>
-            <div class="faq-preview"><details><summary>Can I register as a Farmer?</summary><p>Yes. Farmer accounts need KYC approval and selling permission before listing crops.</p></details><details><summary>Can one checkout include several farmers?</summary><p>No. The approved rule is one farmer per checkout, order, payment and delivery.</p></details><details><summary>Are online payments processed here?</summary><p>The approved options are Cash on Delivery and a simulated online payment. No real payment gateway is used.</p></details></div>
-        </section>
+        <x-testimonials.section :testimonials="$publicTestimonials ?? []" :preview="app()->environment('local') && request()->boolean('testimonials_preview')" />
+
+        <x-faq-section id="landing-faq" />
     </div>
 @endsection

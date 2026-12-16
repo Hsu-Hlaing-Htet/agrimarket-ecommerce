@@ -1,3 +1,4 @@
+import { initializeAdminDashboard } from './dashboard.js';
 import { initializeFarmerRegistration } from '../features/farmer-registration.js';
 let navigationHandler = null;
 export const visitAdminPage = (url, mode = 'push') => navigationHandler?.(url, mode);
@@ -10,7 +11,7 @@ import { initializeNrcSelectors } from './nrc-selector.js';
 const pageKey = (url) => {
     const target = new URL(url, window.location.href);
     if (target.pathname.startsWith('/admin/farmers')) return target.pathname + target.search;
-    return `${target.pathname}?role=${target.searchParams.get('role') ?? ''}&role_view=${target.searchParams.get('role_view') ?? ''}`;
+    return target.pathname;
 };
 
 export const initializeAdminNavigation = () => {
@@ -84,6 +85,7 @@ export const initializeAdminNavigation = () => {
 
             initializeAdminDropdowns();
             initializeAdminDataTables(main);
+            initializeAdminDashboard(main);
             initializeAdminDataTableAjax();
             initializeChronoSelects();
             initializeNrcSelectors();

@@ -71,7 +71,6 @@
                     $addressVisible = $assignment->accepted_at !== null;
                     $displayStatus = $assignment->status === 'PENDING' ? 'PENDING' : $order->status;
                     $stopped = false;
-                    $trackingStage = $order->status === 'IN_TRANSIT' ? 'Delivery location' : 'Pickup location';
                 @endphp
                 <div class="delivery-task-title"><h2 class="admin-section-heading">Order #{{ $order->id }}</h2><x-admin.status-badge :status="$displayStatus" :label="($displayStatus === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_',' ',$displayStatus))))" /></div>
                 @if($assignment->status === 'PENDING')

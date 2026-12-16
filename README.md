@@ -1,6 +1,6 @@
 # AgriMarket
 
-AgriMarket is an **academic project** that is being developed as a web marketplace connecting crop farmers with customers in supported Yangon townships. The application uses one Laravel codebase and one MySQL database. The approved order rule is **one farmer = one checkout = one order = one payment = one delivery**; order and delivery workflows are not implemented yet.
+AgriMarket is an **academic project** that is being developed as a web marketplace connecting crop farmers with customers in supported Yangon townships. The application uses one Laravel codebase and one MySQL database. The approved order rule is **one farmer = one checkout = one order = one payment = one delivery**.
 
 This guide helps a first-time Laravel developer set up and run the currently implemented application on Windows, macOS, or Linux. Docker, Laravel Sail, Herd, and any particular editor are not required.
 
@@ -13,7 +13,7 @@ This guide helps a first-time Laravel developer set up and run the currently imp
 - Responsive Blade layouts, shared styles, and Light/Dark theme selection in authenticated portals. Public and authentication pages use Light Mode.
 - Local demo account and category seeders.
 
-There is no product management, checkout, order/payment/delivery processing, KYC, notifications, or live GPS workflow yet. A seeded Farmer account cannot sell products. The public pages do not contain a live catalogue.
+Checkout saves the farmer pickup and customer delivery addresses with each order. Delivery agents accept assignments, confirm pickup, start delivery, and mark orders delivered.
 
 ## User Roles
 
@@ -69,7 +69,7 @@ These are convenience tools only. You can install the required software separate
 
 ## System Architecture
 
-AgriMarket is a **modular monolithic Laravel application** using the **MVC pattern**. Laravel controllers and models handle requests and data, Blade renders the web UI, and Vite builds frontend assets. The application connects to a shared MySQL database. It is not split into microservices or a separate frontend application. Laravel Reverb is not configured in the current implementation.
+AgriMarket is a **modular monolithic Laravel application** using the **MVC pattern**. Laravel controllers and models handle requests and data, Blade renders the web UI, and Vite builds frontend assets. The application connects to a shared MySQL database. It is not split into microservices or a separate frontend application. Existing automatic updates use AJAX polling; Laravel notifications and queues remain available.
 
 ## Project Structure
 
@@ -305,39 +305,21 @@ php artisan storage:link
 
 **Expected:** Laravel creates `public/storage` pointing to `storage/app/public`.
 
-### 18. Start Vite in the first terminal
+### 18. Start the local services
 
-In terminal 1, at the project root, run:
-
-```sh
-npm run dev
-```
-
-**Purpose:** Vite serves CSS/JavaScript during development and refreshes frontend assets as files change.
-
-**Expected:** Vite displays a local URL and remains running. Leave this terminal open.
-
-### 19. Start Laravel in the second terminal
-
-Open a second terminal at the same project root and run:
+From the project root, run:
 
 ```sh
-php artisan serve
+composer dev
 ```
 
-**Expected:** Laravel reports a local URL, normally `http://127.0.0.1:8000`, and remains running. Leave this terminal open too.
+This starts Laravel, Vite, and one worker for the `default` queue. Run it in one terminal and press **Ctrl+C** there to stop all three services. Use PHP CLI with PCNTL on macOS, Linux, or WSL. If any service exits unexpectedly, the launcher reports its exit code and signal, then stops the other services from this run.
 
-### 20. Reverb and queue workers (not currently needed)
+### 19. Open the application
 
-The current `.env.example` uses `BROADCAST_CONNECTION=log` and `QUEUE_CONNECTION=sync`; no implemented workflow requires a Reverb server or background queue worker. **Do not start Reverb or a queue worker for the current application.**
+Visit <http://127.0.0.1:8000>. Delivery assignment, availability, and order updates use authorized AJAX polling.
 
-### 21. Open the application
-
-In a browser, visit <http://127.0.0.1:8000>.
-
-**Expected:** the AgriMarket public page loads. If port 8000 is occupied, start Laravel using `php artisan serve --port=8001` and open <http://127.0.0.1:8001> instead.
-
-### 22. Sign in with a local demo account
+### 20. Sign in with a local demo account
 
 Run `php artisan db:seed` to create the local demonstration accounts. For login identifiers and passwords, ask the project owner for the current local-only values; credentials are intentionally omitted from tracked documentation. Never use demo accounts in production.
 
@@ -350,13 +332,10 @@ Open the **Login** page and enter the locally supplied account details.
 After the one-time setup, you do not need to repeat dependency installation, key generation, database creation, migrations, or seeding each day.
 
 1. Start the local MySQL service.
-2. Open terminal 1 at the project root and run `npm run dev`.
-3. Open terminal 2 at the project root and run `php artisan serve`.
-4. Visit <http://127.0.0.1:8000> in your browser and leave both terminals running while you work.
+2. Run `composer dev` from the project root.
+3. Visit <http://127.0.0.1:8000> and keep the startup terminal open.
 
-To stop Vite or Laravel, focus its terminal and press **Ctrl+C**. Start them again next time using the same two commands.
-
-To compile frontend assets without the Vite development server, run `npm run build` at the project root. Vite writes compiled files and a manifest to `public/build/`. Run this after frontend changes when you need compiled assets; use `npm run dev` for normal development.
+Press **Ctrl+C** in that terminal to stop all three services. Stop any separately running instances before starting this command. To compile frontend assets for use without Vite, run `npm run build`.
 
 Run `php artisan migrate` only when new project migrations are added or a database is not yet migrated. Run `php artisan db:seed` when you intentionally need local demo accounts/categories (safe to repeat for the existing seed data). Avoid destructive database reset commands.
 
@@ -374,10 +353,10 @@ Run `php artisan migrate` only when new project migrations are added or a databa
 | Migration error | Read the first database error, verify MySQL is running and supports enforced `CHECK` constraints (MySQL 8.0.16+), and confirm the configured database is empty or intended for this app. Do not use `migrate:fresh` as a default fix; it deletes tables/data. |
 | Seeder error | Confirm `APP_ENV=local` and `MAIL_MAILER=log` in `.env`, then run `php artisan config:clear` and retry. A role conflict on a demo email needs manual inspection of that local account; do not delete data blindly. |
 | Demo login fails | Run `php artisan db:seed`, confirm the locally supplied login details, and verify `.env` points to the database you seeded. The seeded demo Farmer is not permitted to sell. |
-| Vite manifest error / missing compiled frontend assets | For development, start `npm run dev` and keep it running. Otherwise run `npm ci` followed by `npm run build`. |
+| Vite manifest error / missing compiled frontend assets | For development, start `composer dev` and keep it running. Otherwise run `npm ci` followed by `npm run build`. |
 | Stale `public/hot` marker after stopping Vite | Remove the generated marker and rebuild. PowerShell: `Remove-Item public/hot -ErrorAction SilentlyContinue`; macOS/Linux: `rm -f public/hot`. |
 | Storage permission error | Laravel needs write access to `storage/` and `bootstrap/cache/`. On Windows check folder security permissions; on macOS/Linux correct ownership/permissions for your local user. Avoid broad world-writable permissions. |
-| Port 8000 or Vite port is already in use | Start Laravel on another port, e.g. `php artisan serve --port=8001`. Stop the other process using Vite's port or configure Vite to use an available port. |
+| Laravel or Vite port is already in use | Stop the process using that port, then rerun `composer dev`. Defaults are Laravel 8000 and Vite 5173. The launcher keeps configured ports instead of silently trying another one. |
 
 ## Compatibility and Verification Notes
 
@@ -394,3 +373,5 @@ Run `php tests/Workflow/farmer-workflow.php` against local MySQL after migration
 Authenticated Chrome verification covered real registration, rejection, resubmission, approval, suspension, banning, reactivation, unbanning, private previews, blocked sessions/login, keyboard row navigation, state-preserving return links, AJAX tabs/history and 1440/768/390px layouts in light/dark mode. Browser fixtures are temporary and cleaned up after verification. No bulk demo dataset was seeded.
 
 `FarmerSeeder` remains a local-only, log-mail-only, idempotent unverified-account helper. If manually needed, configure `DEMO_FARMER_EMAIL` and `DEMO_FARMER_PASSWORD` in the ignored local environment before `php artisan db:seed --class=FarmerSeeder`. It never invents KYC approval or verification documents. Bulk demo seeding remains a separate task.
+
+Admin User Management uses separate Customers, Farmers, and Delivery Agents pages. Shared account detail and access controls remain available within those sections; there is no combined All Accounts module.

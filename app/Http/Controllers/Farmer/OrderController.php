@@ -48,7 +48,7 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): View
     {
         abort_unless($order->farmer_id === $request->user()->id, 404);
-        return view('farmer.orders.show', ['order' => $order->load('items.product.images', 'payment', 'customer', 'currentDeliveryAssignment.agent')]);
+        return view('farmer.orders.show', ['order' => $order->load('items.product.images', 'payment', 'customer', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
     }
 
     public function transition(Request $request, Order $order, string $action, FarmerOrderService $service): RedirectResponse

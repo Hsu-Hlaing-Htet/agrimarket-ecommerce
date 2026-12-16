@@ -75,6 +75,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware('role:CUSTOMER')->name('customer.orders.show');
 
     Route::middleware('role:FARMER')->group(function (): void {
+        Route::get('farmer/sales-reports', [\App\Http\Controllers\Farmer\SalesReportController::class, 'index'])->name('farmer.sales-reports.index');
         Route::get('farmer/orders', [\App\Http\Controllers\Farmer\OrderController::class, 'index'])->name('farmer.orders.index');
         Route::get('farmer/orders/{order}', [\App\Http\Controllers\Farmer\OrderController::class, 'show'])->name('farmer.orders.show');
         Route::patch('farmer/orders/{order}/{action}', [\App\Http\Controllers\Farmer\OrderController::class, 'transition'])->whereIn('action', ['accept', 'reject', 'preparing', 'ready'])->middleware('throttle:30,1')->name('farmer.orders.transition');
@@ -96,9 +97,12 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     });
 
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
         Route::get('products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show'])->name('products.show');
         Route::get('orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
+        Route::get('payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/{payment}', [\App\Http\Controllers\Admin\PaymentController::class, 'show'])->name('payments.show');
         Route::get('deliveries', [\App\Http\Controllers\Admin\DeliveryController::class, 'index'])->name('deliveries.index');
         Route::get('deliveries/{order}', [\App\Http\Controllers\Admin\DeliveryController::class, 'show'])->name('deliveries.show');
         Route::get('orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
@@ -109,12 +113,16 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
         Route::patch('farmers/{farmer}', [\App\Http\Controllers\Admin\FarmerController::class, 'update'])->name('farmers.update');
         Route::get('farmers/{farmer}/documents/{submission}/{kind}', [\App\Http\Controllers\Admin\FarmerController::class, 'document'])->name('farmers.document');
         Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
-        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
-        Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
-        Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
+        foreach (['customers' => 'CUSTOMER', 'delivery-agents' => 'DELIVERY_AGENT'] as $section => $role) {
+            Route::get($section, [AdminUserController::class, 'index'])->defaults('management_role', $role)->name($section.'.index');
+        }
         Route::get('delivery-agents/create', [AdminDeliveryAgentController::class, 'create'])->name('delivery-agents.create');
         Route::get('delivery-agents/{deliveryAgent}/edit', [AdminDeliveryAgentController::class, 'edit'])->name('delivery-agents.edit');
         Route::post('delivery-agents', [AdminDeliveryAgentController::class, 'store'])->name('delivery-agents.store');
         Route::put('delivery-agents/{deliveryAgent}', [AdminDeliveryAgentController::class, 'update'])->name('delivery-agents.update');
+        foreach (['customers' => 'CUSTOMER', 'delivery-agents' => 'DELIVERY_AGENT'] as $section => $role) {
+            Route::get($section.'/{user}', [AdminUserController::class, 'show'])->defaults('management_role', $role)->name($section.'.show');
+            Route::patch($section.'/{user}/status', [AdminUserController::class, 'updateStatus'])->defaults('management_role', $role)->name($section.'.status');
+        }
     });
 });

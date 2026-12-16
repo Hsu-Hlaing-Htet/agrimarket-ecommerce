@@ -21,6 +21,10 @@
         }
     },
     "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan dev:serve"
+        ],
         "setup": [
             "composer install --no-interaction --no-dev",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",

@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
+    public const STATUS_PENDING = 'PENDING';
+    public const STAGES = ['PENDING', 'CONFIRMED', 'PACKING', 'READY_FOR_PICKUP', 'ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'];
+    public const STATUSES = [...self::STAGES, 'REJECTED', 'CANCELLED', 'DELIVERY_FAILED'];
+
+    public function statusHistories(): HasMany { return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at')->orderBy('id'); }
+
     protected $fillable = ['customer_id', 'farmer_id', 'checkout_token', 'status', 'payment_method', 'subtotal_mmk', 'delivery_fee_mmk', 'total_mmk', 'customer_name', 'customer_phone', 'delivery_address', 'delivery_township', 'farmer_name', 'farmer_phone', 'pickup_address', 'pickup_township'];
 
     protected function casts(): array

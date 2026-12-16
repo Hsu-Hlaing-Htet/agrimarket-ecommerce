@@ -46,8 +46,7 @@ class DeliveryAssignmentService
                 $locked->save();
             }
 
-            $order->status = $next;
-            $order->save();
+            app(OrderStatusService::class)->transition($order, $next, $lockedAgent, $next === 'DELIVERED' ? $locked->ended_at : null);
 
             return $locked->fresh(['order', 'agent']);
         }, 3);
@@ -109,8 +108,7 @@ class DeliveryAssignmentService
             $locked->status = 'ACCEPTED';
             $locked->accepted_at = now();
             $locked->save();
-            $order->status = 'ASSIGNED';
-            $order->save();
+            app(OrderStatusService::class)->transition($order, 'ASSIGNED', $lockedAgent, $locked->accepted_at);
 
             return $locked->fresh(['order', 'agent']);
         }, 3);

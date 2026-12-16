@@ -1,3 +1,6 @@
+import './features/farmer-sales-reports.js';
+import './features/farmer-dashboard.js';
+import './admin/dashboard.js';
 import './features/farmer-products.js';
 import './features/farmer-inventory.js';
 import { initializeAdminDataTables } from './admin/data-table.js';

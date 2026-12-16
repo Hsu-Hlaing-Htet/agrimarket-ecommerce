@@ -1,0 +1,62 @@
+@extends('layouts.admin', ['pageTitle' => 'Payment Details', 'breadcrumbs' => ['Admin', 'Operations', 'Payments', 'Payment Details']])
+
+@section('content')
+<div class="admin-user-detail-page">
+    <x-back-button :href="route('admin.payments.index', $listQuery)" />
+    <x-admin.page-heading title="Payment Details">
+        <x-button variant="quiet" :href="route('admin.orders.show', $payment->order)">View Order #{{ $payment->order_id }}</x-button>
+    </x-admin.page-heading>
+
+    <article class="admin-card admin-user-detail-card">
+        <header class="order-receipt__heading">
+            <span class="order-receipt__icon"><x-admin.icon name="payment" size="23" /></span>
+            <div><h2>Payment #{{ $payment->id }}</h2><x-admin.status-badge :status="$payment->status" /></div>
+        </header>
+
+        <section class="admin-user-section">
+            <h2>Payment Information</h2>
+            <dl class="admin-user-details">
+                <div><dt>Payment Method</dt><dd>{{ $methods[$payment->method] ?? $payment->method }}</dd></div>
+                <div><dt>Amount</dt><dd>{{ number_format((int) $payment->amount_mmk) }} MMK</dd></div>
+                <div class="admin-user-details__wide"><dt>Transaction Reference</dt><dd class="break-all">{{ $payment->reference ?? '—' }}</dd></div>
+                @foreach(['Created At' => $payment->created_at, 'Updated At' => $payment->updated_at, 'Payment Date' => $payment->paid_at] as $label => $timestamp)
+                    <div><dt>{{ $label }}</dt><dd>
+                        @if($timestamp)<time datetime="{{ $timestamp->toAtomString() }}">{{ $timestamp->format('d M Y, H:i') }}</time>@else — @endif
+                    </dd></div>
+                @endforeach
+            </dl>
+        </section>
+
+        <section class="admin-user-section">
+            <h2>Related Order</h2>
+            <dl class="admin-user-details">
+                <div><dt>Order Number</dt><dd>#{{ $payment->order_id }}</dd></div>
+                <div><dt>Order Status</dt><dd><x-admin.status-badge :status="$payment->order->status" :label="$payment->order->status === 'READY_FOR_PICKUP' ? 'Ready' : null" /></dd></div>
+                <div><dt>Customer</dt><dd>{{ $payment->order->customer_name }}</dd></div>
+                <div><dt>Farmer</dt><dd>{{ $payment->order->farmer_name }}</dd></div>
+                <div><dt>Order Total</dt><dd>{{ number_format((int) $payment->order->total_mmk) }} MMK</dd></div>
+                <div><dt>Order Date</dt><dd>
+                    @if($payment->order->created_at)<time datetime="{{ $payment->order->created_at->toAtomString() }}">{{ $payment->order->created_at->format('d M Y, H:i') }}</time>@else — @endif
+                </dd></div>
+            </dl>
+        </section>
+
+        @if($payment->status === 'REFUNDED' || $payment->refunded_at)
+            <section class="admin-user-section">
+                <h2>Refund Information</h2>
+                <dl class="admin-user-details">
+                    @if($payment->status === 'REFUNDED')
+                        <div><dt>Full Refund</dt><dd>{{ number_format((int) $payment->amount_mmk) }} MMK</dd></div>
+                    @endif
+                    <div><dt>Refunded At</dt><dd>
+                        @if($payment->refunded_at)<time datetime="{{ $payment->refunded_at->toAtomString() }}">{{ $payment->refunded_at->format('d M Y, H:i') }}</time>@else — @endif
+                    </dd></div>
+                    @if($payment->order->cancellation_reason)
+                        <div class="admin-user-details__wide"><dt>Order Cancellation Reason</dt><dd>{{ $payment->order->cancellation_reason }}</dd></div>
+                    @endif
+                </dl>
+            </section>
+        @endif
+    </article>
+</div>
+@endsection

@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -44,7 +45,7 @@ class CartController extends Controller
         return view('customer.cart.index', ['groups' => $groups, 'total' => $total, 'cartReady' => true]);
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    public function store(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $quantity = $this->quantity($request);
         $this->requireCart();
@@ -62,6 +63,13 @@ class CartController extends Controller
                 CartItem::create(['customer_id' => $request->user()->id, 'product_id' => $lockedProduct->id, 'quantity_kg' => $next]);
             }
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Product added to cart.',
+                'cart_count' => $request->user()->cartItems()->count(),
+            ])->header('Cache-Control', 'private, no-store');
+        }
 
         return redirect()->route('customer.cart.index')->with('success', 'Product added to cart.');
     }

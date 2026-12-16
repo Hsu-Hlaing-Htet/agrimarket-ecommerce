@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Admin\DashboardMetrics;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -14,7 +15,7 @@ class PortalController extends Controller
         $user = $request->user();
 
         if ($user->hasRole(User::ROLE_ADMIN)) {
-            return view('admin.dashboard', ['admin' => $user]);
+            return view('admin.dashboard', app(DashboardMetrics::class)->get(in_array($request->query('range'), ['7D', '30D', '90D', '12M'], true) ? $request->query('range') : '30D'));
         }
 
         if ($user->hasRole(User::ROLE_DELIVERY_AGENT)) {
@@ -23,16 +24,14 @@ class PortalController extends Controller
 
         $portal = self::dataFor($user);
 
-        $farmerDashboard = $user->hasRole(User::ROLE_FARMER) ? [
-            'products' => \App\Models\Product::query()->where('farmer_id', $user->id)->count(),
-            'orders' => \App\Models\Order::query()->where('farmer_id', $user->id)->count(),
-            'kyc' => $user->latestKycSubmission?->status ?? 'NOT_SUBMITTED',
-        ] : null;
+        if ($user->hasRole(User::ROLE_FARMER)) {
+            $range = in_array($request->query('range'), ['7D','30D','90D','12M'], true) ? $request->query('range') : '30D';
+            return view('portals.farmer', app(\App\Services\Farmer\DashboardMetrics::class)->get($user, $range) + compact('portal', 'user'));
+        }
 
         return view($user->hasRole(User::ROLE_FARMER) ? 'portals.farmer' : 'portals.show', [
             'portal' => $portal,
             'user' => $user,
-            'farmerDashboard' => $farmerDashboard,
         ]);
     }
 
@@ -44,7 +43,7 @@ class PortalController extends Controller
                 'title' => 'Customer Portal',
                 'greeting' => 'Your marketplace home',
                 'description' => 'Browse crop listings and manage your marketplace activity as those features become available.',
-                'items' => ['Marketplace', 'Product Details', 'Favourites', 'Shopping Cart', 'Checkout', 'My Orders', 'Order Details', 'Payment Information', 'Live Delivery Tracking', 'Product Reviews', 'Notifications', 'My Profile'],
+                'items' => ['Marketplace', 'Product Details', 'Favourites', 'Shopping Cart', 'Checkout', 'My Orders', 'Order Details', 'Payment Information', 'Product Reviews', 'Notifications', 'My Profile'],
                 'next' => 'Explore the marketplace',
                 'next_url' => route('marketplace'),
                 'mobile_first' => false,
@@ -64,7 +63,7 @@ class PortalController extends Controller
                 'title' => 'Admin Portal',
                 'greeting' => 'Administration workspace',
                 'description' => 'Administrative operations will be added with their complete approved workflows.',
-                'items' => ['Customer Management', 'Farmer Management', 'Farmer KYC Review', 'Delivery Agent Management', 'Category Management', 'Product Oversight', 'Order Management', 'Payment and Refund Information', 'Delivery Assignment Management', 'Failed Delivery Management', 'Live Delivery Monitoring', 'Delivery Fee Management', 'Review Moderation', 'Contact Messages', 'Reports and Analytics', 'Notifications', 'My Profile'],
+                'items' => ['Customer Management', 'Farmer Management', 'Farmer KYC Review', 'Delivery Agent Management', 'Category Management', 'Product Oversight', 'Order Management', 'Payment and Refund Information', 'Delivery Assignment Management', 'Failed Delivery Management', 'Delivery Status Monitoring', 'Delivery Fee Management', 'Review Moderation', 'Contact Messages', 'Reports and Analytics', 'Notifications', 'My Profile'],
                 'next' => 'Review your account',
                 'next_url' => route('account.show'),
                 'mobile_first' => false,
@@ -73,8 +72,8 @@ class PortalController extends Controller
                 'key' => 'delivery-agent',
                 'title' => 'Delivery Agent Portal',
                 'greeting' => 'Your delivery workspace',
-                'description' => 'This mobile-first portal foundation does not yet offer delivery actions or GPS tracking.',
-                'items' => ['Incoming Assignments', 'Active Delivery', 'Pickup Information', 'Delivery Information', 'Live GPS Tracking', 'Delivery History', 'Notifications', 'My Profile'],
+                'description' => 'Manage assigned deliveries and view delivery history.',
+                'items' => ['Incoming Assignments', 'Active Delivery', 'Pickup Information', 'Delivery Information', 'Delivery History', 'Notifications', 'My Profile'],
                 'next' => 'Review your account',
                 'next_url' => route('account.show'),
                 'mobile_first' => true,

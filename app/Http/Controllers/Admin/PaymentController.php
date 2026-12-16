@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Payment;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class PaymentController extends Controller
+{
+    private const METHODS = [
+        'COD' => 'Cash on Delivery',
+        'MOCK_ONLINE' => 'Mock Online Payment',
+    ];
+
+    private const STATUSES = ['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED'];
+
+    private const SORTS = [
+        'order' => 'payments.order_id',
+        'customer' => 'orders.customer_name',
+        'farmer' => 'orders.farmer_name',
+        'method' => 'payments.method',
+        'amount' => 'payments.amount_mmk',
+        'status' => 'payments.status',
+        'date' => 'payments.paid_at',
+    ];
+
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'method' => ['nullable', Rule::in(array_keys(self::METHODS))],
+            'status' => ['nullable', Rule::in(self::STATUSES)],
+            'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => ['nullable', 'integer', Rule::in([15, 30, 50])],
+        ]);
+
+        $term = trim($filters['search'] ?? '');
+        $sort = $filters['sort'] ?? 'date';
+        $direction = $filters['direction'] ?? 'desc';
+        $query = Payment::query()->select('payments.*')
+            ->join('orders', 'orders.id', '=', 'payments.order_id')
+            ->with('order');
+
+        if ($term !== '') {
+            $like = '%'.addcslashes($term, '\\%_').'%';
+            $orderNumber = ltrim(ltrim($term, '#'));
+            $query->where(function (Builder $matches) use ($like, $orderNumber): void {
+                $matches->where('orders.customer_name', 'like', $like)
+                    ->orWhere('orders.farmer_name', 'like', $like)
+                    ->orWhere('payments.reference', 'like', $like);
+                if (ctype_digit($orderNumber)) {
+                    $matches->orWhere('payments.order_id', $orderNumber);
+                }
+            });
+        }
+        foreach (['method', 'status'] as $filter) {
+            if (filled($filters[$filter] ?? null)) {
+                $query->where('payments.'.$filter, $filters[$filter]);
+            }
+        }
+
+        if ($sort === 'date') {
+            $query->orderByRaw('payments.paid_at IS NULL');
+        }
+        $payments = $query->orderBy(self::SORTS[$sort], $direction)
+            ->orderBy('payments.id', $direction)
+            ->paginate((int) ($filters['per_page'] ?? 15))->withQueryString();
+
+        return view('admin.payments.index', [
+            'payments' => $payments,
+            'filters' => $filters,
+            'sort' => $sort,
+            'direction' => $direction,
+            'methods' => self::METHODS,
+            'statuses' => self::STATUSES,
+            'hasFilters' => $term !== '' || filled($filters['method'] ?? null) || filled($filters['status'] ?? null),
+            'listQuery' => $request->only(['search', 'status', 'method', 'sort', 'direction', 'per_page', 'page']),
+        ]);
+    }
+
+    public function show(Request $request, Payment $payment): View
+    {
+        return view('admin.payments.show', [
+            'payment' => $payment->load('order'),
+            'methods' => self::METHODS,
+            'listQuery' => $request->only(['search', 'status', 'method', 'sort', 'direction', 'per_page', 'page']),
+        ]);
+    }
+}
