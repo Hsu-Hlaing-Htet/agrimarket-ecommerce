@@ -152,6 +152,11 @@ class ProductSeeder extends Seeder
                 $farmer = User::whereKey($owner->id)->lockForUpdate()->firstOrFail();
                 if (! $farmer->canSell()) return;
                 $existing = Product::withTrashed()->where('farmer_id', $farmer->id)->get();
+                $existing->each(function (Product $product): void {
+                    if (preg_match('/-demo-farmer-'.preg_quote((string) $product->farmer_id, '/').'$/', $product->slug)) {
+                        $this->seedImages($product, 0, $product->name, $product->category?->name ?? '');
+                    }
+                });
                 $names = $existing->pluck('name')->all();
                 // Preserve owner-created and legacy seeded products, including soft-deleted rows.
                 $remaining = max(0, $target - $existing->count());
@@ -185,6 +190,31 @@ class ProductSeeder extends Seeder
 
     private function seedImages(Product $product, int $index, string $name, string $category): void
     {
+        // Only our reserved demo slug and demo image paths may be refreshed.
+        $photoKey = match ($name) {
+            'Mandalay Sein Ta Lone mango' => 'mango',
+            'Inle Lake tomatoes' => 'tomato',
+            'Magway white sesame' => 'white-sesame',
+            'Meiktila black sesame' => 'black-sesame',
+            default => null,
+        };
+        if ($photoKey && $product->slug === Str::slug($name).'-demo-farmer-'.$product->farmer_id) {
+            $images = $product->images()->orderBy('position')->get();
+            if ($images->every(fn ($image) => preg_match('~^products/'.preg_quote((string) $product->id, '~').'/demo-\d{3}-\d+\.jpg$~', $image->path))) {
+                $photos = [1, 2];
+                foreach ($photos as $position => $variation) {
+                    $source = database_path('seeders/assets/products/'.$photoKey.'-'.$variation.'.webp');
+                    if (! is_file($source)) throw new RuntimeException('Missing crop photo: '.$source);
+                    $path = 'products/'.$product->id.'/demo-'.$photoKey.'-'.$variation.'.webp';
+                    if (! Storage::disk('public')->exists($path)) Storage::disk('public')->put($path, file_get_contents($source));
+                    $image = $images->get($position);
+                    if ($image) $image->update(['path' => $path, 'position' => $position, 'is_main' => $position === 0]);
+                    else $product->images()->create(['path' => $path, 'position' => $position, 'is_main' => $position === 0]);
+                }
+                $images->skip(count($photos))->each(fn ($image) => $image->delete());
+                return;
+            }
+        }
         if ($product->images()->exists()) return;
         $folder = 'products/'.$product->id;
         $paths = [];

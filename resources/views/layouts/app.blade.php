@@ -26,15 +26,15 @@
             :has-sidebar="$portalHasSidebar ?? false"
         />
     @else
-        <header class="site-header">
+        <header class="site-header" data-public-navbar>
             <div class="site-header__inner">
-                <x-brand-logo />
-                <nav class="site-nav" aria-label="Main navigation">
-                    <a class="site-nav__link" href="{{ route('home') }}">Home</a>
-                    <a class="site-nav__link" href="{{ route('marketplace') }}">Shop</a>
-                    <a class="site-nav__link site-nav__optional" href="{{ route('about') }}">About</a>
-                    <a class="site-nav__link site-nav__optional" href="{{ route('how-it-works') }}">How it works</a>
-                    <a class="site-nav__link site-nav__optional" href="{{ route('contact') }}">Contact</a>
+                <div class="site-header__brand"><x-brand-logo /><span>AgriMarket</span></div>
+                <nav class="site-nav" id="public-navigation" aria-label="Main navigation">
+                    @foreach ([['home', 'Home', 'home'], ['marketplace', 'Shop', 'marketplace|products.*'], ['about', 'About', 'about'], ['how-it-works', 'How It Works', 'how-it-works'], ['contact', 'Contact', 'contact']] as [$destination, $label, $activeRoutes])
+                        <a class="site-nav__link" data-letter-swap href="{{ route($destination) }}" @if(request()->routeIs(...explode('|', $activeRoutes))) aria-current="page" @endif>{{ $label }}</a>
+                    @endforeach
+                </nav>
+                <div class="site-header__actions">
                     @auth
                         @if (auth()->user()->hasRole(\App\Models\User::ROLE_CUSTOMER))
                             @php
@@ -59,6 +59,7 @@
                                     <nav aria-label="Customer account">
                                         <a href="{{ route('account.edit') }}"><x-admin.icon name="users" size="18" />Profile</a>
                                         <a href="{{ route('customer.orders.index') }}"><x-admin.icon name="order" size="18" />Orders</a>
+                                        <a href="{{ route('customer.feedback.index') }}"><x-admin.icon name="star" size="18" />Customer Feedback</a>
                                         <span aria-disabled="true" title="Favorites are not available yet"><x-admin.icon name="heart" size="18" />Favorites</span>
                                         <a href="{{ route('customer.cart.index') }}"><x-admin.icon name="cart" size="18" />Cart</a>
                                         <span class="site-profile-menu__divider" role="separator"></span>
@@ -87,7 +88,8 @@
                         <a class="site-nav__link" href="{{ route('login') }}">Login</a>
                         <a class="site-nav__register" href="{{ route('register') }}">Register</a>
                     @endauth
-                </nav>
+                    <button class="site-header__menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="public-navigation" aria-expanded="false" data-public-menu-toggle><x-admin.icon name="menu" size="22" /></button>
+                </div>
             </div>
         </header>
     @endif

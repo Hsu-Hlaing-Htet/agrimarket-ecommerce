@@ -16,6 +16,11 @@
 @import './pages/account.css';
 @import './pages/landing.css';
 @import './pages/public.css';
+@import './pages/about.css';
+@import './pages/how-it-works.css';
+@import './pages/policy.css';
+@import './pages/contact.css';
+@import './pages/shop.css';
 @import './layouts/portal.css';
 @import './layouts/footer.css';
 @import './components/alert.css';

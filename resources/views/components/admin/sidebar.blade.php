@@ -49,6 +49,9 @@
         <x-admin.nav-group id="analytics" label="Analytics" :active="request()->routeIs('admin.reports.*')">
             <x-admin.nav-item label="Reports" icon="chart" :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')" />
         </x-admin.nav-group>
+        <x-admin.nav-group id="support" label="Support" :active="request()->routeIs('admin.feedback.*')">
+            <x-admin.nav-item label="Customer Feedback" icon="star" :href="route('admin.feedback.index')" :active="request()->routeIs('admin.feedback.*')" />
+        </x-admin.nav-group>
         @endif
     </nav>
 </aside>

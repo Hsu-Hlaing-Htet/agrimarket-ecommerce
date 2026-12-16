@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             CategorySeeder::class,
             CustomerSeeder::class,
+            CustomerFeedbackSeeder::class,
             FarmerSeeder::class,
             DeliveryAgentSeeder::class,
             ProductSeeder::class,

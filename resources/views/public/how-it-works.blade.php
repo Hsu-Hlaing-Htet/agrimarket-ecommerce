@@ -1,12 +1,26 @@
 @extends('layouts.app', ['title' => 'How It Works · AgriMarket'])
 
 @section('content')
-    <x-public-page title="How it works" eyebrow="A clear process" intro="The marketplace workflow is being built in stages. The steps below describe the approved business rules; not all actions are available yet." status="Marketplace ordering and delivery operations are not implemented yet.">
-        <div class="steps-grid steps-grid--vertical">
-            <article class="step-card"><span>01</span><h2>Browse crop products</h2><p>Customers will browse active products and see current stock and prices per kilogram.</p></article>
-            <article class="step-card"><span>02</span><h2>Check out with one farmer</h2><p>Each checkout contains products from one farmer and snapshots the current order details.</p></article>
-            <article class="step-card"><span>03</span><h2>Farmer responds</h2><p>The farmer accepts or rejects the pending order under the approved response rules.</p></article>
-            <article class="step-card"><span>04</span><h2>One payment and delivery</h2><p>Each order has one payment and one logical delivery. Delivery assignments may change without creating a new order.</p></article>
+    @php
+        $guides = [
+            'customers' => [['shopping-bag','Browse local crops','Explore available products and prices per kilogram.'],['cart','Build a farmer-based cart','Items are grouped by farmer. Each checkout contains crops from one farmer.'],['payment','Confirm checkout','Review stock, price, registered address and delivery fee. Choose COD or Mock Online Payment.'],['package-check','Follow your order','See acceptance, preparation, pickup and delivery status in Orders.'],['delivery','Receive your harvest','Accept the goods at your registered address. Pay COD after successful delivery when applicable.']],
+            'farmers' => [['farmer','Register your farm','Create a farmer account with personal and farm details.'],['kyc','Submit verification','Upload the required NRC PDF for Admin review. Approval is required before selling.'],['product','List your crops','Set photos, price per kilogram and initial stock for eligible crop products.'],['category','Manage stock','Record stock changes through Inventory.'],['order','Process orders','Accept or reject pending orders. Accepted orders move to Preparing. Mark them Ready when packed.'],['hand','Hand over the harvest','Give the prepared order to the assigned delivery agent.']],
+            'agents' => [['user-check','Activate your account','Use the account provided by Admin and complete onboarding.'],['circle-check','Set availability','Go Online when available. An accepted assignment makes you Busy.'],['assignment','Respond to an offer','Accept or reject a new assignment before its countdown expires.'],['hand','Collect from the farmer','Use the saved pickup address and confirm collection.'],['delivery','Deliver to the customer','Start Delivery and use the saved destination address.'],['payment','Complete the delivery','Collect COD when applicable and confirm Delivered. Availability returns to Online.']],
+        ];
+    @endphp
+    <div class="page-shell role-guide" data-role-guide>
+        <header class="role-guide__intro"><p>HOW AGRIMARKET WORKS</p><h1>From farm to <em>doorstep.</em></h1><p>Explore the steps for shopping, selling, and delivering local harvests.</p></header>
+        <div class="role-guide__tabs" role="tablist" aria-label="Choose a marketplace guide">
+            @foreach (['customers'=>'Customers','farmers'=>'Farmers','agents'=>'Delivery Agents'] as $key=>$label)<button type="button" role="tab" id="guide-tab-{{ $key }}" aria-controls="guide-panel-{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}">{{ $label }}</button>@endforeach
         </div>
-    </x-public-page>
+        @foreach ($guides as $role=>$steps)
+            <section class="role-guide__panel" role="tabpanel" id="guide-panel-{{ $role }}" aria-labelledby="guide-tab-{{ $role }}" tabindex="0" @if (!$loop->first) hidden @endif><ol class="role-guide__steps">
+                @foreach ($steps as [$icon,$title,$description])<li class="role-guide__step" style="--step-delay: {{ $loop->index * 70 }}ms"><span class="role-guide__icon"><x-admin.icon :name="$icon" size="26" /></span><div><small>{{ sprintf('%02d', $loop->iteration) }}</small><h2>{{ $title }}</h2><p>{{ $description }}</p></div></li>@endforeach
+            </ol><div class="role-guide__footer"><p>One Farmer = One Checkout = One Order = One Payment = One Delivery.</p>
+                @if ($role==='customers')<x-button :href="route('marketplace')">Explore Crops <x-admin.icon name="arrow-right" size="18" /></x-button>
+                @elseif ($role==='farmers')<x-button :href="route('register', ['role'=>'FARMER'])">Become a Farmer <x-admin.icon name="arrow-right" size="18" /></x-button>
+                @else<x-button :href="route('login')">Agent Login <x-admin.icon name="arrow-right" size="18" /></x-button>@endif
+            </div></section>
+        @endforeach
+    </div>
 @endsection

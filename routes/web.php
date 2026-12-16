@@ -73,6 +73,12 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     });
     Route::get('/orders', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->middleware('role:CUSTOMER')->name('customer.orders.index');
     Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware('role:CUSTOMER')->name('customer.orders.show');
+    Route::middleware('role:CUSTOMER')->prefix('feedback')->name('customer.feedback.')->group(function (): void {
+        Route::get('/', [\App\Http\Controllers\Customer\FeedbackController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\Customer\FeedbackController::class, 'store'])->middleware('throttle:6,1')->name('store');
+        Route::get('/{feedback}/edit', [\App\Http\Controllers\Customer\FeedbackController::class, 'edit'])->name('edit');
+        Route::put('/{feedback}', [\App\Http\Controllers\Customer\FeedbackController::class, 'update'])->middleware('throttle:6,1')->name('update');
+    });
 
     Route::middleware('role:FARMER')->group(function (): void {
         Route::get('farmer/sales-reports', [\App\Http\Controllers\Farmer\SalesReportController::class, 'index'])->name('farmer.sales-reports.index');
@@ -97,6 +103,9 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     });
 
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('customer-feedback', [\App\Http\Controllers\Admin\FeedbackController::class, 'index'])->name('feedback.index');
+        Route::get('customer-feedback/{feedback}', [\App\Http\Controllers\Admin\FeedbackController::class, 'show'])->name('feedback.show');
+        Route::patch('customer-feedback/{feedback}', [\App\Http\Controllers\Admin\FeedbackController::class, 'moderate'])->middleware('throttle:30,1')->name('feedback.moderate');
         Route::get('reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
         Route::get('products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'show'])->name('products.show');
