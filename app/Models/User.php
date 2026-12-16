@@ -48,6 +48,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(CartItem::class, 'customer_id');
     }
 
+    public function customerFeedback(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CustomerFeedback::class, 'user_id');
+    }
+
     public function deliveryAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(DeliveryAssignment::class, 'agent_id');

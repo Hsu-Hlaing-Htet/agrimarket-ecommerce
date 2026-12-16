@@ -106,6 +106,7 @@
     color: var(--admin-status-success);
 }
 
+.admin-status-badge--hidden,
 .admin-status-badge--inactive {
     border-color: var(--border);
     background: var(--surface-muted);

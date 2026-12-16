@@ -1,4 +1,15 @@
 import './features/product-cards.js';
+import './features/harvest-hero.js';
+import './features/landing-categories.js';
+import './features/product-carousel.js';
+import './features/farmer-banner.js';
+import './features/harvest-journey.js';
+import './features/community.js';
+import './features/about-page.js';
+import './features/role-guide.js';
+import './features/policy-page.js';
+import './features/shop.js';
+import './features/public-navbar.js';
 import './features/testimonials.js';
 import './features/faq-tabs.js';
 import './theme.js';

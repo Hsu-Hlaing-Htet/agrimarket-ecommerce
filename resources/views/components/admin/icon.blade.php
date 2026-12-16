@@ -2,6 +2,18 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @switch($name)
+        @case('arrow-right')
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+            @break
+        @case('sprout')
+            <path d="M12 21v-9M12 16c-6 0-9-3-9-9 6 0 9 3 9 9ZM12 12c0-6 3-9 9-9 0 6-3 9-9 9Z"/>
+            @break
+        @case('shield-check')
+            <path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3Z"/><path d="m8 12 3 3 5-6"/>
+            @break
+        @case('handshake')
+            <path d="m3 8 4-4 5 2 5-2 4 4-3 7-5 5a2 2 0 0 1-3 0l-5-5-2-7Z"/><path d="m12 6-4 4a2 2 0 0 0 3 3l2-2 5 5M3 8l-2 4 4 3M21 8l2 4-5 3M10 16l3 3M13 14l3 3"/>
+            @break
         @case('brand-facebook')
             <path fill="currentColor" stroke="none" d="M14 22v-9h3l.5-4H14V6.5c0-1.2.4-2 2-2h1.7V1.2C16.9 1.1 16.1 1 15.3 1 12 1 10 3 10 6.5V9H7v4h3v9h4Z"/>
             @break

@@ -87,32 +87,6 @@
 }
 
 @media (max-width: 640px) {
-    .site-header__inner {
-        width: min(100% - 24px, 1200px);
-    }
-
-    .site-header__inner {
-        min-height: 68px;
-        flex-wrap: wrap;
-        padding-block: 6px;
-    }
-
-    .site-nav {
-        width: 100%;
-        overflow-x: auto;
-        gap: 4px;
-        justify-content: flex-start;
-        scrollbar-width: thin;
-    }
-
-    .site-nav__link,
-    .site-nav__register {
-        min-height: 38px;
-        flex: 0 0 auto;
-        padding-inline: 9px;
-        font-size: 0.78rem;
-    }
-
     .brand-logo {
         width: 94px;
         height: 60px;
