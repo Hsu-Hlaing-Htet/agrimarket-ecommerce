@@ -1,3 +1,6 @@
+import './features/product-cards.js';
+import './features/testimonials.js';
+import './features/faq-tabs.js';
 import './theme.js';
 import './features/error-page.js';
 import './features/customer-profile-menu.js';

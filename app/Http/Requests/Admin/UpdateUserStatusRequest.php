@@ -14,7 +14,7 @@ class UpdateUserStatusRequest extends FormRequest
 
         return ($this->user()?->hasRole(User::ROLE_ADMIN) ?? false)
             && $target instanceof User
-            && $target->role !== User::ROLE_FARMER
+            && $target->role === $this->route('management_role')
             && in_array($target->role, User::MANAGEABLE_ROLES, true);
     }
 
@@ -26,8 +26,6 @@ class UpdateUserStatusRequest extends FormRequest
             'selling_enabled' => ['prohibited'],
             'is_online' => ['prohibited'],
             'search_filter' => ['nullable', 'string', 'max:120'],
-            'role_filter' => ['nullable', Rule::in(User::MANAGEABLE_ROLES)],
-            'role_view_filter' => ['sometimes', 'boolean'],
             'status_filter' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED, User::STATUS_BANNED])],
         ];
     }

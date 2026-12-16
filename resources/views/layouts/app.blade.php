@@ -96,6 +96,9 @@
         @yield('content')
     </main>
 
+    @unless ($portalTheme ?? false)
+        <x-public-footer />
+    @else
     <footer class="site-footer">
         <div class="site-footer__inner">
             <div class="site-footer__brand"><x-brand-logo /><p>Connecting local crop farmers and customers.</p></div>
@@ -104,5 +107,6 @@
         </div>
         <p class="site-footer__copyright">AgriMarket</p>
     </footer>
+    @endunless
 </body>
 </html>

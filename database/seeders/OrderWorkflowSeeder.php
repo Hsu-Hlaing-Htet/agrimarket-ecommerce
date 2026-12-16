@@ -27,7 +27,7 @@ class OrderWorkflowSeeder extends Seeder
     public function run(): void
     {
         DemoAccounts::guard();
-        foreach (['orders', 'order_items', 'payments', 'delivery_assignments', 'delivery_fees', 'products'] as $table) {
+        foreach (['orders', 'order_items', 'payments', 'delivery_assignments', 'delivery_fees', 'products', 'order_status_histories'] as $table) {
             if (! Schema::hasTable($table)) {
                 throw new RuntimeException("Run the approved migrations before OrderWorkflowSeeder: {$table} is missing.");
             }
@@ -241,6 +241,48 @@ class OrderWorkflowSeeder extends Seeder
                 ]);
                 $assignment->forceFill(['created_at' => $offerTime, 'updated_at' => $ended ?? $changed])->saveQuietly();
             }
+
+            // New demo orders have a complete synthetic, chronological workflow.
+            // Existing orders are skipped above; their missing dates are never reconstructed.
+            $events = [['PENDING', $placed, $customer->id]];
+            if ($deducted) {
+                $events[] = ['CONFIRMED', $accepted, $farmer->id];
+                $events[] = ['PACKING', $accepted, null];
+                if (in_array($status, ['READY_FOR_PICKUP', 'ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
+                    $events[] = ['READY_FOR_PICKUP', $ready, $farmer->id];
+                }
+                if (in_array($status, ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
+                    $events[] = ['ASSIGNED', $offerTime->copy()->addMinutes(2), $agent->id];
+                }
+                if (in_array($status, ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
+                    $events[] = ['PICKED_UP', $offerTime->copy()->addMinutes(25), $agent->id];
+                }
+                if (in_array($status, ['IN_TRANSIT', 'DELIVERED'], true)) {
+                    $events[] = ['IN_TRANSIT', $offerTime->copy()->addMinutes(32), $agent->id];
+                }
+                if ($status === 'DELIVERED') $events[] = ['DELIVERED', $deliveryTime, $agent->id];
+            }
+            if (in_array($status, ['REJECTED', 'CANCELLED'], true)) {
+                $actor = match ($scenario) {
+                    'rejected' => $farmer->id, 'cancelled' => $customer->id,
+                    'refunded' => $admin->id, default => null,
+                };
+                $events[] = [$status, $changed, $actor];
+            }
+            $previous = null;
+            $previousTime = null;
+            foreach ($events as [$to, $at, $actor]) {
+                if ($at->lt($placed) || $at->isFuture() || ($previousTime && $at->lt($previousTime))) {
+                    throw new RuntimeException('Invalid demo order history chronology.');
+                }
+                $order->statusHistories()->create([
+                    'from_status' => $previous, 'to_status' => $to,
+                    'changed_by' => $actor, 'created_at' => $at,
+                ]);
+                $previous = $to;
+                $previousTime = $at;
+            }
+            if ($previous !== $order->status) throw new RuntimeException('Demo history must end at the current order status.');
         }, 3);
     }
 

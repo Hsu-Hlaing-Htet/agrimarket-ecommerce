@@ -22,7 +22,7 @@ class FarmerOrderService
 
             if ($action === 'reject') {
                 $this->requireStatus($lockedOrder, 'PENDING');
-                $lockedOrder->status = 'REJECTED';
+                app(OrderStatusService::class)->transition($lockedOrder, 'REJECTED', $farmer);
                 $payment->status = 'CANCELLED';
                 $payment->save();
             } elseif ($action === 'accept') {
@@ -42,7 +42,6 @@ class FarmerOrderService
                     $product->stock_kg = bcsub((string) $product->stock_kg, (string) $item->quantity_kg, 2);
                     $product->save();
                 }
-                $lockedOrder->status = 'CONFIRMED';
                 $lockedOrder->stock_deducted_at = now();
                 if ($lockedOrder->payment_method === 'MOCK_ONLINE') {
                     $payment->status = 'PAID';
@@ -52,14 +51,15 @@ class FarmerOrderService
                     $payment->status = 'PENDING';
                 }
                 $payment->save();
+                app(OrderStatusService::class)->transition($lockedOrder, 'CONFIRMED', $farmer, $lockedOrder->stock_deducted_at);
                 // Acceptance/payment is recorded before preparation begins;
                 // the farmer UI has no separate Prepare action.
-                $lockedOrder->status = 'PACKING';
+                app(OrderStatusService::class)->transition($lockedOrder, 'PACKING', $farmer);
             } elseif ($action === 'preparing') {
                 abort(404);
             } elseif ($action === 'ready') {
                 $this->requireStatus($lockedOrder, 'PACKING');
-                $lockedOrder->status = 'READY_FOR_PICKUP';
+                app(OrderStatusService::class)->transition($lockedOrder, 'READY_FOR_PICKUP', $farmer);
             } else {
                 abort(404);
             }

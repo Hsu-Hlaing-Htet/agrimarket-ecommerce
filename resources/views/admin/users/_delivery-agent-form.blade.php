@@ -104,6 +104,6 @@
         <x-button type="submit">
             <span>{{ $agent->exists ? 'Save changes' : 'Create' }}</span>
         </x-button>
-        <x-button variant="quiet" :href="route('admin.users.index', ['role' => 'DELIVERY_AGENT', 'role_view' => 1])">Cancel</x-button>
+        <x-button variant="quiet" :href="route('admin.delivery-agents.index')">Cancel</x-button>
     </div>
 </form>

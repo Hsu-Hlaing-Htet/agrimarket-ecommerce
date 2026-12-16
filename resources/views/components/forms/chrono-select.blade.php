@@ -4,6 +4,10 @@
     'label',
     'value' => '',
     'maxDate' => null,
+    'minDate' => null,
+    'minField' => null,
+    'maxField' => null,
+    'hint' => 'Choose a date of birth. Future dates are not available.',
     'required' => false,
 ])
 
@@ -20,6 +24,10 @@
     data-chrono-select
     data-initial-date="{{ $initialValue }}"
     data-max-date="{{ $maxDate }}"
+    data-min-date="{{ $minDate }}"
+    data-min-field="{{ $minField }}"
+    data-max-field="{{ $maxField }}"
+    data-required="{{ $required ? 'true' : 'false' }}"
 >
     <label for="{{ $id }}-trigger">
         {{ $label }}
@@ -92,7 +100,7 @@
         <div class="chrono-select__weekdays" role="row" data-chrono-weekdays></div>
         <div class="chrono-select__days" role="grid" aria-label="Calendar dates" data-chrono-grid></div>
     </div>
-    <span class="sr-only" id="{{ $hintId }}">Choose a date of birth. Future dates are not available.</span>
+    <span class="sr-only" id="{{ $hintId }}">{{ $hint }}</span>
     @if ($errorMessage)
         <span class="field-error" id="{{ $errorId }}">{{ $errorMessage }}</span>
     @endif

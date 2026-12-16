@@ -1,21 +1,14 @@
 @php
     $roleLabels = [
         \App\Models\User::ROLE_CUSTOMER => 'Customer',
-        \App\Models\User::ROLE_FARMER => 'Farmer',
         \App\Models\User::ROLE_DELIVERY_AGENT => 'Delivery Agent',
     ];
-    $roleSpecificRole = $roleSpecificView ? ($filters['role'] ?? null) : null;
     $managementTitle = match ($roleSpecificRole) {
         \App\Models\User::ROLE_CUSTOMER => 'Customers',
-        \App\Models\User::ROLE_FARMER => 'Farmers',
         \App\Models\User::ROLE_DELIVERY_AGENT => 'Delivery Agents',
-        default => 'User Management',
     };
-    $pageDescription = $roleSpecificRole === null
-        ? 'Review accounts and manage access for customers, farmers, and delivery agents.'
-        : 'Review and manage '.$roleLabels[$roleSpecificRole].' accounts.';
-    $canProvisionDeliveryAgents = $roleSpecificView
-        && $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT;
+    $pageDescription = 'Review and manage '.$roleLabels[$roleSpecificRole].' accounts.';
+    $canProvisionDeliveryAgents = $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT;
 @endphp
 
 @extends('layouts.admin', ['pageTitle' => $managementTitle, 'breadcrumbs' => ['Admin', $managementTitle]])
@@ -29,7 +22,7 @@
         @endif
     </x-admin.page-heading>
 
-    <section class="admin-card" aria-label="{{ $roleSpecificRole ? $roleLabels[$roleSpecificRole].' accounts' : 'User accounts' }}">
+    <section class="admin-card" aria-label="{{ $roleLabels[$roleSpecificRole].' accounts' }}">
         <x-admin.data-table
             :from="$users->firstItem()"
             :to="$users->lastItem()"
@@ -38,7 +31,7 @@
             :selectable="false"
         >
             <x-slot:toolbar>
-                <form class="admin-table-toolbar" method="GET" action="{{ route('admin.users.index') }}" aria-label="Search and filter users" data-table-filter-form>
+                <form class="admin-table-toolbar" method="GET" action="{{ route($managementRoute.'.index') }}" aria-label="Search and filter users" data-table-filter-form>
                     <div class="admin-table-toolbar__search">
                         <label class="sr-only" for="user-search">Search users</label>
                         <div class="admin-search-field">
@@ -48,20 +41,6 @@
                     </div>
 
                     <div class="admin-table-toolbar__actions">
-                        @if (! $roleSpecificView)
-                            <x-admin.dropdown-select
-                                id="user-role"
-                                name="role"
-                                label="Filter by role"
-                                :value="$filters['role'] ?? ''"
-                                :options="[
-                                    ['value' => '', 'label' => 'All roles'],
-                                    ['value' => \App\Models\User::ROLE_CUSTOMER, 'label' => 'Customers'],
-                                    ['value' => \App\Models\User::ROLE_FARMER, 'label' => 'Farmers'],
-                                    ['value' => \App\Models\User::ROLE_DELIVERY_AGENT, 'label' => 'Delivery Agents'],
-                                ]"
-                            />
-                        @endif
                         <x-admin.dropdown-select
                             id="user-status"
                             name="status"
@@ -82,7 +61,7 @@
                             class="admin-toolbar-icon"
                             title="Reset filters"
                             aria-label="Reset filters"
-                            :href="route('admin.users.index')"
+                            :href="route($managementRoute.'.index')"
                             data-table-clear-filters
                         ><x-admin.icon name="refresh" size="18" /></x-button>
                     </div>
@@ -95,7 +74,7 @@
                 <div class="admin-table-empty">
                     <x-empty-state
                         :title="$users->total() === 0
-                            ? ($roleSpecificRole ? 'No matching '.$roleLabels[$roleSpecificRole].' accounts' : 'No matching accounts')
+                            ? ('No matching '.$roleLabels[$roleSpecificRole].' accounts')
                             : 'No accounts on this page'"
                         :message="$users->total() === 0
                             ? ($canProvisionDeliveryAgents
@@ -117,11 +96,8 @@
                             <x-admin.table-heading label="Email" column="email" min-width="190" />
                             <x-admin.table-heading label="Phone Number" column="phone" min-width="126" />
                             <x-admin.table-heading label="Gender" column="gender" min-width="100" />
-                            @if (! $roleSpecificView)
-                                <x-admin.table-heading label="Role" column="role" min-width="124" />
-                            @endif
                             <x-admin.table-heading label="Status" column="status" min-width="120" />
-                            @if($roleSpecificRole === null || $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT)
+                            @if($roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT)
                                 <x-admin.table-heading label="Availability" column="availability" :sortable="false" min-width="120" />
                             @endif
                             <x-admin.table-heading label="Updated" column="updated" type="number" min-width="112" />
@@ -136,15 +112,12 @@
                             @endphp
                             <tr data-user-detail-row>
                                 <td class="admin-data-table__row-number" data-table-row-number>{{ $users->firstItem() + $loop->index }}</td>
-                                <th scope="row" data-sort-value="{{ $fullName }}"><a data-user-detail-link href="{{ route('admin.users.show', ['user' => $user, ...$filters, 'page' => $users->currentPage()]) }}">{{ $fullName }}</a></th>
+                                <th scope="row" data-sort-value="{{ $fullName }}"><a data-user-detail-link href="{{ route($managementRoute.'.show', ['user' => $user, ...$filters, 'page' => $users->currentPage()]) }}">{{ $fullName }}</a></th>
                                 <td class="admin-user-email" data-sort-value="{{ $user->email }}">{{ $user->email }}</td>
                                 <td data-sort-value="{{ $user->phone }}">{{ $user->phone ?: '—' }}</td>
                                 <td data-sort-value="{{ $user->gender ?? '' }}">{{ $user->gender ? ucfirst(strtolower($user->gender)) : '—' }}</td>
-                                @if (! $roleSpecificView)
-                                    <td data-sort-value="{{ $user->role }}">{{ $roleLabels[$user->role] }}</td>
-                                @endif
                                 <td data-sort-value="{{ $user->account_status }}"><x-admin.status-badge :status="$user->account_status" /></td>
-                                @if($roleSpecificRole === null || $roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT)
+                                @if($roleSpecificRole === \App\Models\User::ROLE_DELIVERY_AGENT)
                                     <td>@if($user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
                                         @php
                                             $availability = $user->account_status !== \App\Models\User::STATUS_ACTIVE || ! $user->is_online ? 'OFFLINE' : ($user->has_active_delivery ? 'BUSY' : 'ONLINE');

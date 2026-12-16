@@ -113,7 +113,7 @@ if (workspace) {
                 workspace.replaceChildren(...Array.from(next.childNodes));
                 workspace.dataset.workspaceKey = next.dataset.workspaceKey;
                 syncAvailability(doc);
-                updateCountdown();
+                updateAssignmentCountdown(workspace);
             }
         } catch { /* Keep the last valid workspace while offline. */ }
         finally { refreshing = false; }

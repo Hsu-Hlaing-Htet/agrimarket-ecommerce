@@ -74,7 +74,7 @@ class DeliveryAgentController extends Controller
         }
 
         return redirect()
-            ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT, 'role_view' => 1])
+            ->route('admin.delivery-agents.index')
             ->with('status', $passwordResetSent && $verificationSent
                 ? 'delivery-agent-created'
                 : 'delivery-agent-created-notification-failed');
@@ -112,13 +112,13 @@ class DeliveryAgentController extends Controller
                 $deliveryAgent->sendEmailVerificationNotification();
             } catch (TransportExceptionInterface) {
                 return redirect()
-                    ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT, 'role_view' => 1])
+                    ->route('admin.delivery-agents.index')
                     ->with('status', 'delivery-agent-email-updated-notification-failed');
             }
         }
 
         return redirect()
-            ->route('admin.users.index', ['role' => User::ROLE_DELIVERY_AGENT, 'role_view' => 1])
+            ->route('admin.delivery-agents.index')
             ->with('status', $emailChanged ? 'delivery-agent-email-updated' : 'delivery-agent-updated');
     }
 

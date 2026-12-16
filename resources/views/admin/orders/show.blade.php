@@ -1,10 +1,6 @@
 @extends('layouts.admin', ['pageTitle' => isset($deliveryAssignment) ? 'Delivery Details' : 'Order Details', 'breadcrumbs' => isset($deliveryAssignment) ? ['Admin', 'Operations', 'Deliveries', 'Delivery Details'] : ['Admin', 'Operations', 'Orders', 'Order Details']])
 @section('content')
 @php
-    $sequence = ['PENDING'=>'Order Placed','CONFIRMED'=>'Accepted','PACKING'=>'Preparing','READY_FOR_PICKUP'=>'Ready','ASSIGNED'=>'Agent Assigned','PICKED_UP'=>'Picked Up','IN_TRANSIT'=>'In Transit','DELIVERED'=>'Delivered'];
-    $terminal = in_array($order->status,['REJECTED','CANCELLED','DELIVERY_FAILED'],true);
-    $activeIndex = array_search($order->status,array_keys($sequence),true);
-    $statusMessage = match($order->status) {'PENDING'=>'Waiting for farmer acceptance.','CONFIRMED'=>'Farmer accepted the order.','PACKING'=>'Farmer is preparing the order.','READY_FOR_PICKUP'=>'Order is ready for a delivery offer.','ASSIGNED'=>'A delivery agent accepted this assignment.','PICKED_UP'=>'The delivery agent picked up the order.','IN_TRANSIT'=>'The order is on its way to the customer.','DELIVERED'=>'Order delivered successfully.','REJECTED'=>'Farmer rejected the order.','CANCELLED'=>'This order has been cancelled.','DELIVERY_FAILED'=>'Delivery failed and requires resolution.',default=>'Order status is being updated.'};
     $currentAssignment = $order->currentDeliveryAssignment;
     $isDelivery = isset($deliveryAssignment);
     $detailStatus = $isDelivery ? match(true) { $deliveryAssignment->status === 'PENDING' && $deliveryAssignment->expires_at->isPast() => 'EXPIRED', $deliveryAssignment->status === 'COMPLETED' => 'DELIVERED', $deliveryAssignment->status === 'ACCEPTED' && ! $deliveryAssignment->ended_at && in_array($order->status, ['PICKED_UP','IN_TRANSIT'], true) => $order->status, default => $deliveryAssignment->status } : $order->status;
@@ -31,7 +27,7 @@
                         @if($deliveryAssignment->ended_at)<div><dt>Ended at</dt><dd>{{ $deliveryAssignment->ended_at->format('d M Y, H:i') }}</dd></div>@endif
                         @if($deliveryAssignment->reason)<div><dt>Reason</dt><dd>{{ $deliveryAssignment->reason }}</dd></div>@endif
                     </dl>
-                    <p>Live GPS location is unavailable until tracking is configured. No location is inferred from the address.</p>
+
                 </section>
             @endif
             @if($order->status === 'READY_FOR_PICKUP')
@@ -51,11 +47,7 @@
             @elseif($currentAssignment && $currentAssignment->status === 'ACCEPTED')<section class="admin-order-assignment"><h2>Assigned Agent</h2><p>{{ $currentAssignment->agent?->full_name }} · {{ $currentAssignment->agent?->phone }}</p></section>@endif
             @if($order->deliveryAssignments->isNotEmpty())<section class="admin-order-assignment"><h2>Assignment History</h2><ul>@foreach($order->deliveryAssignments as $assignment)<li>{{ $assignment->agent?->full_name ?? 'Delivery Agent' }} · <x-admin.status-badge :status="$assignment->status" /> · Offered by {{ $assignment->offeredByAdmin?->full_name ?? 'Admin' }} at {{ $assignment->offered_at->format('d M Y, H:i') }}@if($assignment->accepted_at) · Accepted {{ $assignment->accepted_at->format('d M Y, H:i') }}@endif @if($assignment->reason)<span>Reason: {{ $assignment->reason }}</span>@endif</li>@endforeach</ul></section>@endif
         </article>
-        <aside class="order-progress" aria-label="Order progress"><h2><x-admin.icon name="category" size="22" />Order Progress</h2>
-            @if($terminal)<div class="order-progress__terminal"><span class="order-progress__terminal-mark">!</span><div><strong>{{ ucwords(strtolower(str_replace('_',' ',$order->status))) }}</strong><p>{{ $statusMessage }}</p></div></div>@else
-            <ol class="order-progress__steps is-animated">@foreach($sequence as $status=>$label)@php($index=array_search($status,array_keys($sequence),true))@php($complete=$activeIndex!==false && $index<$activeIndex)@php($isCurrent=$status===$order->status)@php($eventTime=$status==='PENDING' ? $order->created_at : ($status==='CONFIRMED' ? $order->stock_deducted_at : ($status==='ASSIGNED' ? $currentAssignment?->accepted_at : null)))<li class="order-progress__step {{ $complete?'is-complete':'' }} {{ $isCurrent?'is-current':'' }}" style="--step-index:{{ $index }}"><span class="order-progress__dot">@if($complete)<x-admin.icon name="check" size="14" />@else<x-admin.icon name="clock" size="14" />@endif</span><div><strong>{{ $label }}</strong>@if($eventTime)<time>{{ $eventTime->format('d M Y, H:i') }}</time>@elseif($isCurrent)<span>Current status</span>@else<span>Upcoming stage</span>@endif</div></li>@endforeach</ol>@endif
-            <p class="order-progress__message"><x-admin.icon name="help" size="18" /><span>{{ $statusMessage }}</span></p>
-        </aside>
+        <x-order-progress-timeline :order="$order" />
     </div>
 </div>
 @endsection

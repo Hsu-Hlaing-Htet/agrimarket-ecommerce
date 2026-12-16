@@ -8,7 +8,7 @@
     @if ($dialog)
         <x-modal :id="$modalId" :title="$label.' Account'" :description="$label.' '.$user->full_name.'?'">
             <p>{{ $restrict ? 'This ends existing sessions and blocks sign-in.' : 'This restores account access.' }}</p>
-            <form method="POST" action="{{ route('admin.users.status', $user) }}" class="admin-user-modal-actions" data-modal-form>
+            <form method="POST" action="{{ route($user->role === \App\Models\User::ROLE_CUSTOMER ? 'admin.customers.status' : 'admin.delivery-agents.status', $user) }}" class="admin-user-modal-actions" data-modal-form>
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="{{ $restrict ? ($agent ? 'SUSPENDED' : 'BANNED') : 'ACTIVE' }}">

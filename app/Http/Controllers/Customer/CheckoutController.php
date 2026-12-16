@@ -82,7 +82,7 @@ class CheckoutController extends Controller
     public function show(Request $request, Order $order): View
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
-        return view('customer.checkout.show', ['order' => $order->load('items.product.images', 'payment', 'currentDeliveryAssignment.agent')]);
+        return view('customer.checkout.show', ['order' => $order->load('items.product.images', 'payment', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
     }
 
     private function ready(): bool

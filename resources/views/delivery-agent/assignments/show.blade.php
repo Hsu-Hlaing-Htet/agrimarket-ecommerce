@@ -11,7 +11,6 @@
     $addressVisible = $assignment->accepted_at !== null;
     $displayStatus = $history && in_array($assignment->status, ['REJECTED','EXPIRED','FAILED'], true) ? $assignment->status : ($assignment->status === 'PENDING' ? 'PENDING' : $order->status);
     $stopped = in_array($assignment->status, ['REJECTED','EXPIRED','FAILED'], true);
-    $trackingStage = $order->status === 'IN_TRANSIT' ? 'Delivery location' : 'Pickup location';
 @endphp
 <div class="delivery-workspace delivery-task-page">
     <header class="admin-page-heading delivery-task-heading">

@@ -27,14 +27,13 @@
                 <x-admin.nav-item label="Products" icon="product" :href="route('farmer.products.index')" :active="request()->routeIs('farmer.products.*')" />
                 <x-admin.nav-item label="Inventory" icon="product" :href="route('farmer.inventory.index')" :active="request()->routeIs('farmer.inventory.*')" />
                 <x-admin.nav-item label="Orders" icon="order" :href="route('farmer.orders.index')" :active="request()->routeIs('farmer.orders.*')" />
-                <x-admin.nav-item label="Sales Reports" icon="dashboard" :disabled="true" />
+                <x-admin.nav-item label="Sales Reports" icon="dashboard" :href="route('farmer.sales-reports.index')" :active="request()->routeIs('farmer.sales-reports.*')" />
             </x-admin.nav-group>
         @else
         <x-admin.nav-group id="user-management" label="User Management">
-            <x-admin.nav-item label="All Accounts" icon="users" :href="route('admin.users.index')" :active="request()->routeIs('admin.users.index', 'admin.users.show') && ! request()->boolean('role_view')" />
-            <x-admin.nav-item label="Customers" icon="users" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_CUSTOMER, 'role_view' => 1])" :active="request()->routeIs('admin.users.*') && request()->boolean('role_view') && request()->query('role') === \App\Models\User::ROLE_CUSTOMER" />
+            <x-admin.nav-item label="Customers" icon="users" :href="route('admin.customers.index')" :active="request()->routeIs('admin.customers.*')" />
             <x-admin.nav-item label="Farmers" icon="farmer" :href="route('admin.farmers.index')" :active="request()->routeIs('admin.farmers.*')" />
-            <x-admin.nav-item label="Delivery Agents" icon="delivery" :href="route('admin.users.index', ['role' => \App\Models\User::ROLE_DELIVERY_AGENT, 'role_view' => 1])" :active="request()->routeIs('admin.delivery-agents.*') || (request()->routeIs('admin.users.*') && request()->boolean('role_view') && request()->query('role') === \App\Models\User::ROLE_DELIVERY_AGENT)" />
+            <x-admin.nav-item label="Delivery Agents" icon="delivery" :href="route('admin.delivery-agents.index')" :active="request()->routeIs('admin.delivery-agents.*')" />
         </x-admin.nav-group>
 
         <x-admin.nav-group id="catalog" label="Catalog" :active="request()->routeIs('admin.categories.*', 'admin.products.*')">
@@ -44,8 +43,11 @@
 
         <x-admin.nav-group id="operations" label="Operations">
             <x-admin.nav-item label="Orders" icon="order" :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')" />
-            <x-admin.nav-item label="Payments & Refunds" icon="payment" :disabled="true" accessible-label="Payments and Refunds — unavailable" />
+            <x-admin.nav-item label="Payments" icon="payment" :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')" />
             <x-admin.nav-item label="Deliveries" icon="delivery" :href="route('admin.deliveries.index')" :active="request()->routeIs('admin.deliveries.*')" />
+        </x-admin.nav-group>
+        <x-admin.nav-group id="analytics" label="Analytics" :active="request()->routeIs('admin.reports.*')">
+            <x-admin.nav-item label="Reports" icon="chart" :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')" />
         </x-admin.nav-group>
         @endif
     </nav>

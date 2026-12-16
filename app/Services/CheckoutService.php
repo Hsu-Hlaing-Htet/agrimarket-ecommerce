@@ -96,6 +96,7 @@ class CheckoutService
                 'pickup_address' => $profile->farm_address,
                 'pickup_township' => $profile->township,
             ]);
+            app(OrderStatusService::class)->recordCreation($order, $lockedCustomer);
             foreach ($quote['lines'] as $line) {
                 $order->items()->create([
                     'product_id' => $line['product']->id,

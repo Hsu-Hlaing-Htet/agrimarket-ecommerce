@@ -71,7 +71,7 @@ class DeliveryController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'farmer', 'items.product.images', 'payment', 'deliveryAssignments.agent', 'deliveryAssignments.offeredByAdmin']);
+        $order->load(['customer', 'farmer', 'items.product.images', 'payment', 'deliveryAssignments.agent', 'deliveryAssignments.offeredByAdmin', 'statusHistories']);
         $assignment = $order->deliveryAssignments->first();
         abort_unless($assignment, 404);
 

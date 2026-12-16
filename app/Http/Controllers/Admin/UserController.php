@@ -14,20 +14,17 @@ class UserController extends Controller
 {
     public function index(Request $request): View|RedirectResponse
     {
-        if ($request->query('role') === User::ROLE_FARMER && $request->boolean('role_view')) {
-            return redirect()->route('admin.farmers.index', $request->only(['search', 'status', 'page']));
-        }
+        $role = $request->route('management_role');
+        abort_unless(in_array($role, [User::ROLE_CUSTOMER, User::ROLE_DELIVERY_AGENT], true), 404);
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
-            'role' => ['nullable', Rule::in(User::MANAGEABLE_ROLES)],
-            'role_view' => ['sometimes', 'boolean'],
             'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED, User::STATUS_BANNED])],
         ]);
 
         $search = trim((string) ($filters['search'] ?? ''));
         $users = User::query()
             ->withExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')])
-            ->whereIn('role', User::MANAGEABLE_ROLES)
+            ->where('role', $role)
             ->when($search !== '', function ($query) use ($search): void {
                 $term = '%'.addcslashes($search, '\\%_').'%';
 
@@ -38,7 +35,6 @@ class UserController extends Controller
                         ->orWhere('phone', 'like', $term);
                 });
             })
-            ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('account_status', $status))
             ->orderBy('first_name')
             ->orderBy('id')
@@ -48,32 +44,27 @@ class UserController extends Controller
         return view('admin.users.index', [
             'users' => $users,
             'filters' => $filters,
-            'roleSpecificView' => $request->boolean('role_view') && isset($filters['role']),
+            'roleSpecificRole' => $role,
+            'managementRoute' => $role === User::ROLE_CUSTOMER ? 'admin.customers' : 'admin.delivery-agents',
         ]);
     }
 
     public function show(Request $request, User $user): View|RedirectResponse
     {
-        abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
-        if ($user->role === User::ROLE_FARMER) return redirect()->route('admin.farmers.show', ['farmer' => $user]);
+        abort_unless($user->role === $request->route('management_role'), 404);
         if ($user->role === User::ROLE_DELIVERY_AGENT) {
             $user->loadExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')]);
         }
-        $list = $request->only(['search', 'role', 'role_view', 'status', 'page']);
-        if ($request->boolean('role_view')) {
-            abort_unless($request->query('role') === $user->role, 404);
-        }
+        $list = $request->only(['search', 'status', 'page']);
+        $managementRoute = $user->role === User::ROLE_CUSTOMER ? 'admin.customers' : 'admin.delivery-agents';
+        $listTitle = $user->role === User::ROLE_CUSTOMER ? 'Customers' : 'Delivery Agents';
 
-        $listTitle = $request->boolean('role_view')
-            ? str($user->role)->lower()->replace('_', ' ')->title()->plural()->toString()
-            : 'All Accounts';
-
-        return view('admin.users.show', compact('user', 'list', 'listTitle'));
+        return view('admin.users.show', compact('user', 'list', 'listTitle', 'managementRoute'));
     }
 
     public function updateStatus(UpdateUserStatusRequest $request, User $user): RedirectResponse
     {
-        abort_unless(in_array($user->role, User::MANAGEABLE_ROLES, true), 404);
+        abort_unless($user->role === $request->route('management_role'), 404);
 
         $validated = $request->validated();
         \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated, $request): void {
@@ -102,8 +93,6 @@ class UserController extends Controller
 
         $query = array_filter([
             'search' => $validated['search_filter'] ?? null,
-            'role' => $validated['role_filter'] ?? null,
-            'role_view' => $validated['role_view_filter'] ?? null,
             'status' => $validated['status_filter'] ?? null,
         ], static fn ($value): bool => $value !== null && $value !== '');
 
@@ -111,6 +100,6 @@ class UserController extends Controller
             ? ($validated['status'] === User::STATUS_ACTIVE ? 'user-unbanned' : 'user-banned')
             : ($validated['status'] === User::STATUS_ACTIVE ? 'user-reactivated' : 'user-deactivated');
 
-        return redirect()->route('admin.users.index', $query)->with('status', $statusMessage);
+        return redirect()->route($user->role === User::ROLE_CUSTOMER ? 'admin.customers.index' : 'admin.delivery-agents.index', $query)->with('status', $statusMessage);
     }
 }

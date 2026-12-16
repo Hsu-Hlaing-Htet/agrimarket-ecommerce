@@ -45,7 +45,7 @@ class OrderController extends Controller
 
     public function show(Request $request, Order $order): View
     {
-        $order->load(['customer','farmer','items.product.images','payment','deliveryAssignments.agent','deliveryAssignments.offeredByAdmin']);
+        $order->load(['customer','farmer','items.product.images','payment','deliveryAssignments.agent','deliveryAssignments.offeredByAdmin','statusHistories']);
         $selectedAgent = $order->status === 'READY_FOR_PICKUP' && $request->old('agent_id')
             ? $this->eligibleAgentsQuery()->whereKey($request->old('agent_id'))->first()
             : null;

@@ -9,7 +9,10 @@ class Product extends Model {
     public function category() { return $this->belongsTo(Category::class); }
     public function images() { return $this->hasMany(ProductImage::class)->orderBy('position'); }
     public function scopePurchasable($query) {
-        return $query->where('status', 'ACTIVE')->where('stock_kg', '>', 0)
+        return $query->publiclyVisible()->where('stock_kg', '>', 0);
+    }
+    public function scopePubliclyVisible($query) {
+        return $query->where('status', 'ACTIVE')
             ->whereHas('category', fn ($category) => $category->where('status', Category::STATUS_ACTIVE))
             ->whereHas('farmer', fn ($farmer) => $farmer->where('role', User::ROLE_FARMER)
                 ->where('account_status', User::STATUS_ACTIVE)->where('selling_enabled', true)

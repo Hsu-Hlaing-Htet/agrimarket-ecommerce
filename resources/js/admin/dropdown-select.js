@@ -349,6 +349,12 @@ export const initializeAdminDropdowns = () => {
             if (restoreFocus) trigger.focus();
         };
 
+        menu.addEventListener('dropdown:close', () => {
+            if (closeTimeout !== null) window.clearTimeout(closeTimeout);
+            trigger.setAttribute('aria-expanded', 'false');
+            hidePanel();
+        });
+
         const open = () => {
             if (isOpen() || trigger.disabled || (!options().length && !asyncUrl)) return;
 

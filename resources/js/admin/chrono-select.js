@@ -30,6 +30,34 @@ const shiftDateMonth = (date, amount) => {
     return new Date(targetMonth.getFullYear(), targetMonth.getMonth(), Math.min(date.getDate(), lastDay));
 };
 
+const dateBounds = (root) => {
+    let min = parseDate(root.dataset.minDate ?? '');
+    let max = parseDate(root.dataset.maxDate ?? '');
+    const linkedMin = parseDate(document.getElementById(root.dataset.minField)?.value ?? '');
+    const linkedMax = parseDate(document.getElementById(root.dataset.maxField)?.value ?? '');
+    if (linkedMin && (!min || linkedMin > min)) min = linkedMin;
+    if (linkedMax && (!max || linkedMax < max)) max = linkedMax;
+    return { min, max };
+};
+
+export const validateChronoSelects = (form) => {
+    for (const root of form.querySelectorAll('[data-chrono-select]')) {
+        const input = root.querySelector('[data-chrono-input]');
+        const trigger = root.querySelector('[data-chrono-trigger]');
+        const date = parseDate(input?.value ?? '');
+        const { min, max } = dateBounds(root);
+        const invalid = (!date && (root.dataset.required === 'true' || input?.value))
+            || (date && ((min && date < min) || (max && date > max)));
+        if (invalid) {
+            trigger?.setAttribute('aria-invalid', 'true');
+            trigger?.focus();
+            return false;
+        }
+        trigger?.removeAttribute('aria-invalid');
+    }
+    return true;
+};
+
 const initializedCalendars = new WeakSet();
 
 export const initializeChronoSelects = () => {
@@ -62,7 +90,7 @@ export const initializeChronoSelects = () => {
         }
 
         initializedCalendars.add(root);
-        const maxDate = parseDate(root.dataset.maxDate ?? '');
+        let { min: minDate, max: maxDate } = dateBounds(root);
         let selectedDate = parseDate(root.dataset.initialDate ?? '');
         let visibleMonth = selectedDate
             ? new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
@@ -88,10 +116,12 @@ export const initializeChronoSelects = () => {
             const target = Array.from(grid.querySelectorAll('[data-chrono-day]'))
                 .find((button) => button.dataset.date === formatDate(date));
 
-            if (target instanceof HTMLButtonElement) target.focus();
+            if (target instanceof HTMLButtonElement && !target.disabled) target.focus();
+            else grid.querySelector('[data-chrono-day]:not(:disabled)')?.focus();
         };
 
         const renderCalendar = () => {
+            ({ min: minDate, max: maxDate } = dateBounds(root));
             heading.textContent = new Intl.DateTimeFormat('en', {
                 month: 'long',
                 year: 'numeric',
@@ -101,7 +131,7 @@ export const initializeChronoSelects = () => {
                 label: new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date(2020, month, 1)),
             }));
             const latestYear = maxDate?.getFullYear() ?? new Date().getFullYear();
-            const earliestYear = Math.min(1900, selectedDate?.getFullYear() ?? 1900);
+            const earliestYear = minDate?.getFullYear() ?? Math.min(1900, selectedDate?.getFullYear() ?? 1900);
             const yearOptions = Array.from({ length: latestYear - earliestYear + 1 }, (_, index) => {
                 const year = latestYear - index;
                 return { value: String(year), label: String(year) };
@@ -152,17 +182,24 @@ export const initializeChronoSelects = () => {
                     button.textContent = String(dayNumber);
                     button.dataset.chronoDay = '';
                     button.dataset.date = dateValue;
-                    button.disabled = maxDate !== null && date > maxDate;
+                    button.disabled = (maxDate !== null && date > maxDate) || (minDate !== null && date < minDate);
                     row.append(button);
                 }
 
                 grid.append(row);
             }
 
+            if (!grid.querySelector('[data-chrono-day][tabindex="0"]:not(:disabled)')) {
+                const first = grid.querySelector('[data-chrono-day]:not(:disabled)');
+                if (first) first.tabIndex = 0;
+            }
             const nextMonth = shiftMonth(visibleMonth, 1);
+            const previousEnd = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 0);
             monthButtons.forEach((button) => {
                 if (button instanceof HTMLButtonElement && button.dataset.chronoMonthChange === '1') {
                     button.disabled = maxDate !== null && nextMonth > maxDate;
+                } else if (button instanceof HTMLButtonElement) {
+                    button.disabled = minDate !== null && previousEnd < minDate;
                 }
             });
         };
@@ -188,8 +225,9 @@ export const initializeChronoSelects = () => {
             }
         };
 
-        const closeCalendar = (restoreFocus = false) => {
+        const closeCalendar = (restoreFocus = false, immediate = false) => {
             if (calendar.hidden) return;
+            [monthSelect, yearSelect].forEach(menu => menu.dispatchEvent(new Event('dropdown:close')));
 
             trigger.setAttribute('aria-expanded', 'false');
             calendar.dataset.state = 'closing';
@@ -207,7 +245,7 @@ export const initializeChronoSelects = () => {
                 closeTimeout = null;
             };
 
-            if (prefersReducedMotion.matches) {
+            if (prefersReducedMotion.matches || immediate) {
                 hideCalendar();
             } else {
                 closeTimeout = window.setTimeout(hideCalendar, 150);
@@ -216,7 +254,10 @@ export const initializeChronoSelects = () => {
             if (restoreFocus) trigger.focus();
         };
 
+        root.addEventListener('chrono:close', () => closeCalendar(false, true));
+
         const openCalendar = () => {
+            ({ min: minDate, max: maxDate } = dateBounds(root));
             if (closeTimeout !== null) {
                 window.clearTimeout(closeTimeout);
                 closeTimeout = null;
@@ -243,6 +284,7 @@ export const initializeChronoSelects = () => {
         const updateDisplay = () => {
             input.value = selectedDate ? formatDate(selectedDate) : '';
             valueLabel.textContent = selectedDate ? displayDate.format(selectedDate) : 'DD/MM/YY';
+            trigger.removeAttribute('aria-invalid');
             input.dispatchEvent(new Event('input', { bubbles: true }));
             input.dispatchEvent(new Event('change', { bubbles: true }));
         };
@@ -258,6 +300,7 @@ export const initializeChronoSelects = () => {
 
                 const candidate = shiftMonth(visibleMonth, amount);
                 if (maxDate && candidate > maxDate && amount > 0) return;
+                if (minDate && new Date(candidate.getFullYear(), candidate.getMonth() + 1, 0) < minDate) return;
 
                 visibleMonth = candidate;
                 renderCalendar();
@@ -333,6 +376,7 @@ export const initializeChronoSelects = () => {
 
             event.preventDefault();
             if (maxDate && nextDate > maxDate) nextDate = maxDate;
+            if (minDate && nextDate < minDate) nextDate = minDate;
             visibleMonth = new Date(nextDate.getFullYear(), nextDate.getMonth(), 1);
             renderCalendar();
             focusDate(nextDate);
