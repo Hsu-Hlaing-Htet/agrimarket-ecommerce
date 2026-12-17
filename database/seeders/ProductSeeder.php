@@ -15,11 +15,11 @@ class ProductSeeder extends Seeder
 {
     private const CATALOGUE = [
         'Vegetables' => [
-            ['Taunggyi Shan potatoes', 'Firm, earthy potatoes grown in cool southern Shan fields.', 1800, 12, 90],
-            ['Mandalay roselle leaves', 'Fresh tart roselle leaves, sorted for traditional soups.', 2400, 8, 70],
-            ['Pyin Oo Lwin carrots', 'Sweet, crisp carrots harvested from highland farms.', 2200, 10, 100],
-            ['Inle Lake tomatoes', 'Sun-ripened tomatoes from the Inle basin, packed fresh.', 2600, 6, 80],
-            ['Bago water spinach', 'Tender morning-picked water spinach for quick stir-fries.', 1400, 7, 75],
+            ['Taunggyi Shan Potatoes', 'Firm, earthy potatoes grown in cool southern Shan fields.', 1800, 12, 90],
+            ['Mandalay Roselle Leaves', 'Fresh tart roselle leaves, sorted for traditional soups.', 2400, 8, 70],
+            ['Pyin Oo Lwin Carrots', 'Sweet, crisp carrots harvested from highland farms.', 2200, 10, 100],
+            ['Inle Lake Tomatoes', 'Sun-ripened tomatoes from the Inle basin, packed fresh.', 2600, 6, 80],
+            ['Bago Water Spinach', 'Tender morning-picked water spinach for quick stir-fries.', 1400, 7, 75],
             ['Ayeyarwady okra', 'Young green okra selected for a tender texture.', 1900, 9, 65],
             ['Yangon cauliflower', 'Compact white cauliflower heads from peri-urban growers.', 2800, 8, 95],
             ['Meiktila onions', 'Aromatic dry onions suitable for everyday cooking.', 3200, 11, 120],

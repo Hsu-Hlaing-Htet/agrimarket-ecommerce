@@ -85,7 +85,7 @@
                             </form>
                         @endunless
                     @else
-                        <x-button variant="quiet" class="site-nav__login" :href="route('login')">Login</x-button>
+                        <x-button variant="quiet" class="site-nav__login" :href="route('login')">Get Started <x-admin.icon name="arrow-right" size="16" /></x-button>
                     @endauth
                     <button class="site-header__menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="public-navigation" aria-expanded="false" data-public-menu-toggle><x-admin.icon name="menu" size="22" /></button>
                 </div>

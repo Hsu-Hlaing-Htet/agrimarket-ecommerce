@@ -124,7 +124,8 @@ html:has([data-public-navbar]) { scroll-padding-top: 92px; }
 @media (prefers-reduced-motion:reduce) { .site-profile-menu__panel { animation:none; } .site-profile-menu__panel nav a,.site-profile-menu__panel nav button,.site-nav__profile>svg { transition:none; } }
 .site-header .site-nav__login.button {
     min-height: 40px;
-    padding: 8px 10px;
+    gap: 6px;
+    padding: 8px 12px;
     border: 1px solid var(--action);
     border-radius: 8px;
     background: transparent;
@@ -133,12 +134,14 @@ html:has([data-public-navbar]) { scroll-padding-top: 92px; }
     font-weight: 650;
     line-height: 1.5;
 }
+.site-header .site-nav__login svg { flex: none; transition: transform 180ms ease; }
 .site-header .site-nav__login.button:hover {
     border-color: var(--action);
     background: color-mix(in srgb, var(--action) 7%, transparent);
     color: var(--action);
     transform: none;
 }
+.site-header .site-nav__login.button:hover svg { transform: translateX(3px); }
 @media (max-width: 1100px) {
     .site-header__inner { gap: 10px; }
     .site-nav { gap: 2px; }
