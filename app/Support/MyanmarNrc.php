@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use RuntimeException;
 
 final class MyanmarNrc
@@ -88,5 +89,12 @@ final class MyanmarNrc
         $fingerprintKey = hash_hmac('sha256', 'agrimarket:user-nrc-fingerprint:v1', $encryptionKey, true);
 
         return hash_hmac('sha256', $canonicalNrc, $fingerprintKey);
+    }
+
+    public static function isAssignedToAnotherUser(string $canonicalNrc, ?int $exceptUserId = null): bool
+    {
+        return User::query()->where('nrc_fingerprint', self::fingerprint($canonicalNrc))
+            ->when($exceptUserId, fn ($query) => $query->where('id', '<>', $exceptUserId))
+            ->exists();
     }
 }

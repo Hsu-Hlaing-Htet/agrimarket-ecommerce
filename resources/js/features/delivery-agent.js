@@ -1,4 +1,5 @@
 import { updateAssignmentCountdown } from './assignment-countdown.js';
+import { restoreAuthentication } from './async-auth.js';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || event.defaultPrevented || event.target.closest('a,button,input,form,[data-no-row-dialog],[data-column-resizer]')) return;
@@ -48,6 +49,7 @@ document.querySelector('[data-agent-availability-form]')?.addEventListener('subm
     error.hidden = true;
     try {
         const response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (restoreAuthentication(response)) return;
         if (!response.ok) {
             const result = await response.json().catch(() => ({}));
             throw new Error(result.errors?.is_online?.[0] || result.message || 'Availability could not be updated.');
@@ -91,25 +93,66 @@ if (workspace) {
     updateAssignmentCountdown(workspace);
     window.setInterval(() => updateAssignmentCountdown(workspace), 1000);
 
-    workspace.addEventListener('submit', (event) => {
+    let actionPending = false;
+    workspace.addEventListener('submit', async (event) => {
         const form = event.target;
-        if (!(form instanceof HTMLFormElement)) return;
-        if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
-        if (!form.checkValidity()) return;
-        form.dataset.submitting = 'true';
-        window.setTimeout(() => { delete form.dataset.submitting; }, 10000);
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-agent-action-form]')) return;
+        event.preventDefault();
+        if (actionPending || !form.checkValidity()) return;
+        actionPending = true;
+        workspace.setAttribute('aria-busy', 'true');
+        const submit = form.querySelector('[type="submit"]');
+        if (submit) submit.disabled = true;
+        form.querySelector('[data-agent-action-error]')?.remove();
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST', body: new FormData(form), credentials: 'same-origin',
+                headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (restoreAuthentication(response)) return;
+            const ordersUrl = document.querySelector('.delivery-agent-shell .portal-header__brand')?.href;
+            if (response.redirected && ordersUrl && new URL(response.url).pathname !== new URL(ordersUrl).pathname) {
+                location.assign(response.url);
+                return;
+            }
+            if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
+                throw new Error('Delivery action could not be completed. Please try again.');
+            }
+            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const next = doc.querySelector('[data-agent-workspace]');
+            if (!next) throw new Error('Delivery status could not be confirmed. Please refresh the page.');
+            const validation = next.querySelector('.delivery-errors, .field-error');
+            if (validation) throw new Error(validation.querySelector('li')?.textContent?.trim() || validation.textContent.trim());
+            workspace.replaceChildren(...Array.from(next.childNodes));
+            workspace.dataset.workspaceKey = next.dataset.workspaceKey;
+            syncAvailability(doc);
+            updateAssignmentCountdown(workspace);
+            const message = doc.querySelector('[data-toast][data-toast-variant="success"] .toast__message')?.textContent?.trim();
+            if (message) window.AgriMarketToasts?.show({ variant: 'success', message });
+        } catch (failure) {
+            const message = document.createElement('p');
+            message.className = 'field-error';
+            message.dataset.agentActionError = '';
+            message.setAttribute('role', 'alert');
+            message.textContent = failure.message || 'Delivery action could not be completed.';
+            form.prepend(message);
+        } finally {
+            actionPending = false;
+            workspace.removeAttribute('aria-busy');
+            if (submit?.isConnected) submit.disabled = false;
+        }
     });
 
     let refreshing = false;
     window.setInterval(async () => {
-        if (refreshing || document.hidden || workspace.querySelector('dialog[open]')) return;
+        if (refreshing || actionPending || document.hidden || workspace.querySelector('dialog[open]')) return;
         refreshing = true;
         try {
             const response = await fetch(window.location.href, { headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store' });
             if (!response.ok || response.redirected) return;
             const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
             const next = doc.querySelector('[data-agent-workspace]');
-            if (next && next.dataset.workspaceKey !== workspace.dataset.workspaceKey) {
+            if (!actionPending && next && next.dataset.workspaceKey !== workspace.dataset.workspaceKey) {
                 workspace.replaceChildren(...Array.from(next.childNodes));
                 workspace.dataset.workspaceKey = next.dataset.workspaceKey;
                 syncAvailability(doc);

@@ -25,8 +25,8 @@
                 <div><dt>Gender</dt><dd>{{ $user->gender ? ucfirst(strtolower($user->gender)) : '—' }}</dd></div>
                 <div><dt>Email</dt><dd>{{ $user->email }}</dd></div>
                 <div><dt>Phone Number</dt><dd>{{ $user->phone ?: '—' }}</dd></div>
-                @if($marketplaceUser)<div><dt>Township</dt><dd>{{ $user->township ?: '—' }}</dd></div>
-                <div class="account-details__wide"><dt>Address</dt><dd>{{ $user->address ?: '—' }}</dd></div>@endif
+                @if($marketplaceUser)<div><dt>State / Region</dt><dd>{{ \App\Support\FarmerRegistration::locations()[$user->state_region ?? '']['name'] ?? '—' }}</dd></div><div><dt>Township</dt><dd>{{ $user->township ?: '—' }}</dd></div>
+                <div class="account-details__wide"><dt>{{ $user->hasRole('FARMER') ? 'Registered address / Pickup address' : 'Registered address / Delivery address' }}</dt><dd>{{ $user->address ?: '—' }}</dd></div>@endif
             </dl>
         </section>
         @include('account._role-sections', ['sectionId' => 'view'])
@@ -47,8 +47,7 @@
                 <x-forms.gender-select :value="old('gender', $user->gender)" />
                 <div class="form-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" maxlength="254" autocomplete="email" required></div>
                 <div class="form-field"><label for="phone">Phone Number</label><input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" maxlength="32" autocomplete="tel" required></div>
-                @if($marketplaceUser)<div class="form-field"><label for="township">Township</label><input id="township" name="township" value="{{ old('township', $user->township) }}" maxlength="100" autocomplete="address-level3" required></div>
-                <div class="form-field customer-profile__wide"><label for="address">Address</label><textarea id="address" name="address" rows="3" maxlength="2000" autocomplete="street-address" required>{{ old('address', $user->address) }}</textarea></div>@endif
+                @if($marketplaceUser)<x-forms.registered-address class="customer-profile__wide" :region="old('state_region', $user->state_region ?? '')" :township="old('township', $user->township)" :address="old('address', $user->address)" :required-region="(bool) $user->state_region" />@endif
             </div>
         </section>
         @include('account._role-sections', ['sectionId' => 'edit'])
@@ -56,9 +55,9 @@
             <h2 id="security-edit-heading" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) class="admin-section-heading" @endif>Security</h2>
             <p class="customer-profile__hint">Leave password fields blank to keep your current password.</p>
             <div class="form-grid">
-                <div class="form-field"><label for="current_password">Current Password</label><input id="current_password" name="current_password" type="password" autocomplete="current-password"></div>
-                <div class="form-field"><label for="password">New Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12"></div>
-                <div class="form-field"><label for="password_confirmation">Confirm New Password</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"></div>
+                <div class="form-field"><label for="current_password">Current Password</label><x-forms.password-input id="current_password" name="current_password" autocomplete="current-password" /></div>
+                <div class="form-field"><label for="password">New Password</label><x-forms.password-input id="password" name="password" autocomplete="new-password" minlength="12" /></div>
+                <div class="form-field"><label for="password_confirmation">Confirm New Password</label><x-forms.password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" /></div>
             </div>
         </section>
         <div class="form-actions customer-profile__actions"><button class="button button--quiet" type="button" data-profile-cancel>Cancel</button><button class="button button--primary" type="submit">Save Changes</button></div>

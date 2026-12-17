@@ -4,10 +4,20 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class CategorySeeder extends Seeder
 {
+    private const DESCRIPTIONS = [
+        'Vegetables' => 'Fresh leafy greens, roots, gourds and other vegetables grown by local farmers.',
+        'Fruits' => 'Seasonal Myanmar fruits harvested from local orchards and farms.',
+        'Grains' => 'Rice, maize, millet and other grains grown for everyday meals.',
+        'Beans & Pulses' => 'Locally grown beans, peas and pulses for cooking and storage.',
+        'Spices' => 'Fresh and dried herbs, chillies and aromatic spices from local growers.',
+        'Oilseed Crops' => 'Sesame, groundnuts, sunflower seeds and other locally grown oilseeds.',
+    ];
+
     public function run(): void
     {
         if (! app()->environment('local')) {
@@ -16,23 +26,46 @@ class CategorySeeder extends Seeder
 
         DemoAccounts::guard();
 
-        foreach ([
-            'Vegetables',
-            'Fruits',
-            'Grains',
-            'Beans & Pulses',
-            'Spices',
-            'Oilseed Crops',
-        ] as $name) {
-            Category::query()->firstOrCreate(
-                ['name' => $name],
-                ['status' => Category::STATUS_ACTIVE],
-            );
-        }
+        DB::transaction(function (): void {
+            foreach (self::DESCRIPTIONS as $name => $description) {
+                $category = Category::query()->where('name', $name)->lockForUpdate()->first();
+                if (! $category) {
+                    Category::query()->create(['name' => $name, 'description' => $description, 'status' => Category::STATUS_ACTIVE]);
+                } elseif (blank($category->description)) {
+                    // Preserve any description or status that an administrator has edited.
+                    $category->update(['description' => $description]);
+                }
+            }
 
-        Category::query()->firstOrCreate(
-            ['name' => 'Demo - Seasonal Seedlings'],
-            ['description' => 'Seasonal category temporarily unavailable (synthetic demo).', 'status' => Category::STATUS_INACTIVE],
-        );
+            $bean = Category::query()->where('name', 'Bean')->lockForUpdate()->first();
+            if ($bean) {
+                $referenced = DB::table('products')->where('category_id', $bean->id)->exists();
+                if ($referenced) {
+                    throw new RuntimeException('Bean has product references. Owner approval is required before merging or deleting it.');
+                }
+                if (trim((string) $bean->description) !== 'beans') {
+                    throw new RuntimeException('Bean is not the verified redundant demo category. It was preserved.');
+                }
+                $bean->delete();
+            }
+
+            $oldName = 'Demo - Seasonal Seedlings';
+            $newName = 'Seasonal Vegetables';
+            $description = 'Seasonal vegetable crops that are currently unavailable for listing.';
+            $legacy = Category::query()->where('name', $oldName)->lockForUpdate()->first();
+            $current = Category::query()->where('name', $newName)->lockForUpdate()->first();
+            if ($legacy) {
+                if ($current || $legacy->status !== Category::STATUS_INACTIVE
+                    || $legacy->description !== 'Seasonal category temporarily unavailable (synthetic demo).'
+                    || DB::table('products')->where('category_id', $legacy->id)->exists()) {
+                    throw new RuntimeException('The legacy demo category has changed or is referenced. It was preserved for review.');
+                }
+                $legacy->update(['name' => $newName, 'description' => $description]);
+            } elseif (! $current) {
+                Category::query()->create(['name' => $newName, 'description' => $description, 'status' => Category::STATUS_INACTIVE]);
+            } elseif ($current->status !== Category::STATUS_INACTIVE || $current->description !== $description) {
+                throw new RuntimeException('Seasonal Vegetables already exists with different data. It was preserved.');
+            }
+        });
     }
 }

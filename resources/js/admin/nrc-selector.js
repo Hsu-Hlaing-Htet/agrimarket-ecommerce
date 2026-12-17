@@ -15,7 +15,7 @@ const initializedSelectors = new WeakSet();
 
 export const initializeNrcSelectors = () => {
     document.querySelectorAll('[data-nrc-selector]').forEach((root) => {
-        if (initializedSelectors.has(root)) return;
+        if (initializedSelectors.has(root) || root.dataset.nrcInitialized === 'true') return;
 
         const region = root.querySelector('[data-nrc-region]');
         const township = root.querySelector('[data-nrc-township]');
@@ -34,6 +34,16 @@ export const initializeNrcSelectors = () => {
         }
 
         initializedSelectors.add(root);
+        root.dataset.nrcInitialized = 'true';
+        let touched = false;
+        const numberErrorId = `${number.id}-error`;
+        const clearNumberError = () => {
+            const errorIds = [...root.querySelectorAll('[data-client-field-error]')]
+                .map((error) => { error.remove(); return error.id; });
+            number.setAttribute('aria-describedby', (number.getAttribute('aria-describedby') ?? '')
+                .split(/\s+/).filter((id) => id && id !== numberErrorId && !errorIds.includes(id)).join(' '));
+            if (!root.querySelector('[data-server-field-error]')) number.removeAttribute('aria-invalid');
+        };
         const populateTownships = (regionCode, selectedCode = '') => {
             const options = (reference.townships[regionCode] ?? []).map((item) => ({
                 value: item.code,
@@ -52,6 +62,25 @@ export const initializeNrcSelectors = () => {
             combined.value = regionValue && townshipValue && typeValue && number.value.length === 6
                 ? `${regionValue}/${townshipValue}(${typeValue})${number.value}`
                 : '';
+            if (number.validity.valid) clearNumberError();
+            if (touched && combined.value && combined.value.toUpperCase() !== initialValue.toUpperCase()) {
+                const serverError = root.querySelector('[data-server-field-error]');
+                if (serverError) {
+                    root.querySelectorAll('[aria-describedby]').forEach((control) => {
+                        const ids = (control.getAttribute('aria-describedby') ?? '').split(/\s+/)
+                            .filter((id) => id && id !== serverError.id);
+                        if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+                        else control.removeAttribute('aria-describedby');
+                    });
+                    serverError.remove();
+                }
+                root.querySelectorAll('[data-dropdown-trigger]').forEach((trigger) => {
+                    trigger.removeAttribute('aria-invalid');
+                    trigger.removeAttribute('data-server-invalid');
+                });
+                root.querySelectorAll('[data-dropdown-error]').forEach((error) => { error.hidden = true; });
+                number.removeAttribute('aria-invalid');
+            }
         };
 
         const initialValue = normalizeDigits(root.dataset.initialValue ?? '').replace(/\s+/g, '');
@@ -84,17 +113,33 @@ export const initializeNrcSelectors = () => {
         }
 
         region.querySelector('[data-dropdown-value]')?.addEventListener('change', () => {
+            touched = true;
             const regionCode = region.querySelector('[data-dropdown-value]')?.value ?? '';
             populateTownships(regionCode);
             updateCombinedValue();
         });
 
-        township.querySelector('[data-dropdown-value]')?.addEventListener('change', updateCombinedValue);
-        type.querySelector('[data-dropdown-value]')?.addEventListener('change', updateCombinedValue);
+        township.querySelector('[data-dropdown-value]')?.addEventListener('change', () => { touched = true; updateCombinedValue(); });
+        type.querySelector('[data-dropdown-value]')?.addEventListener('change', () => { touched = true; updateCombinedValue(); });
 
         number.addEventListener('input', () => {
+            touched = true;
             number.value = normalizeDigits(number.value).replace(/\D/g, '').slice(0, 6);
             updateCombinedValue();
+        });
+        number.addEventListener('blur', () => {
+            if (number.disabled || number.validity.valid || root.querySelector('[data-server-field-error], [data-client-field-error]')) return;
+            let error = root.querySelector('[data-client-field-error]');
+            if (!error) {
+                error = document.createElement('span');
+                error.className = 'field-error';
+                error.dataset.clientFieldError = '';
+                error.id = numberErrorId;
+                root.append(error);
+            }
+            error.textContent = 'Enter a six-digit NRC number.';
+            number.setAttribute('aria-invalid', 'true');
+            number.setAttribute('aria-describedby', `${number.getAttribute('aria-describedby') ?? ''} ${numberErrorId}`.trim());
         });
     });
 };

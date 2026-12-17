@@ -3,7 +3,7 @@
 @section('content')
 <x-admin.page-heading title="Payments" description="View and manage payment records." />
 <section class="admin-card" aria-label="Payments">
-    <x-admin.data-table :from="$payments->firstItem()" :to="$payments->lastItem()" :total="$payments->total()" :per-page="$payments->perPage()" :selectable="false" :page-size-enabled="true">
+    <x-admin.data-table :paginator="$payments" :selectable="false" :page-size-enabled="true">
         <x-slot:toolbar>
             <form class="admin-table-toolbar" method="GET" action="{{ route('admin.payments.index') }}" aria-label="Search and filter payments" data-table-filter-form>
                 <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="date" data-table-sort-field>
@@ -19,12 +19,11 @@
                     <x-admin.dropdown-select id="admin-payment-method" name="method" label="Filter by payment method" :value="$filters['method'] ?? ''" :options="[['value' => '', 'label' => 'All methods'], ...collect($methods)->map(fn ($label, $value) => compact('label', 'value'))->values()->all()]" />
                     <x-admin.dropdown-select id="admin-payment-status" name="status" label="Filter by payment status" :value="$filters['status'] ?? ''" :options="[['value' => '', 'label' => 'All statuses'], ...array_map(fn ($status) => ['value' => $status, 'label' => ucfirst(strtolower($status))], $statuses)]" />
                     <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button variant="quiet" :href="route('admin.payments.index', $listQuery)" data-table-refresh>Refresh</x-button>
                     <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('admin.payments.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-admin.table-export :href="route('admin.payments.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                 </div>
             </form>
         </x-slot:toolbar>
-        <x-slot:pagination>{{ $payments->links() }}</x-slot:pagination>
 
         @if($payments->isEmpty())
             <div class="admin-table-empty">

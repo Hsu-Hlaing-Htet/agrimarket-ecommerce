@@ -61,7 +61,7 @@
 }
 
 .admin-data-table__selection-cell input[type='checkbox']:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--focus) 36%, transparent);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
 
@@ -132,22 +132,3 @@
     font-size: 12px;
 }
 
-.admin-data-table__pagination {
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-.admin-data-table__page-size {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-muted);
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.admin-data-table__page-size .admin-dropdown-select__trigger {
-    width: 66px;
-    min-height: 34px;
-}

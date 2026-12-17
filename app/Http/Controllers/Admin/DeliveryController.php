@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -11,7 +12,7 @@ use Illuminate\View\View;
 
 class DeliveryController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
@@ -19,6 +20,7 @@ class DeliveryController extends Controller
             'sort' => ['nullable', Rule::in(['order', 'agent', 'farmer', 'customer', 'status', 'date'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
             'per_page' => ['nullable', 'integer', Rule::in([15, 30, 50])],
+            'export' => ['nullable', Rule::in(['csv'])],
         ]);
         $sort = $filters['sort'] ?? 'date';
         $direction = $filters['direction'] ?? 'desc';
@@ -59,6 +61,22 @@ class DeliveryController extends Controller
         };
         $deliveries->orderByRaw($sortSql.' '.$direction)
             ->when($sortSql !== 'orders.id', fn ($query) => $query->orderBy('orders.id', $direction));
+
+        if (($filters['export'] ?? null) === 'csv') {
+            return TableCsvExporter::download($deliveries, 'deliveries.csv',
+                ['Order Number', 'Delivery Agent', 'Farmer', 'Customer', 'Status', 'Assigned At'],
+                static function (Order $order): array {
+                    $assignment = $order->deliveryAssignments->first();
+                    $status = match (true) {
+                        $assignment->status === 'PENDING' && $assignment->expires_at->isPast() => 'EXPIRED',
+                        $assignment->status === 'COMPLETED' => 'DELIVERED',
+                        $assignment->status === 'ACCEPTED' && ! $assignment->ended_at && in_array($order->status, ['PICKED_UP', 'IN_TRANSIT'], true) => $order->status,
+                        default => $assignment->status,
+                    };
+                    return ['#'.$order->id, $assignment->agent?->full_name, $order->farmer_name, $order->customer_name,
+                        $status, $assignment->offered_at?->toDateTimeString()];
+                });
+        }
 
         return view('admin.deliveries.index', [
             'deliveries' => $deliveries->paginate($perPage)->withQueryString(),

@@ -105,6 +105,7 @@ class PublicPageController extends Controller
                 ->selectRaw('COALESCE(SUM(i.quantity_kg), 0)');
             $query->selectSub($reserved, 'reserved_kg');
         } else $query->selectRaw('0 as reserved_kg');
+        if (Schema::hasTable('reviews')) $query->withVisibleRating();
         return $query;
     }
 

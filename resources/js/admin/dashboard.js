@@ -20,24 +20,43 @@ const renderSparkline = (element) => {
 const renderLine = (container) => {
     const series = values(container, 'series').map(Number), previous = values(container, 'previous').map(Number), labels = values(container, 'labels');
     if (!series.length || (!series.some(Boolean) && !previous.some(Boolean))) { container.textContent = 'No data in this period.'; container.classList.add('admin-dashboard-empty'); return; }
-    const width = 600, height = 200, scale = Math.max(1, ...series, ...previous);
-    const coords = (data) => data.map((value, index) => [32 + index * 556 / Math.max(data.length - 1, 1), 12 + (scale - value) * 155 / scale]);
-    const graph = svg('svg', { viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    for (let i = 0; i < 4; i++) graph.append(svg('line', { x1: 32, y1: 12 + i * 52, x2: 588, y2: 12 + i * 52, class: 'chart-grid' }));
+    container.classList.remove('admin-dashboard-empty');
+    const width = Math.max(240, Math.round(container.clientWidth || 600));
+    const height = 220, left = 58, right = 16, top = 16, bottom = 32;
+    const plotWidth = width - left - right, plotHeight = height - top - bottom;
+    const scale = Math.max(1, ...series, ...previous);
+    const formatAxis = (value) => new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+    const formatValue = (value) => `${Number(value || 0).toLocaleString()}${container.dataset.unit === 'MMK' ? ' MMK' : container.dataset.unit ? ` ${container.dataset.unit}` : ''}`;
+    const coords = (data) => data.map((value, index) => [left + index * plotWidth / Math.max(data.length - 1, 1), top + (scale - value) * plotHeight / scale]);
+    const graph = svg('svg', { viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' });
+    for (let i = 0; i < 4; i++) {
+        const y = top + i * plotHeight / 3;
+        graph.append(svg('line', { x1: left, y1: y, x2: width - right, y2: y, class: 'chart-grid' }));
+        const tick = svg('text', { x: left - 9, y: y + 4, 'text-anchor': 'end' });
+        tick.textContent = formatAxis(scale * (3 - i) / 3);
+        graph.append(tick);
+    }
     const current = coords(series);
-    graph.append(svg('path', { d: `${path(current)} L${current.at(-1)[0].toFixed(1)},167 L32,167 Z`, class: 'chart-area' }));
+    graph.append(svg('path', { d: `${path(current)} L${current.at(-1)[0].toFixed(1)},${top + plotHeight} L${left},${top + plotHeight} Z`, class: 'chart-area' }));
     if (previous.length) graph.append(svg('path', { d: path(coords(previous)), class: 'chart-previous' }));
     graph.append(svg('path', { d: path(current), class: 'chart-current' }));
-    const step = Math.max(1, Math.ceil(labels.length / 5));
-    labels.forEach((label, index) => { if (index % step && index !== labels.length - 1) return; const text = svg('text', { x: current[index][0], y: 190, 'text-anchor': 'middle' }); text.textContent = label; graph.append(text); });
-    current.forEach(([x, y], index) => { const dot = svg('circle', { cx: x, cy: y, r: 4, class: 'chart-point' }); const title = svg('title'); title.textContent = `${labels[index]}: ${series[index].toLocaleString()} ${container.dataset.unit || ''}${previous.length ? `; previous: ${(previous[index] || 0).toLocaleString()}` : ''}`; dot.append(title); graph.append(dot); });
+    const step = Math.max(1, Math.ceil(labels.length / Math.max(2, Math.floor(plotWidth / 90))));
+    labels.forEach((label, index) => { if (!current[index] || (index % step && index !== labels.length - 1)) return; const text = svg('text', { x: current[index][0], y: height - 7, 'text-anchor': index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle' }); text.textContent = label; graph.append(text); });
+    current.forEach(([x, y], index) => { const dot = svg('circle', { cx: x, cy: y, r: 3.5, class: 'chart-point' }); const title = svg('title'); title.textContent = `${labels[index]}: ${formatValue(series[index])}${previous.length ? `; previous: ${formatValue(previous[index])}` : ''}`; dot.append(title); graph.append(dot); });
     container.replaceChildren(graph);
 };
 export const initializeAdminDashboard = (root = document) => {
+    if (root.matches?.('[data-sparkline]')) renderSparkline(root);
+    if (root.matches?.('[data-dashboard-line]')) renderLine(root);
     root.querySelectorAll('[data-sparkline]').forEach(renderSparkline);
     root.querySelectorAll('[data-dashboard-line]').forEach(renderLine);
 };
 initializeAdminDashboard();
+let chartResizeTimer;
+window.addEventListener('resize', () => {
+    window.clearTimeout(chartResizeTimer);
+    chartResizeTimer = window.setTimeout(() => document.querySelectorAll('[data-dashboard-line]').forEach(renderLine), 100);
+});
 let agentsRefresh = false;
 window.setInterval(async () => {
     const current = document.querySelector('[data-dashboard-agents]');

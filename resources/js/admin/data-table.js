@@ -120,6 +120,16 @@ export const initializeAdminDataTables = (root = document) => {
 
         const sortStatus = container.querySelector('[data-table-sort-status]');
         const sortButtons = [...table.querySelectorAll('[data-table-sort]')];
+        if (table.hasAttribute('data-server-sort')) {
+            const filterForm = container.querySelector('[data-table-filter-form], [data-farmer-filter]');
+            const selectedSort = filterForm?.querySelector('[data-table-sort-field]')?.value;
+            const selectedDirection = filterForm?.querySelector('[data-table-direction-field]')?.value;
+            sortButtons.forEach((button) => {
+                const active = button.dataset.tableSort === selectedSort;
+                button.dataset.sortDirection = active ? selectedDirection : '';
+                button.closest('th')?.setAttribute('aria-sort', active ? (selectedDirection === 'desc' ? 'descending' : 'ascending') : 'none');
+            });
+        }
 
         sortButtons.forEach((button) => {
             button.addEventListener('click', () => {
@@ -129,7 +139,7 @@ export const initializeAdminDataTables = (root = document) => {
                 const direction = button.dataset.sortDirection === 'asc' ? 'desc' : 'asc';
 
                 if (table.hasAttribute('data-server-sort')) {
-                    const form = container.querySelector('[data-table-filter-form]');
+                    const form = container.querySelector('[data-table-filter-form], [data-farmer-filter]');
                     const sortField = form?.querySelector('[data-table-sort-field]');
                     const directionField = form?.querySelector('[data-table-direction-field]');
                     if (!(form instanceof HTMLFormElement) || !(sortField instanceof HTMLInputElement) || !(directionField instanceof HTMLInputElement)) return;

@@ -26,6 +26,18 @@ class CustomerFeedback extends Model
             ->when(!app()->environment('local'), fn ($feedback) => $feedback->whereNull('demo_key'));
     }
 
+    public function scopeHiddenFromPublic($query)
+    {
+        return $query->whereNotIn('customer_feedback.id', self::publiclyVisible()->select('customer_feedback.id'));
+    }
+
+    public function isVisible(): bool
+    {
+        return $this->status === 'APPROVED' && $this->public_consent
+            && (app()->environment('local') || $this->demo_key === null)
+            && (! $this->relationLoaded('customer') || $this->customer?->role === User::ROLE_CUSTOMER);
+    }
+
     public function revision(): string
     {
         return hash('sha256', json_encode([$this->user_id, $this->rating, $this->message,

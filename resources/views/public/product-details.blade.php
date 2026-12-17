@@ -5,14 +5,16 @@
     <div class="public-product-detail__layout">
         <div class="public-product-detail__image" data-product-image-frame>
             @php
-                $image = $product->images->firstWhere('is_main', true) ?? $product->images->first();
+                $photo = \App\Support\LandingProductImages::resolve($product)['main'];
             @endphp
-            <span class="market-product-card__placeholder" @if($image) hidden @endif data-product-image-fallback><x-admin.icon name="product" size="48" /><span>Image unavailable</span></span>
-            @if($image)<img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="{{ $product->name }}" width="640" height="480" data-product-image>@endif
+            <x-products.image-unavailable class="market-product-card__placeholder" @if($photo) hidden @endif data-product-image-fallback />
+            @if($photo)<img src="{{ $photo }}" alt="{{ $product->name }}" width="640" height="480" data-product-image>@endif
         </div>
         <section class="public-product-detail__information">
             <p class="eyebrow">{{ $product->category->name }}</p>
             <h1>{{ $product->name }}</h1>
+            <x-products.rating :product="$product" />
+            <x-products.favourite-toggle :product="$product" />
             <p>{{ $product->farmer->farmerProfile?->farm_name ?: $product->farmer->full_name }}</p>
             <p class="public-product-detail__description">{{ $product->description }}</p>
             <strong class="market-product-card__price">{{ number_format((int)$product->price_mmk_per_kg) }} <span>MMK/kg</span></strong>

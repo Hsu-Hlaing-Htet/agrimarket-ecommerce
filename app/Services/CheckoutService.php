@@ -77,7 +77,6 @@ class CheckoutService
             if (! hash_equals($quote['signature'], $quoteSignature)) {
                 throw ValidationException::withMessages(['cart' => 'Cart details, price, delivery fee or address changed. Review the updated checkout before placing your order.']);
             }
-            $profile = $lockedFarmer->farmerProfile;
             $order = Order::create([
                 'customer_id' => $lockedCustomer->id,
                 'farmer_id' => $lockedFarmer->id,
@@ -93,8 +92,8 @@ class CheckoutService
                 'delivery_township' => $lockedCustomer->township,
                 'farmer_name' => $lockedFarmer->full_name,
                 'farmer_phone' => $lockedFarmer->phone,
-                'pickup_address' => $profile->farm_address,
-                'pickup_township' => $profile->township,
+                'pickup_address' => $lockedFarmer->address,
+                'pickup_township' => $lockedFarmer->township,
             ]);
             app(OrderStatusService::class)->recordCreation($order, $lockedCustomer);
             foreach ($quote['lines'] as $line) {
@@ -129,7 +128,7 @@ class CheckoutService
             throw ValidationException::withMessages(['cart' => 'Delivery is not available for your registered township.']);
         }
         $profile = $farmer->farmerProfile;
-        if (! $profile || ! $profile->farm_address || ! $profile->township || ! $farmer->phone) {
+        if (! $profile || ! $farmer->address || ! $farmer->township || ! $farmer->phone) {
             throw ValidationException::withMessages(['cart' => 'This farmer has no complete pickup address.']);
         }
     }
@@ -165,7 +164,7 @@ class CheckoutService
         }
         $signature = hash_hmac('sha256', json_encode([
             $customer->id, $farmer->id, $customer->phone, $customer->address, $customer->township,
-            $farmer->phone, $farmer->farmerProfile?->farm_address, $farmer->farmerProfile?->township,
+            $farmer->phone, $farmer->address, $farmer->township,
             $fee, array_map(fn ($line) => [$line['product']->id, $line['quantity'], $line['price']], $lines),
         ], JSON_THROW_ON_ERROR), config('app.key'));
 

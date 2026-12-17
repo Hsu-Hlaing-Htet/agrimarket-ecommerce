@@ -1,3 +1,5 @@
+import { restoreAuthentication } from './async-auth.js';
+
 let cartPending = false;
 
 const showCartError = (message) => {
@@ -20,8 +22,15 @@ const submitCartForm = async (form) => {
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
         });
+        if (restoreAuthentication(response)) return;
+        if (response.redirected && new URL(response.url).pathname !== new URL(location.href).pathname) {
+            location.assign(response.url);
+            return;
+        }
         if (!response.ok) throw new Error('Cart could not be updated. Please try again.');
         const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const validation = documentResult.querySelector('[data-cart-root] .form-errors');
+        if (validation) throw new Error(validation.querySelector('li')?.textContent?.trim() || 'Cart could not be updated.');
         const refreshed = documentResult.querySelector('[data-cart-root]');
         if (!refreshed || !root) throw new Error('Cart could not be refreshed. Please reload the page.');
         root.replaceWith(refreshed);
@@ -29,6 +38,8 @@ const submitCartForm = async (form) => {
         const updatedCartLink = documentResult.querySelector('.site-nav__cart');
         if (cartLink && updatedCartLink) cartLink.replaceWith(updatedCartLink);
     } catch (error) {
+        const quantity = form.querySelector('[name="quantity_kg"]');
+        if (quantity && form.dataset.previousQuantity) quantity.value = form.dataset.previousQuantity;
         showCartError(error.message);
         root?.removeAttribute('aria-busy');
         form.removeAttribute('aria-busy');
@@ -47,6 +58,7 @@ document.addEventListener('click', (event) => {
     const current = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
     const next = current + Number(button.dataset.cartStep);
     if (!Number.isSafeInteger(next) || next < 25 || next > 999999999975) return;
+    form.dataset.previousQuantity = input.value;
     input.value = `${Math.floor(next / 100)}.${String(next % 100).padStart(2, '0')}`;
     form.requestSubmit();
 });

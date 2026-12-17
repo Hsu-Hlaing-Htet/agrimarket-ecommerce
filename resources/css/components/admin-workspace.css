@@ -104,11 +104,12 @@
     border-radius: 8px;
     background: var(--admin-input-surface);
     color: var(--text-muted);
+    transition: border-color 160ms ease;
 }
 
-.admin-search-field:focus-within {
-    border-color: var(--focus);
-    outline: 3px solid color-mix(in srgb, var(--focus) 20%, transparent);
+.admin-search-field:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .admin-search-field input {
@@ -144,13 +145,13 @@
     color: var(--text);
     font: inherit;
     font-size: 12px;
+    transition: border-color 160ms ease;
 }
 
-.admin-category-filters select:focus,
-:is(.admin-body, .customer-storefront) .form-field select:focus {
-    border-color: var(--focus);
-    outline: 3px solid color-mix(in srgb, var(--focus) 20%, transparent);
-    outline-offset: 1px;
+.admin-category-filters select:focus-visible,
+:is(.admin-body, .customer-storefront) .form-field select:not([aria-invalid='true']):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .admin-clear-filter {

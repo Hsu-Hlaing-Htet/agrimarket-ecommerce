@@ -20,9 +20,9 @@
             @forelse($bestSales as $sale)
                 @php
                     $product = $bestProducts->get($sale->product_id);
-                    $image = $product?->images->firstWhere('is_main',true) ?? $product?->images->first();
+                    $image = $product ? \App\Support\LandingProductImages::resolve($product)['main'] : null;
                 @endphp
-                <div class="admin-dashboard-farmer">@if($image)<img class="farmer-dashboard-product-image" src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="" loading="lazy">@else<x-admin.icon name="product" />@endif<div class="admin-dashboard-farmer__main"><strong>{{ $product?->name ?? 'Unavailable product' }}</strong><small>{{ rtrim(rtrim(number_format((float)$sale->quantity,2,'.',''),'0'),'.') }} kg · {{ number_format((int)$sale->sales) }} MMK</small><div class="admin-dashboard-farmer__track"><span style="width: {{ (float)$bestSales->first()->sales > 0 ? round((float)$sale->sales/(float)$bestSales->first()->sales*100) : 0 }}%"></span></div></div></div>
+                <div class="admin-dashboard-farmer">@if($image)<img class="farmer-dashboard-product-image" src="{{ $image }}" alt="" loading="lazy">@else<span class="farmer-dashboard-product-image farmer-dashboard-product-image--empty"><x-products.image-unavailable class="product-image-unavailable--compact" /></span>@endif<div class="admin-dashboard-farmer__main"><strong>{{ $product?->name ?? 'Unavailable product' }}</strong><small>{{ rtrim(rtrim(number_format((float)$sale->quantity,2,'.',''),'0'),'.') }} kg · {{ number_format((int)$sale->sales) }} MMK</small><div class="admin-dashboard-farmer__track"><span style="width: {{ (float)$bestSales->first()->sales > 0 ? round((float)$sale->sales/(float)$bestSales->first()->sales*100) : 0 }}%"></span></div></div></div>
             @empty<p class="admin-dashboard-empty">No completed, paid product sales in this period.</p>@endforelse
         </x-admin.dashboard-chart>
         <x-admin.dashboard-chart title="Recent Activity">
@@ -30,8 +30,8 @@
         </x-admin.dashboard-chart>
         <x-admin.dashboard-chart title="Low-stock Products" subtitle="Available stock below 10 kg">
             @forelse($lowStock as $product)
-                @php($image = $product->images->firstWhere('is_main',true) ?? $product->images->first())
-                <div class="admin-dashboard-farmer">@if($image)<img class="farmer-dashboard-product-image" src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="" loading="lazy">@else<x-admin.icon name="product" />@endif<div class="admin-dashboard-farmer__main"><strong>{{ $product->name }}</strong><small>{{ rtrim(rtrim(number_format((float)$product->available_kg,2,'.',''),'0'),'.') }} kg available</small></div></div>
+                @php($image = \App\Support\LandingProductImages::resolve($product)['main'])
+                <div class="admin-dashboard-farmer">@if($image)<img class="farmer-dashboard-product-image" src="{{ $image }}" alt="" loading="lazy">@else<span class="farmer-dashboard-product-image farmer-dashboard-product-image--empty"><x-products.image-unavailable class="product-image-unavailable--compact" /></span>@endif<div class="admin-dashboard-farmer__main"><strong>{{ $product->name }}</strong><small>{{ rtrim(rtrim(number_format((float)$product->available_kg,2,'.',''),'0'),'.') }} kg available</small></div></div>
             @empty<p class="admin-dashboard-empty">No low-stock products.</p>@endforelse
         </x-admin.dashboard-chart>
     </div>

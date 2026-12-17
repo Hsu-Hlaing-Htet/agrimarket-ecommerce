@@ -16,6 +16,7 @@
         align="left"
         trigger-class="w-full"
         :invalid="$errors->has('gender')"
+        :described-by="$errors->has('gender') ? 'gender-error' : null"
     />
-    @error('gender') <span class="field-error">{{ $message }}</span> @enderror
+    <x-forms.field-error name="gender" id="gender-error" />
 </div>

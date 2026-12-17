@@ -76,13 +76,15 @@ class CheckoutController extends Controller
             'payment_method' => ['required', 'in:COD,MOCK_ONLINE'],
         ]);
         $order = $checkout->place($request->user(), $farmer, $data['checkout_token'], $data['quote_signature'], $data['payment_method']);
-        return redirect()->route('customer.orders.show', $order)->with('success', 'Order placed. Waiting for farmer acceptance.');
+        $response = redirect()->route('customer.orders.show', $order)
+            ->with('success', 'Order placed. Waiting for farmer acceptance.');
+        return $order->wasRecentlyCreated ? $response->with('order_placed_id', $order->id) : $response;
     }
 
     public function show(Request $request, Order $order): View
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
-        return view('customer.checkout.show', ['order' => $order->load('items.product.images', 'payment', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
+        return view('customer.checkout.show', ['order' => $order->load('items.product.images', 'items.review', 'payment', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
     }
 
     private function ready(): bool

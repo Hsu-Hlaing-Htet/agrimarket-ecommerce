@@ -41,7 +41,7 @@ class AccountController extends Controller
         $passwordChanged = ! empty($data['password']);
 
         DB::transaction(function () use ($user, $data, $emailChanged, $passwordChanged): void {
-            $user->fill(collect($data)->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township'])->all());
+            $user->fill(collect($data)->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township', 'state_region'])->all());
             if ($emailChanged) $user->email_verified_at = null;
             if ($passwordChanged) {
                 $user->password = $data['password'];

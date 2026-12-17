@@ -8,7 +8,6 @@ document.querySelectorAll('[data-harvest-journey]').forEach(section => {
     const observer = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) reveal();
     }, { threshold: 0.15 });
-    section.classList.add('harvest-journey--pending');
     observer.observe(section);
     reduced.addEventListener('change', event => { if (event.matches) reveal(); });
     window.addEventListener('pagehide', () => observer.disconnect(), { once: true });

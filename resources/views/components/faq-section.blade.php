@@ -2,6 +2,8 @@
     'id' => 'marketplace-faq',
     'title' => 'Frequently Asked Questions',
     'description' => 'Helpful answers about shopping, selling, payments, and delivery on AgriMarket.',
+    'eyebrow' => 'Here to help',
+    'headingLevel' => 2,
     'categories' => null,
 ])
 @php
@@ -9,8 +11,8 @@
 @endphp
 <section {{ $attributes->class(['landing-section', 'faq-tabs']) }} aria-labelledby="{{ $id }}-title" data-faq-section>
     <header class="faq-tabs__heading">
-        <p class="eyebrow">Here to help</p>
-        <h2 id="{{ $id }}-title">{{ $title }}</h2>
+        @if($eyebrow)<p class="eyebrow">{{ $eyebrow }}</p>@endif
+        @if($headingLevel === 1)<h1 id="{{ $id }}-title">{{ $title }}</h1>@else<h2 id="{{ $id }}-title">{{ $title }}</h2>@endif
         <p>{{ $description }}</p>
     </header>
     <div class="faq-tabs__tabs" role="tablist" aria-label="FAQ categories" data-faq-tabs hidden>
@@ -25,7 +27,7 @@
                 @foreach($category['questions'] as $question)
                     <details class="faq-tabs__item" name="{{ $id }}-questions" data-faq-item>
                         <summary id="{{ $id }}-question-{{ $key }}-{{ $loop->index }}" aria-controls="{{ $id }}-answer-{{ $key }}-{{ $loop->index }}" data-faq-question>
-                            <span>{{ $question['question'] }}</span><span class="faq-tabs__plus" aria-hidden="true"><x-admin.icon name="plus" size="18" /></span>
+                            <span>{{ $question['question'] }}</span><span class="faq-tabs__plus" aria-hidden="true"></span>
                         </summary>
                         <div id="{{ $id }}-answer-{{ $key }}-{{ $loop->index }}" class="faq-tabs__answer" role="region" aria-labelledby="{{ $id }}-question-{{ $key }}-{{ $loop->index }}"><p>{{ $question['answer'] }}</p></div>
                     </details>

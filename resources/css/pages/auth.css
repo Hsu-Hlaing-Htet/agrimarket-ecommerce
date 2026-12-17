@@ -4,6 +4,8 @@
     align-items: start;
     gap: clamp(24px, 5vw, 64px);
 }
+.registered-address__detail { grid-column: 1 / -1; }
+@media (max-width: 640px) { .registered-address { grid-template-columns: 1fr; } }
 
 .auth-shell--compact {
     grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1fr);
@@ -92,4 +94,74 @@
 .auth-card__heading > p:last-child {
     margin: 8px 0 0;
     color: var(--text-muted);
+}
+.auth-shell--photo .auth-story{position:relative;overflow:hidden;min-height:520px;padding:clamp(28px,4vw,56px);border-radius:22px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;isolation:isolate}.auth-shell--photo .auth-story::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#12301fe0,transparent 75%);z-index:-1}.auth-story__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.auth-shell--photo .auth-story h1,.auth-shell--photo .auth-story p{color:#fff}.role-choice__options .role-option{cursor:pointer}.register-flow__nav{display:flex;gap:12px;justify-content:flex-end}@media(max-width:700px){.auth-shell--photo .auth-story{min-height:270px}}
+.auth-shell--register{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;max-width:1200px}.auth-shell--register .auth-story{position:sticky;top:90px;min-height:610px;overflow:hidden;border-radius:22px;padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;justify-content:flex-end;color:#fff;isolation:isolate}.auth-shell--register .auth-story::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#12301fe0,transparent 75%);z-index:-1}.auth-shell--register .auth-story h1,.auth-shell--register .auth-story p{color:#fff}.auth-shell--register .auth-story__photo{object-position:50% center}.auth-shell--register .auth-story h1{font-size:clamp(2rem,3vw,3.2rem)}.auth-shell--register .auth-card{max-width:none}.auth-shell--register .auth-card__heading h2{font-size:clamp(1.4rem,2vw,2rem)}.auth-shell--register [hidden]{display:none!important}.auth-shell--register .role-choice__options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.auth-shell--register .role-option span{display:inline-flex;align-items:center}.auth-shell--register [data-register-continue]{width:100%}.auth-shell--register .form-stack>[data-register-step]{display:grid;gap:20px}.auth-shell--register .form-stack>[data-register-step] h3{margin:0}.auth-shell--register .form-stack>[data-register-step] .form-field{margin:0}.auth-shell--register .register-flow__nav{margin-top:6px}@media(max-width:760px){.auth-shell--register{grid-template-columns:1fr}.auth-shell--register .auth-story{position:relative;top:auto;min-height:240px}.auth-shell--register .role-choice__options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.auth-shell--register .auth-card__heading{margin-bottom:20px}
+.auth-shell--register .role-option{min-height:64px;padding:12px 16px;border-radius:12px;background:var(--surface)}
+.auth-shell--register .role-option:has(input:checked){border-color:var(--action);background:color-mix(in srgb,var(--action) 9%,#fff)}
+.auth-shell--register .role-option input{width:16px;height:16px;flex-basis:16px}
+.auth-shell--register .role-option strong{font-size:.95rem;font-weight:650}
+.auth-shell--register .register-continue{gap:9px;border-color:var(--action);background:transparent;color:var(--action)}
+.auth-shell--register .register-continue:hover:not(:disabled){border-color:var(--action);background:color-mix(in srgb,var(--action) 8%,#fff);color:var(--action)}
+.auth-shell--register .register-continue:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.auth-shell--register .register-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:0}
+.auth-shell--register .register-review div{min-width:0}
+.auth-shell--register .register-review dt{color:var(--text-muted);font-size:.82rem}
+.auth-shell--register .register-review dd{margin:3px 0 0;overflow-wrap:anywhere}
+@media(max-width:600px){.auth-shell--register .register-review{grid-template-columns:1fr}}
+.auth-shell--register .register-password-requirements{display:grid;gap:4px;margin:2px 0 0;padding:0;list-style:none;color:var(--text-muted);font-size:.82rem;line-height:1.45}
+.auth-shell--register .register-password-requirements li::before{content:'○';display:inline-block;width:1.3em;color:var(--text-muted)}
+.auth-shell--register .register-password-requirements li[data-met='true']{color:var(--action)}
+.auth-shell--register .register-password-requirements li[data-met='true']::before{content:'✓';color:var(--action)}
+.auth-shell--register .role-choice:has([data-server-field-error]) .role-option{border-color:var(--danger)}
+.auth-shell--register [data-farm-products]:has(input[aria-invalid='true']){outline:1px solid var(--danger);outline-offset:4px;border-radius:8px}
+
+/* Keep both registration paths on the same form grid without changing their fields. */
+.auth-shell--register .form-stack > [data-register-step='personal'],
+.auth-shell--register .farmer-registration-fields [data-farm-information],
+.auth-shell--register .farmer-registration-fields [data-farm-kyc] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 18px;
+}
+.auth-shell--register [data-register-step='personal'] > h3,
+.auth-shell--register [data-register-step='personal'] > .registered-address {
+    grid-column: 1 / -1;
+}
+.auth-shell--register [data-register-step='personal'] > .form-grid,
+.auth-shell--register [data-farm-information] > .form-grid {
+    display: contents;
+}
+.auth-shell--register .registered-address {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    min-width: 0;
+}
+.auth-shell--register .registered-address__detail { grid-column: 1 / -1; }
+.auth-shell--register .register-customer-nrc,
+.auth-shell--register [data-farm-kyc] > .admin-nrc-field { grid-column: 1 / -1; min-width: 0; }
+.auth-shell--register .admin-nrc-field__parts > .admin-dropdown-select,
+.auth-shell--register .admin-nrc-field__parts > input { width: 100%; min-width: 0; }
+@media (max-width: 1100px) {
+    .auth-shell--register .admin-nrc-field__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.auth-shell--register .form-field { width: 100%; min-width: 0; gap: 7px; }
+.auth-shell--register .form-field > .admin-dropdown-select,
+.auth-shell--register .form-field > .admin-dropdown-select .admin-dropdown-select__trigger { width: 100%; }
+:root[data-theme-scope='public'] .customer-storefront .auth-shell--register .form-field :is(input:not([type='checkbox']):not([type='hidden']), textarea),
+:root[data-theme-scope='public'] .customer-storefront .auth-shell--register .form-field > .admin-dropdown-select .admin-dropdown-select__trigger {
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+}
+@media (max-width: 640px) {
+    .auth-shell--register .form-stack > [data-register-step='personal'],
+    .auth-shell--register .farmer-registration-fields [data-farm-information],
+    .auth-shell--register .farmer-registration-fields [data-farm-kyc],
+    .auth-shell--register .registered-address { grid-template-columns: minmax(0, 1fr); }
 }

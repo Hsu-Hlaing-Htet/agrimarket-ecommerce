@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\{Category, User};
 use App\Services\Admin\Reports;
 use App\Services\Farmer\SalesReport;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -40,21 +41,18 @@ class ReportController extends Controller
         if($export=$filters['export']??null){
             abort_unless(isset($tables[$export]),422);
             $table=$tables[$export];
-            return response()->streamDownload(function()use($table){
-                $out=fopen('php://output','w');fwrite($out,"\xEF\xBB\xBF");
-                fputcsv($out,array_column(array_values($table['columns']),0),',','"','');
-                foreach($table['query']->cursor() as $row){
+            return TableCsvExporter::download($table['query'],'admin-'.$tab.'-'.$export.'-'.$period['start']->format('Y-m-d').'.csv',
+                array_column(array_values($table['columns']),0), static function ($row) use ($table): array {
                     $data=[];
                     foreach($table['columns'] as $key=>[$label,$type]){
                         $value=$row->$key??'';
                         if($type==='order')$value='#'.$value;
-                        if($type==='method')$value=$value==='COD'?'Cash on Delivery':'Mock Online Payment';
+                        if($type==='method')$value=$value==='COD'?'Cash on Delivery (COD)':'Online Payment';
                         if($type==='status'||$type==='role')$value=match($value){'READY_FOR_PICKUP'=>'Ready','PACKING'=>'Preparing',default=>ucwords(strtolower(str_replace('_',' ',$value)))};
-                        $data[]=preg_match('/^[\s]*[=+\-@]/u',(string)$value)?"'".$value:$value;
+                        $data[]=$value;
                     }
-                    fputcsv($out,$data,',','"','');
-                }fclose($out);
-            },'admin-'.$tab.'-'.$export.'-'.$period['start']->format('Y-m-d').'.csv',['Content-Type'=>'text/csv; charset=UTF-8','Cache-Control'=>'private, no-store']);
+                    return $data;
+                });
         }
         foreach($tables as $key=>&$table){
             $table['rows']=$table['query']->paginate((int)($filters[$key.'_per_page']??15),['*'],$key.'_page')->withQueryString();

@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Farmer;
+use App\Support\TableCsvExporter;
 
 use App\Http\Controllers\Controller;
 use App\Models\{Category,Product};
@@ -29,15 +30,12 @@ class SalesReportController extends Controller
         $transactions=$report->transactions($farmer,$period,$filters)->orderBy(($filters['transaction_sort']??'id') === 'id' ? 'o.id' : ($filters['transaction_sort']??'id'),$filters['transaction_direction']??'desc')->orderBy('o.id');
         if($type=$filters['export']??null){
             $query=$type==='products'?$products:$transactions;
-            return response()->streamDownload(function()use($query,$type){
-                $out=fopen('php://output','w');fwrite($out,"\xEF\xBB\xBF");
-                fputcsv($out,$type==='products'?['Product','Category','Quantity (kg)','Completed Orders','Product Sales (MMK)']:['Order Number','Customer','Payment Method','Product Sales (MMK)','Payment Status','Completed At'],',','"','');
-                foreach($query->cursor() as $row){
-                    $data=$type==='products'?[$row->name,$row->category,$row->quantity,$row->completed_orders,$row->sales]:['#'.$row->id,$row->customer_name,$row->method,$row->sales,$row->status,$row->completed_at??''];
-                    $data=array_map(fn($v)=>preg_match('/^[\s]*[=+\-@]/u',(string)$v)?"'".$v:$v,$data);
-                    fputcsv($out,$data,',','"','');
-                }fclose($out);
-            },'sales-'.$type.'-'.$period['start']->format('Y-m-d').'.csv',['Content-Type'=>'text/csv; charset=UTF-8','Cache-Control'=>'private, no-store']);
+            return TableCsvExporter::download($query,'sales-'.$type.'-'.$period['start']->format('Y-m-d').'.csv',
+                $type==='products'?['Product','Category','Quantity (kg)','Completed Orders','Product Sales (MMK)']:['Order Number','Customer','Payment Method','Product Sales (MMK)','Payment Status','Completed At'],
+                static function ($row) use ($type): array {
+                    $data=$type==='products'?[$row->name,$row->category,$row->quantity,$row->completed_orders,$row->sales]:['#'.$row->id,$row->customer_name,$row->method==='COD'?'Cash on Delivery (COD)':'Online Payment',$row->sales,$row->status,$row->completed_at??''];
+                    return $data;
+                });
         }
         $products=$products->paginate($filters['product_per_page']??15,['*'],'products_page')->withQueryString();
         $transactions=$transactions->paginate($filters['transaction_per_page']??15,['*'],'transactions_page')->withQueryString();

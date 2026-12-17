@@ -1,6 +1,6 @@
 @props(['id' => 'portal-notifications-panel'])
 
-<div class="portal-notification-menu" data-notification-menu>
+<div class="portal-notification-menu" data-notification-menu data-notifications-url="{{ route('notifications.index') }}" data-notifications-read-url="{{ route('notifications.read', ['notification' => '__ID__']) }}">
     <button
         class="portal-icon-button portal-notification-button"
         type="button"
@@ -11,6 +11,7 @@
         data-notification-toggle
     >
         <x-admin.icon name="bell" size="19" />
+        <span class="portal-notification-button__count" data-notification-count hidden></span>
     </button>
 
     <section
@@ -24,11 +25,13 @@
         <div class="portal-notification-panel__header">
             <h2 id="{{ $id }}-title">Notifications</h2>
         </div>
-        <div class="portal-notification-panel__empty" role="status">
+        <div class="portal-notification-panel__empty" data-notification-empty role="status">
             <span class="portal-notification-panel__empty-icon">
                 <x-admin.icon name="bell" size="22" />
             </span>
             <p>No notifications yet.</p>
         </div>
+        <p class="portal-notification-panel__error" data-notification-error role="alert" hidden>Notifications could not be loaded.</p>
+        <div class="portal-notification-panel__list" data-notification-list aria-live="polite"></div>
     </section>
 </div>

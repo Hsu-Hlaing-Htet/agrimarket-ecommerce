@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,15 +17,18 @@ use Illuminate\View\View;
 
 class InventoryController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'integer', 'exists:categories,id'],
             'stock' => ['nullable', Rule::in(['IN_STOCK', 'OUT_OF_STOCK'])],
+            'sort' => ['nullable', Rule::in(['name', 'category', 'stock', 'stock-status', 'updated'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'export' => ['nullable', Rule::in(['csv'])],
         ]);
         $search = trim((string) ($filters['search'] ?? ''));
-        $products = Product::query()->where('farmer_id', $request->user()->id)
+        $query = Product::query()->where('farmer_id', $request->user()->id)
             ->with(['category', 'images'])
             ->when($search !== '', function ($query) use ($search): void {
                 $term = '%'.addcslashes($search, '\\%_').'%';
@@ -37,7 +41,19 @@ class InventoryController extends Controller
             ->when($filters['stock'] ?? null, fn ($query, $stock) => $stock === 'IN_STOCK'
                 ? $query->where('stock_kg', '>', 0)
                 : $query->where('stock_kg', '=', 0))
-            ->latest('id')->paginate(15)->withQueryString();
+            ->orderBy(($filters['sort'] ?? 'updated') === 'category'
+                ? Category::query()->select('name')->whereColumn('categories.id', 'products.category_id')
+                : match ($filters['sort'] ?? 'updated') {
+                    'name' => 'name', 'stock', 'stock-status' => 'stock_kg', default => 'updated_at',
+                }, $filters['direction'] ?? 'desc')
+            ->orderByDesc('products.id');
+        if (($filters['export'] ?? null) === 'csv') {
+            return TableCsvExporter::download($query, 'my-inventory.csv',
+                ['Product Name', 'Category', 'Current Stock (kg)', 'Stock Status', 'Updated At'],
+                fn (Product $product) => [$product->name, $product->category?->name, $product->stock_kg,
+                    bccomp((string) $product->stock_kg, '0', 2) > 0 ? 'In Stock' : 'Out of Stock', $product->updated_at?->toDateTimeString()]);
+        }
+        $products = $query->paginate(15)->withQueryString();
         $categories = Category::query()
             ->whereIn('id', Product::query()->select('category_id')->where('farmer_id', $request->user()->id))
             ->orderBy('name')->get(['id', 'name']);

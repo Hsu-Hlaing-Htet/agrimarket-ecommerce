@@ -8,7 +8,7 @@
         ['Farmer verification and selling','Selling requires an active farmer account and approved KYC.'],
         ['Product listings and pricing','Eligible farmers list crop products with MMK/kg prices and stock.'],
         ['Farmer-based checkout and orders','One Farmer = One Checkout = One Order = One Payment = One Delivery.'],
-        ['Payments and deliveries','Checkout offers COD and Mock Online Payment; order progress reflects recorded status.'],
+        ['Payments and deliveries','Checkout offers Cash on Delivery (COD) and Online Payment; order progress reflects recorded status.'],
         ['Product reviews and Customer Feedback','Customer Feedback is separate from product reviews and public display needs consent.'],
         ['Prohibited activities','Marketplace actions are subject to existing authorization and validation. Specific legal terms require review.'],
         ['Account restrictions','Current account restrictions affect access and selling eligibility.'],

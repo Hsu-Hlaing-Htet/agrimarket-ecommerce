@@ -36,8 +36,11 @@ class CustomerFeedbackService
             $locked = CustomerFeedback::whereKey($feedback->id)->lockForUpdate()->firstOrFail();
             Gate::forUser($actor)->authorize('moderate', $locked);
             $this->checkRevision($locked, $revision);
-            $next = ['approve' => 'APPROVED', 'reject' => 'REJECTED', 'hide' => 'HIDDEN'][$action] ?? null;
+            $next = ['show' => 'APPROVED', 'hide' => 'HIDDEN'][$action] ?? null;
             if (!$next) throw ValidationException::withMessages(['feedback' => 'Unsupported moderation action.']);
+            if ($action === 'show' && ! $locked->public_consent) {
+                throw ValidationException::withMessages(['feedback' => 'Customer consent is required before showing feedback publicly.']);
+            }
             if ($locked->status === $next) return;
             $locked->forceFill(['status' => $next, 'moderated_by' => $actor->id, 'moderated_at' => now()])->save();
         }, 3);

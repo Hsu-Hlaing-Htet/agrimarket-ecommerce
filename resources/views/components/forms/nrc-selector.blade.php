@@ -79,6 +79,7 @@
             pattern="[0-9]{6}"
             placeholder="000000"
             aria-label="Six-digit NRC number"
+            aria-describedby="{{ $descriptionIds }}"
             @if ($required) required @endif
             @if ($errorMessage) aria-invalid="true" @endif
             data-nrc-number
@@ -93,6 +94,6 @@
     >
     <span class="sr-only" id="{{ $hintId }}">Choose the numeric state code, township code and NRC type, then enter six digits. Leading zeros are preserved.</span>
     @if ($errorMessage)
-        <span class="field-error" id="{{ $errorId }}">{{ $errorMessage }}</span>
+        <span class="field-error" id="{{ $errorId }}" data-server-field-error>{{ $errorMessage }}</span>
     @endif
 </div>

@@ -1,0 +1,19 @@
+.admin-nrc-field__parts {
+    display: grid;
+    grid-template-columns: minmax(58px, 0.55fr) minmax(118px, 1.2fr) minmax(76px, 0.62fr) minmax(106px, 0.9fr);
+    gap: 8px;
+}
+.admin-nrc-field__parts input,
+.admin-nrc-field__parts > .admin-dropdown-select { min-width: 0; }
+@media (max-width: 520px) {
+    .admin-nrc-field__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 521px) and (max-width: 760px) {
+    .admin-nrc-field__parts {
+        grid-template-columns: minmax(54px, 0.5fr) minmax(104px, 1fr) minmax(68px, 0.55fr) minmax(96px, 0.8fr);
+        gap: 6px;
+    }
+}
+@container (max-width: 395px) {
+    .admin-nrc-field__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

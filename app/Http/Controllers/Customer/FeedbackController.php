@@ -21,7 +21,7 @@ class FeedbackController extends Controller
     public function store(SaveFeedbackRequest $request, CustomerFeedbackService $service)
     {
         $service->submit($request->user(), $request->validated());
-        return redirect()->route('customer.feedback.index')->with('success', 'Feedback submitted for moderation.');
+        return redirect()->route('customer.feedback.index')->with('success', 'Feedback submitted. It will stay hidden until shown by an Admin.');
     }
 
     public function edit(CustomerFeedback $feedback)
@@ -33,6 +33,6 @@ class FeedbackController extends Controller
     public function update(SaveFeedbackRequest $request, CustomerFeedback $feedback, CustomerFeedbackService $service)
     {
         $service->submit($request->user(), $request->validated(), $feedback);
-        return redirect()->route('customer.feedback.index')->with('success', 'Feedback updated and returned for moderation. Your public consent choice was saved.');
+        return redirect()->route('customer.feedback.index')->with('success', 'Feedback updated. It will stay hidden until shown again by an Admin.');
     }
 }

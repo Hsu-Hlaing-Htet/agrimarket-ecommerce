@@ -7,6 +7,7 @@ use App\Models\DeliveryAssignment;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\DeliveryAssignmentService;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
@@ -22,13 +23,14 @@ class OrderController extends Controller
             'sort' => ['nullable', Rule::in(['number','customer','farmer','total','payment','status','date'])],
             'direction' => ['nullable', Rule::in(['asc','desc'])],
             'per_page' => ['nullable', 'integer', Rule::in([15,30,50])],
+            'export' => ['nullable', Rule::in(['csv'])],
         ]);
         $columns = ['number'=>'id','customer'=>'customer_name','farmer'=>'farmer_name','total'=>'total_mmk','payment'=>'payment_method','status'=>'status','date'=>'created_at'];
         $sort = $filters['sort'] ?? 'number';
         $direction = $filters['direction'] ?? 'desc';
         $perPage = (int) ($filters['per_page'] ?? 15);
         $hasFilters = filled($filters['search'] ?? null) || filled($filters['status'] ?? null);
-        $orders = Order::query()->with(['farmer','payment','items'])->withCount('items')
+        $query = Order::query()->with(['farmer','payment','items'])->withCount('items')
             ->when($filters['search'] ?? null, function ($query, string $term): void {
                 $id = preg_replace('/^#+\s*/', '', trim($term));
                 $query->where(function ($search) use ($term, $id): void {
@@ -37,8 +39,14 @@ class OrderController extends Controller
                         ->orWhere('farmer_name','like','%'.$term.'%')->orWhereHas('items', fn ($items) => $items->where('product_name','like','%'.$term.'%'));
                 });
             })->when($filters['status'] ?? null, fn ($query,$status) => $query->where('status',$status))
-            ->orderBy($columns[$sort],$direction)->when($columns[$sort] !== 'id', fn ($query) => $query->orderBy('id',$direction))
-            ->paginate($perPage)->withQueryString();
+            ->orderBy($columns[$sort],$direction)->when($columns[$sort] !== 'id', fn ($query) => $query->orderBy('id',$direction));
+        if (($filters['export'] ?? null) === 'csv') {
+            return TableCsvExporter::download($query, 'orders.csv',
+                ['Order Number', 'Customer', 'Farmer', 'Total (MMK)', 'Payment Method', 'Order Status', 'Order Date'],
+                fn (Order $order) => ['#'.$order->id, $order->customer_name, $order->farmer_name, $order->total_mmk,
+                    $order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment', $order->status, $order->created_at?->toDateTimeString()]);
+        }
+        $orders = $query->paginate($perPage)->withQueryString();
 
         return view('admin.orders.index', compact('orders','filters','sort','direction','hasFilters'));
     }

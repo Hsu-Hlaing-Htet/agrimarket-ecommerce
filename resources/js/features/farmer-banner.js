@@ -8,7 +8,6 @@ document.querySelectorAll('[data-farmer-banner]').forEach(banner => {
     const observer = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) reveal();
     }, { threshold: 0.12 });
-    banner.classList.add('farmer-callout--pending');
     observer.observe(banner);
     reduced.addEventListener('change', event => { if (event.matches) reveal(); });
     window.addEventListener('pagehide', () => observer.disconnect(), { once: true });

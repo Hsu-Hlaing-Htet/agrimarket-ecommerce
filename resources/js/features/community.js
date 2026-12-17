@@ -20,7 +20,6 @@ document.querySelectorAll('[data-community]').forEach(section => {
         };
         frame = requestAnimationFrame(tick);
     }, { threshold: .12 });
-    section.classList.add('is-enhanced');
     observer.observe(section);
     reduced.addEventListener('change', event => { if (event.matches) { observer.disconnect(); finish(); } });
     window.addEventListener('pagehide', () => { observer.disconnect(); finish(); }, { once: true });

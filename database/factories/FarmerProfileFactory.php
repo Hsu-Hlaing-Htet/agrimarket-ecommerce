@@ -25,19 +25,20 @@ class FarmerProfileFactory extends Factory
             ['Crop farm', ['Oilseeds', 'Pulses and beans']],
             ['Other', ['Vegetables', 'Other crops']],
         ]);
+        $villageWard = 'Ward '.random_int(1, 12);
 
         return [
             'user_id' => User::factory()->farmer(),
-            'farm_name' => Arr::random(['Shwe Thazin', 'Mya Yadanar', 'Aye Chan', 'Green Irrawaddy', 'Thiri Mingalar']).' Farm',
+            'farm_name' => Arr::random(['Shwe Thazin', 'Mya Yadanar', 'Aye Chan', 'Thiri Mingalar', 'Hnin Si', 'Aung Myay']).' Farm',
             'state_region' => $region,
             'township' => $township,
-            'farm_address' => 'Plot '.random_int(1, 300).', '.$locations[$region]['townships'][$township].', '.$locations[$region]['name'].' (synthetic demo)',
+            'farm_address' => 'Plot '.random_int(1, 300).', '.$villageWard.', '.$locations[$region]['townships'][$township].', '.$locations[$region]['name'],
             'farm_size_acres' => number_format(random_int(50, 4500) / 100, 2, '.', ''),
             'farm_type' => $crop[0],
             'main_products' => $crop[1],
-            'village_ward' => 'Ward '.random_int(1, 12),
+            'village_ward' => $villageWard,
             'ownership_type' => Arr::random(['Owned', 'Rented', 'Other']),
-            'description' => 'Synthetic demonstration farm growing seasonal crops for local markets.',
+            'description' => 'Family-run farm growing '.implode(' and ', array_map('strtolower', $crop[1])).' for local markets.',
         ];
     }
 }

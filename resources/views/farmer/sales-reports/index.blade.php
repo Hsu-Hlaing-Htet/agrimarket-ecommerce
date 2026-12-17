@@ -1,10 +1,7 @@
 @extends('layouts.admin', ['pageTitle'=>'Sales Reports','breadcrumbs'=>['Farmer','Sales Reports'],'sidebarPortal'=>\App\Http\Controllers\PortalController::dataFor(auth()->user()),'portalContext'=>'Farmer Portal','portalIsAdmin'=>false])
 @section('content')
 <div data-sales-report>
-<x-admin.page-heading title="Sales Reports" description="Analyze your sales performance and transaction history.">
-    <x-button :href="route('farmer.sales-reports.index',array_merge(request()->except(['export','products_page','transactions_page']),['export'=>'products']))" variant="quiet" data-sales-export><x-admin.icon name="download" size="16" /> Export Product Sales CSV</x-button>
-    <x-button :href="route('farmer.sales-reports.index',array_merge(request()->except(['export','products_page','transactions_page']),['export'=>'transactions']))" variant="quiet" data-sales-export><x-admin.icon name="download" size="16" /> Export Transactions CSV</x-button>
-</x-admin.page-heading>
+<x-admin.page-heading title="Sales Reports" description="Analyze your sales performance and transaction history." />
 <div class="admin-dashboard">
     <nav class="admin-dashboard-ranges" aria-label="Sales date range">@foreach(['7D','30D','90D','12M'] as $option)<a data-sales-link href="{{ route('farmer.sales-reports.index',array_merge(request()->except(['start','end','products_page','transactions_page']),['range'=>$option])) }}" class="{{ $period['range']===$option?'is-active':'' }}" @if($period['range']===$option) aria-current="page" @endif>{{ $option }}</a>@endforeach</nav>
     <form method="GET" action="{{ route('farmer.sales-reports.index') }}" class="admin-table-toolbar" data-sales-period>

@@ -59,29 +59,26 @@
 .delivery-info-panel { padding: 20px; }
 .delivery-info-panel h2,.delivery-payment-panel h2 { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
 .delivery-info-panel h2 svg,.delivery-payment-panel h2 svg { color: var(--action); }
-.delivery-person { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.delivery-person { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; }
 .delivery-person .portal-profile-menu__avatar { width: 44px; height: 44px; flex-basis: 44px; font-size: 15px; }
 .delivery-person > div { display: grid; gap: 4px; min-width: 0; }
-.delivery-person strong { color: var(--text); font-size: 14px; }
+.delivery-person strong { min-width: 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
 .delivery-person a,.delivery-person span { color: var(--text-muted); font-size: 13px; text-decoration: none; overflow-wrap: anywhere; }
 .delivery-person a:hover { color: var(--action); }
-.delivery-info-panel address { margin: 15px 0 0 56px; color: var(--text); font-size: 13px; font-style: normal; line-height: 1.55; overflow-wrap: anywhere; }
+.delivery-info-panel address { min-width: 0; margin: 15px 0 0 56px; color: var(--text); font-size: 13px; font-style: normal; line-height: 1.55; overflow-wrap: anywhere; }
 .delivery-private-note { margin: 15px 0 0 56px; color: var(--text-muted); font-size: 13px; }
-.delivery-payment-panel { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 22px; padding: 20px; }
+.delivery-payment-panel { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); align-items: center; gap: 22px; padding: 20px; }
 .delivery-payment-panel h2 { margin-bottom: 12px; }
 .delivery-payment-panel dl { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0; }
-.delivery-payment-panel dl > div { display: flex; align-items: center; gap: 8px; }
+.delivery-payment-panel dl > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .delivery-payment-panel dt { color: var(--text-muted); font-size: 13px; }
-.delivery-payment-panel dd { margin: 0; color: var(--text); font-size: 13px; }
+.delivery-payment-panel dd { min-width: 0; margin: 0; color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
 .delivery-cod-amount { display: grid; justify-items: end; gap: 4px; padding-left: 22px; border-left: 1px solid var(--border); }
 .delivery-cod-amount span { color: var(--text-muted); font-size: 12px; }
-.delivery-cod-amount strong { color: var(--text); font-size: 20px; }
+.delivery-cod-amount strong { min-width: 0; color: var(--text); font-size: 20px; text-align: right; overflow-wrap: anywhere; }
 .delivery-reason { padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 13px; }
 .delivery-task-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .delivery-task-actions form { margin: 0; }
-.delivery-agent-shell .ui-modal > form { display: grid; width: 100%; gap: 18px; padding: 22px; }
-.delivery-agent-shell .ui-modal > form p { margin: 0; color: var(--text-muted); }
-.delivery-agent-shell .ui-modal > form .form-actions { justify-content: flex-end; margin-top: 2px; }
 
 @media(max-width:760px) {
     .delivery-workspace { width: min(100% - 24px, 1440px); padding-top: 14px; }
@@ -105,6 +102,7 @@
     .delivery-info-panel,.delivery-payment-panel { padding: 15px; }
     .delivery-info-panel address,.delivery-private-note { margin-left: 0; }
     .delivery-payment-panel { grid-template-columns: minmax(0,1fr); }
+    .delivery-payment-panel dl > div { display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; }
     .delivery-cod-amount { justify-items: start; padding: 12px 0 0; border-top: 1px solid var(--border); border-left: 0; }
     .delivery-task-actions { flex-wrap: wrap; }
     .delivery-task-actions > * { flex: 1 1 auto; }

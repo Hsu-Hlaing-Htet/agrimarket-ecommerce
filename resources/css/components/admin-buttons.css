@@ -35,26 +35,22 @@
     border-color: var(--admin-primary-button-border);
     background: var(--admin-primary-button-bg);
     color: var(--admin-primary-button-text);
-    box-shadow: 0 0 0 2px var(--admin-primary-glow);
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary:hover {
     border-color: var(--action-hover);
     background: var(--admin-primary-button-hover);
     color: var(--admin-primary-button-text);
-    box-shadow: 0 0 0 3px var(--admin-primary-glow-hover);
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary:active {
     transform: translateY(1px);
-    box-shadow: 0 0 0 2px var(--admin-primary-glow);
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--primary:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 2px var(--admin-primary-glow-focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer']):not([data-theme='dark']) :is(.admin-body, .customer-storefront) .button--quiet {
@@ -84,26 +80,22 @@
     border-color: var(--admin-primary-button-border);
     background: var(--admin-primary-button-bg);
     color: var(--admin-primary-button-text);
-    box-shadow: 0 0 0 1px var(--admin-primary-glow), 0 0 12px var(--admin-primary-glow);
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary:hover {
     border-color: var(--action-hover);
     background: var(--admin-primary-button-hover);
     color: var(--admin-primary-button-text);
-    box-shadow: 0 0 0 1px var(--admin-primary-glow-hover), 0 0 16px var(--admin-primary-glow-hover);
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary:active {
     transform: translateY(1px);
-    box-shadow: 0 0 0 1px var(--admin-primary-glow), 0 0 7px var(--admin-primary-glow);
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--primary:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 1px var(--admin-primary-glow-focus), 0 0 14px var(--admin-primary-glow-focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 :root:is([data-app-shell='admin'], [data-app-shell='customer'])[data-theme='dark'] :is(.admin-body, .customer-storefront) .button--quiet {

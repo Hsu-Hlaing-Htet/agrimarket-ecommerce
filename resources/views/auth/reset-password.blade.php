@@ -21,13 +21,13 @@
                 <div class="form-grid">
                     <div class="form-field">
                         <label for="password">New password <span class="required-mark">*</span></label>
-                        <input id="password" type="password" name="password" autocomplete="new-password" minlength="12" required>
+                        <x-forms.password-input id="password" name="password" autocomplete="new-password" minlength="12" required />
                         <span class="field-hint">At least 12 characters, including letters and numbers.</span>
                         @error('password') <span class="field-error">{{ $message }}</span> @enderror
                     </div>
                     <div class="form-field">
                         <label for="password_confirmation">Confirm password <span class="required-mark">*</span></label>
-                        <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="12" required>
+                        <x-forms.password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" minlength="12" required />
                     </div>
                 </div>
                 <button class="button button--primary button--wide" type="submit">Update password</button>

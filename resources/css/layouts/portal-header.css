@@ -61,7 +61,7 @@
 .portal-nav__item:focus-visible,
 .admin-icon-button:focus-visible,
 .admin-nav-item:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--focus) 40%, transparent);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
 
@@ -237,15 +237,19 @@
     flex: 0 0 auto;
 }
 
+.portal-notification-button { position: relative; }
+.portal-notification-button__count { position: absolute; top: -3px; right: -4px; min-width: 17px; height: 17px; padding-inline: 3px; display: grid; place-items: center; border-radius: 999px; background: var(--action); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
+.portal-notification-button__count[hidden], .portal-notification-panel__empty[hidden], .portal-notification-panel__error[hidden] { display: none; }
+
 .portal-notification-panel {
     position: absolute;
     z-index: 60;
     top: calc(100% + 10px);
     right: 0;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     width: min(360px, calc(100vw - 24px));
     max-height: min(480px, calc(100dvh - var(--portal-header-height) - 24px));
-    grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -283,6 +287,7 @@
 
 .portal-notification-panel__empty {
     display: grid;
+    flex: 1 1 auto;
     min-height: 176px;
     place-content: center;
     justify-items: center;
@@ -306,6 +311,16 @@
     margin: 0;
     font-size: 13px;
 }
+
+.portal-notification-panel__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.portal-notification-item { display: grid; width: 100%; gap: 4px; padding: 13px 16px; border: 0; border-top: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.portal-notification-item:hover, .portal-notification-item:focus-visible { background: var(--surface-muted); }
+.portal-notification-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.portal-notification-item.is-unread { border-left: 3px solid var(--action); padding-left: 13px; }
+.portal-notification-item strong { font-size: 13px; font-weight: 650; }
+.portal-notification-item span { color: var(--text-muted); font-size: 12px; line-height: 1.45; }
+.portal-notification-item time { color: var(--text-muted); font-size: 11px; }
+.portal-notification-panel__error { margin: 0; padding: 12px 16px; color: var(--danger); font-size: 12px; }
 
 .portal-profile-menu__role {
     display: inline-flex;

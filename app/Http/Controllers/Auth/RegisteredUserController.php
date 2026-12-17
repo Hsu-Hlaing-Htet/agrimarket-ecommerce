@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
+use App\Support\MyanmarNrc;
 
 class RegisteredUserController extends Controller
 {
@@ -33,7 +36,10 @@ class RegisteredUserController extends Controller
         $submission = null;
         try {
             $user = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $role, &$submission) {
-                $user = new User(\Illuminate\Support\Arr::except($data, ['farm', 'nrc_number', 'nrc_document', 'farm_photo']));
+                $user = new User(\Illuminate\Support\Arr::except($data, ['farm', 'nrc', 'nrc_number', 'nrc_document', 'farm_photo']));
+                $canonicalNrc = MyanmarNrc::canonicalize($role === User::ROLE_FARMER ? $data['nrc_number'] : $data['nrc']);
+                $user->nrc = $canonicalNrc;
+                $user->nrc_fingerprint = MyanmarNrc::fingerprint($canonicalNrc);
                 $user->role = $role;
                 $user->account_status = User::STATUS_ACTIVE;
                 $user->selling_enabled = $role === User::ROLE_FARMER ? false : null;
@@ -47,6 +53,12 @@ class RegisteredUserController extends Controller
         } catch (\Throwable $error) {
             if ($submission) {
                 \Illuminate\Support\Facades\Storage::disk('local')->delete(array_filter([$submission->document_path, $submission->farm_photo_path]));
+            }
+            if ($error instanceof QueryException && (str_contains($error->getMessage(), 'users_nrc_fingerprint_unique')
+                || str_contains($error->getMessage(), 'users.nrc_fingerprint'))) {
+                throw ValidationException::withMessages([
+                    ($role === User::ROLE_FARMER ? 'nrc_number' : 'nrc') => 'This NRC number is already assigned to an account.',
+                ]);
             }
             throw $error;
         }

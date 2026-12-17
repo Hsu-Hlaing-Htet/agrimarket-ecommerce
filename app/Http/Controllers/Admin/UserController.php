@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserStatusRequest;
 use App\Models\User;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,17 +13,20 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request)
     {
         $role = $request->route('management_role');
         abort_unless(in_array($role, [User::ROLE_CUSTOMER, User::ROLE_DELIVERY_AGENT], true), 404);
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
             'status' => ['nullable', Rule::in([User::STATUS_ACTIVE, User::STATUS_SUSPENDED, User::STATUS_BANNED])],
+            'sort' => ['nullable', Rule::in(['name', 'email', 'phone', 'gender', 'status', 'updated'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'export' => ['nullable', Rule::in(['csv'])],
         ]);
 
         $search = trim((string) ($filters['search'] ?? ''));
-        $users = User::query()
+        $query = User::query()
             ->withExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')])
             ->where('role', $role)
             ->when($search !== '', function ($query) use ($search): void {
@@ -36,10 +40,22 @@ class UserController extends Controller
                 });
             })
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('account_status', $status))
-            ->orderBy('first_name')
-            ->orderBy('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->orderBy(match ($filters['sort'] ?? 'name') {
+                'email' => 'email',
+                'phone' => 'phone',
+                'gender' => 'gender',
+                'status' => 'account_status',
+                'updated' => 'updated_at',
+                default => 'first_name',
+            }, $filters['direction'] ?? 'asc')
+            ->when(($filters['sort'] ?? 'name') === 'name', fn ($query) => $query->orderBy('last_name', $filters['direction'] ?? 'asc'))
+            ->orderBy('id');
+        if (($filters['export'] ?? null) === 'csv') {
+            return TableCsvExporter::download($query, strtolower($role).'-accounts.csv',
+                ['Full Name', 'Email', 'Phone Number', 'Gender', 'Account Status', 'Updated At'],
+                fn (User $user) => [$user->full_name, $user->email, $user->phone, $user->gender, $user->account_status, $user->updated_at?->toDateTimeString()]);
+        }
+        $users = $query->paginate(15)->withQueryString();
 
         return view('admin.users.index', [
             'users' => $users,
@@ -55,7 +71,7 @@ class UserController extends Controller
         if ($user->role === User::ROLE_DELIVERY_AGENT) {
             $user->loadExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')]);
         }
-        $list = $request->only(['search', 'status', 'page']);
+        $list = $request->only(['search', 'status', 'sort', 'direction', 'page']);
         $managementRoute = $user->role === User::ROLE_CUSTOMER ? 'admin.customers' : 'admin.delivery-agents';
         $listTitle = $user->role === User::ROLE_CUSTOMER ? 'Customers' : 'Delivery Agents';
 

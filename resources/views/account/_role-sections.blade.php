@@ -6,13 +6,9 @@
         <dl class="account-details">
             <div><dt>Farm Name</dt><dd>{{ $farm?->farm_name ?? '—' }}</dd></div>
             <div><dt>Farm Type</dt><dd>{{ $farm?->farm_type ?? '—' }}</dd></div>
-            <div><dt>State / Region</dt><dd>{{ $farm?->state_region ?? '—' }}</dd></div>
-            <div><dt>Township</dt><dd>{{ $farm?->township ?? '—' }}</dd></div>
             <div><dt>Farm Size</dt><dd>{{ $farm?->farm_size_acres ? rtrim(rtrim((string) $farm->farm_size_acres, '0'), '.').' acres' : '—' }}</dd></div>
-            <div><dt>Village / Ward</dt><dd>{{ $farm?->village_ward ?? '—' }}</dd></div>
             <div><dt>Ownership Type</dt><dd>{{ $farm?->ownership_type ?? '—' }}</dd></div>
             <div><dt>Main Agricultural Products</dt><dd>{{ $farm?->main_products ? implode(', ', $farm->main_products) : '—' }}</dd></div>
-            <div class="account-details__wide"><dt>Farm Address</dt><dd>{{ $farm?->farm_address ?? '—' }}</dd></div>
             <div class="account-details__wide"><dt>Farm Description</dt><dd>{{ $farm?->description ?? '—' }}</dd></div>
         </dl>
     </section>

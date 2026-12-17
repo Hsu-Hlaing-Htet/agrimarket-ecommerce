@@ -37,8 +37,7 @@ const load = async (url, push = true) => {
             if (element.dataset.salesRendered) { delete element.dataset.salesRendered; return; }
             const marker = document.createComment('chart'); element.replaceWith(marker); fresh.append(element); markers.push([marker,element]);
         });
-        initializeAdminDashboard(fresh);
-        markers.forEach(([marker, element]) => marker.replaceWith(element));
+        markers.forEach(([marker, element]) => { marker.replaceWith(element); initializeAdminDashboard(element); });
         initializeAdminDropdowns(); initializeChronoSelects(); initializeAdminDataTables(next);
         window.scrollTo(0, scroll);
     } catch (failure) {
@@ -67,15 +66,14 @@ document.addEventListener('click', event => {
     if (!(event.target instanceof Element) || !event.target.closest('[data-sales-report]') || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('[data-sales-link], [data-table-pagination] a');
     const reset = event.target.closest('[data-sales-reset]');
-    const refresh = event.target.closest('[data-sales-refresh]');
-    if (!link && !reset && !refresh) return;
+    if (!link && !reset) return;
     event.preventDefault(); event.stopImmediatePropagation();
     const url = new URL(link?.href || window.location.href);
     if (reset) {
         const kind = reset.dataset.salesReset;
         [kind+'_search',kind+'_sort',kind+'_direction',kind+'_per_page',kind==='product'?'category':'method',kind==='product'?'products_page':'transactions_page'].forEach(key => url.searchParams.delete(key));
     }
-    load(url, !refresh);
+    load(url);
 }, true);
 document.addEventListener('change', event => {
     const input = event.target;

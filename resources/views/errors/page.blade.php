@@ -27,8 +27,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#F7F6EF">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
+    <x-site-favicon />
     <title>{{ $error['title'] }} · AgriMarket</title>
     <x-theme-initializer />
     @vite(['resources/css/app.css', 'resources/css/admin.css', 'resources/css/error.css', 'resources/js/app.js'])

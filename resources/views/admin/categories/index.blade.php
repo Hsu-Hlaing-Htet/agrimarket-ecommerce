@@ -15,14 +15,13 @@
 
 
         <x-admin.data-table
-            :from="$categories->firstItem()"
-            :to="$categories->lastItem()"
-            :total="$categories->total()"
-            :per-page="$categories->perPage()"
+            :paginator="$categories"
             :selectable="false"
         >
             <x-slot:toolbar>
                 <form class="admin-table-toolbar" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories" data-table-filter-form>
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'name' }}" data-default-value="name" data-table-sort-field>
+                    <input type="hidden" name="direction" value="{{ $filters['direction'] ?? 'asc' }}" data-default-value="asc" data-table-direction-field>
                     <div class="admin-table-toolbar__search">
                         <label class="sr-only" for="category-search">Search categories</label>
                         <div class="admin-search-field">
@@ -47,16 +46,6 @@
                         <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters">
                             <x-admin.icon name="filter" size="18" />
                         </x-button>
-                        <x-button
-                            type="button"
-                            variant="quiet"
-                            disabled
-                            title="Export is not available yet."
-                            aria-describedby="category-export-note"
-                        >
-                            <x-admin.icon name="download" size="16" /> Export
-                        </x-button>
-                        <span class="sr-only" id="category-export-note">Export is disabled because an export workflow has not been implemented.</span>
 
                         <x-button
                             variant="quiet"
@@ -66,11 +55,10 @@
                             :href="route('admin.categories.index')"
                             data-table-clear-filters
                         ><x-admin.icon name="refresh" size="18" /></x-button>
+                        <x-admin.table-export :href="route('admin.categories.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                     </div>
                 </form>
             </x-slot:toolbar>
-
-            <x-slot:pagination>@if ($categories->total() > 0) {{ $categories->links() }} @endif</x-slot:pagination>
 
             @if ($categories->isEmpty())
                 <div class="admin-table-empty">
@@ -84,7 +72,7 @@
                     </x-empty-state>
                 </div>
             @else
-                <table class="ui-table admin-data-table__table" data-admin-table data-row-number-start="{{ $categories->firstItem() ?? 1 }}">
+                <table class="ui-table admin-data-table__table" data-admin-table data-server-sort data-row-number-start="{{ $categories->firstItem() ?? 1 }}">
                     <thead>
                         <tr>
                             <x-admin.table-heading label="No." column="row-number"

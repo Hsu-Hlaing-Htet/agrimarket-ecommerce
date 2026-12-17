@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\FarmerProfile;
 use App\Services\FarmerReviewService;
 use App\Services\FarmerSubmissionService;
 use App\Support\FarmerRegistration;
@@ -34,13 +35,10 @@ class FarmerSeeder extends Seeder
                 $paths = [];
                 try {
                     DB::transaction(function () use ($admin, $number, &$paths): void {
-                        $email = DemoAccounts::email(User::ROLE_FARMER, $number);
-                        $existing = User::where('email', $email)->first();
+                        $existing = DemoAccounts::find(User::ROLE_FARMER, $number);
                         if ($existing) {
-                            if ($existing->role !== User::ROLE_FARMER) {
-                                throw new RuntimeException('A reserved Farmer demo email is in use by another role.');
-                            }
                             DemoAccounts::create(User::ROLE_FARMER, $number);
+                            $this->refreshDemoProfile($existing, $number);
                             return;
                         }
                         $registeredAt = now()->subDays(100 + $number)->startOfDay()->addHours(9);
@@ -51,13 +49,12 @@ class FarmerSeeder extends Seeder
                             'updated_at' => $registeredAt,
                         ]);
                         $farm = FarmerProfileFactory::new()->make(['user_id' => $farmer->id])->only(FarmerRegistration::FIELDS);
-                        $farm['farm_name'] .= ' '.sprintf('%02d', $number);
                         $revisionCount = $number <= 10 ? 2 : 1;
                         foreach (range(1, $revisionCount) as $revision) {
                             $submittedAt = $registeredAt->copy()->addDays(($revision - 1) * 8);
                             $submittedFarm = $farm;
                             if ($revision < $revisionCount) {
-                                $submittedFarm['farm_address'] = 'Near the main village road (synthetic demo; plot address incomplete)';
+                                $submittedFarm['farm_address'] = 'Near the main village road (plot address incomplete)';
                                 $submittedFarm['village_ward'] = null;
                             }
                             $submission = Carbon::withTestNow($submittedAt, function () use ($farmer, $submittedFarm, $revision) {
@@ -92,6 +89,28 @@ class FarmerSeeder extends Seeder
         });
     }
 
+    private function refreshDemoProfile(User $farmer, int $number): void
+    {
+        $profile = FarmerProfile::where('user_id', $farmer->id)->first();
+        if (! $profile) return;
+        if ($profile->farm_name === 'Green Irrawaddy Farm'
+            && str_starts_with((string) $profile->description, 'Family-run farm growing ')
+            && ! str_contains((string) $profile->farm_address, '(synthetic demo)')) {
+            DB::table('farmer_profiles')->where('id', $profile->id)->update(['farm_name' => 'Mya Ayeyar Farm']);
+            return;
+        }
+        if (! str_ends_with((string) $profile->farm_address, ' (synthetic demo)')
+            || $profile->description !== 'Synthetic demonstration farm growing seasonal crops for local markets.'
+            || ! str_ends_with((string) $profile->farm_name, ' '.sprintf('%02d', $number))) return;
+        $products = implode(' and ', array_map('strtolower', $profile->main_products ?? []));
+        $name = substr($profile->farm_name, 0, -3);
+        DB::table('farmer_profiles')->where('id', $profile->id)->update([
+            'farm_name' => $name === 'Green Irrawaddy Farm' ? 'Mya Ayeyar Farm' : $name,
+            'farm_address' => substr($profile->farm_address, 0, -strlen(' (synthetic demo)')),
+            'description' => 'Family-run farm growing '.($products ?: 'seasonal crops').' for local markets.',
+        ]);
+    }
+
     private function seedAccountHistory(User $admin, User $farmer, int $number, Carbon $registeredAt): void
     {
         $actions = match (true) {
@@ -100,8 +119,8 @@ class FarmerSeeder extends Seeder
             default => [],
         };
         $reasons = [
-            'ban' => 'Repeated false farm information after an earlier warning (demo).',
-            'unban' => 'Appeal accepted after review (demo).',
+            'ban' => 'Repeated inconsistencies in farm registration information after a prior warning.',
+            'unban' => 'Account access restored after reviewing the appeal.',
         ];
         foreach ($actions as $index => $action) {
             Carbon::withTestNow($registeredAt->copy()->addDays(25 + $index * 7), function () use ($admin, $farmer, $action, $reasons): void {

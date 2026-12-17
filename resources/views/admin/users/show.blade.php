@@ -4,7 +4,12 @@
     @php($role = str($user->role)->lower()->replace('_', ' ')->title())
     <div class="admin-user-detail-page">
     <x-back-button :href="route($managementRoute.'.index', $list)" />
-    <x-admin.page-heading title="Account Details" />
+    <x-admin.page-heading title="Account Details">
+        @if ($user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
+            <x-button :href="route('admin.delivery-agents.edit', $user)" variant="quiet"><x-admin.icon name="edit" size="18" /> Edit</x-button>
+        @endif
+        @include('admin.users._access', ['dialog' => false, 'labeled' => true])
+    </x-admin.page-heading>
     <article class="admin-card admin-user-detail-card">
     <header class="admin-profile-heading">
         <x-portal.avatar :user="$user" />
@@ -18,12 +23,6 @@
                     <span data-agent-availability="{{ $user->id }}"><x-admin.status-badge :status="$availability" /></span>
                 @endif
             </div>
-        </div>
-        <div class="admin-user-row-actions admin-profile-actions">
-            @if ($user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
-                <a class="admin-table-action" href="{{ route('admin.delivery-agents.edit', $user) }}" aria-label="Edit {{ $user->full_name }}" title="Edit delivery agent"><x-admin.icon name="edit" size="18" /></a>
-            @endif
-            @include('admin.users._access', ['dialog' => false])
         </div>
     </header>
 

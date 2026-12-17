@@ -20,9 +20,22 @@ const focusDialog = (dialog) => {
     if (target instanceof HTMLElement) target.focus({ preventScroll: true });
 };
 
+const orderDialogActions = (dialog) => {
+    const groups = [...dialog.querySelectorAll('.form-actions, .farmer-actions, .admin-user-modal-actions, .admin-category-modal-actions')];
+    const contentForm = dialog.querySelector('.ui-modal__content > form');
+    if (contentForm) groups.push(contentForm);
+
+    groups.forEach(group => {
+        const actions = [...group.children].filter(child => child.matches('button, a'));
+        const cancel = actions.find(action => action.hasAttribute('data-dialog-close'));
+        if (cancel && actions[0] !== cancel) group.insertBefore(cancel, actions[0]);
+    });
+};
+
 const openDialog = (dialog) => {
     if (dialog.open) return;
 
+    orderDialogActions(dialog);
     dialog.showModal();
     window.requestAnimationFrame(() => {
         if (dialog.open) focusDialog(dialog);
