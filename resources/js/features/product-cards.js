@@ -1,3 +1,5 @@
+import { restoreAuthentication } from './async-auth.js';
+
 const pendingProducts = new Set();
 let additions = Promise.resolve();
 
@@ -26,6 +28,7 @@ const addProduct = async form => {
             method: 'POST', credentials: 'same-origin', body: new FormData(form),
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         });
+        if (restoreAuthentication(response)) return;
         const result = await response.json().catch(() => null);
         if (!response.ok || response.redirected) {
             const message = Object.values(result?.errors || {}).flat()[0] || result?.message

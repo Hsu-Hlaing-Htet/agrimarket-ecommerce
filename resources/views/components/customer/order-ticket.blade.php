@@ -2,6 +2,7 @@
     'variant' => 'placed',
     'order',
     'deliveryAgent' => null,
+    'inModal' => false,
 ])
 
 <section {{ $attributes->class(['order-ticket', 'order-ticket--'.$variant]) }} aria-labelledby="order-ticket-title">
@@ -26,7 +27,11 @@
         <div class="order-ticket__total"><span>Total MMK</span><strong>{{ number_format((int) $order->total_mmk) }} MMK</strong></div>
     </div>
     <footer class="order-ticket__actions">
-        <x-button :href="route('customer.orders.show', $order)" variant="quiet">View Order Details</x-button>
+        @if($inModal)
+            <x-button type="button" variant="quiet" data-dialog-close>View Order Details</x-button>
+        @else
+            <x-button :href="route('customer.orders.show', $order)" variant="quiet">View Order Details</x-button>
+        @endif
         <x-button :href="route('marketplace')" variant="primary">Continue Shopping</x-button>
     </footer>
 </section>

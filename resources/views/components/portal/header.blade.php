@@ -36,7 +36,7 @@
         </div>
 
         <div class="portal-header__actions">
-            @if ($admin)
+            @if ($admin || ($workspace && $farmerProfileMenu))
                 <x-portal.yangon-clock />
                 <span class="portal-header__separator" aria-hidden="true"></span>
             @endif
@@ -47,7 +47,7 @@
                 <span class="sr-only" data-theme-toggle-label>Dark mode</span>
             </button>
 
-            @if ($admin || $farmerProfileMenu || $deliveryAgentPortal)
+            @if ($admin || $farmerProfileMenu || $deliveryAgentPortal || $portalUser->role === \App\Models\User::ROLE_CUSTOMER)
                 <x-portal.notification-menu />
                 <span class="portal-header__separator" aria-hidden="true"></span>
             @endif

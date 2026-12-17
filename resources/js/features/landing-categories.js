@@ -11,7 +11,6 @@ document.querySelectorAll('[data-harvest-categories]').forEach(section => {
         section.classList.add('harvest-categories--revealed');
         observer.disconnect();
     }, { threshold: 0.08 });
-    section.classList.add('harvest-categories--pending');
     observer.observe(section);
     window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
 });

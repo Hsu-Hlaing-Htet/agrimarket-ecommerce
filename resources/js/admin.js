@@ -3,6 +3,7 @@ import './features/farmer-dashboard.js';
 import './admin/dashboard.js';
 import './features/farmer-products.js';
 import './features/farmer-inventory.js';
+import './admin/feedback-visibility.js';
 import { initializeAdminDataTables } from './admin/data-table.js';
 import { initializeAdminDropdowns } from './admin/dropdown-select.js';
 import { initializeChronoSelects } from './admin/chrono-select.js';
@@ -30,7 +31,7 @@ window.setInterval(async () => {
 
 document.addEventListener('click', (event) => {
     if (event.defaultPrevented || !(event.target instanceof Element)
-        || event.target.closest('a, button, input, form, [data-no-row-dialog]')) return;
+        || event.target.closest('a, button, input, form, dialog, [data-no-row-dialog]')) return;
 
     event.target.closest('[data-user-detail-row]')?.querySelector('[data-user-detail-link]')?.click();
     const orderRow = event.target.closest('[data-admin-order-href]');
@@ -46,3 +47,4 @@ document.addEventListener('keydown', (event) => {
 });
 
 import './admin/farmers.js';
+import './admin/kyc-document-preview.js';

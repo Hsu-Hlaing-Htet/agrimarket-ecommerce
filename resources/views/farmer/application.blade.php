@@ -10,7 +10,7 @@
 @if (! $latest || $latest->status === 'REJECTED')
     <form method="POST" action="{{ route('farmer.application.store') }}" enctype="multipart/form-data" class="admin-card farmer-application-form form-stack">
         @csrf
-        <section><h2 class="admin-section-heading">Personal Information</h2><p>{{ $user->full_name }} · {{ $user->email }} · {{ $user->phone }}</p><a href="{{ route('account.edit') }}">Edit personal information</a></section>
+        <section><h2 class="admin-section-heading">Personal Information</h2><p>{{ $user->full_name }} · {{ $user->email }} · {{ $user->phone }}</p><p>Pickup address: {{ $user->address }}, {{ $user->township }}</p><a href="{{ route('account.edit') }}">Edit personal information</a></section>
         @include('farmer._fields', ['farm' => $user->farmerProfile?->toArray() ?? []])
         <x-button type="submit">{{ $latest ? 'Resubmit application' : 'Submit application' }}</x-button>
     </form>

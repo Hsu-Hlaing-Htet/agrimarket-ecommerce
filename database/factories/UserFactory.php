@@ -37,7 +37,7 @@ class UserFactory extends Factory
             'selling_enabled' => null,
             'is_online' => null,
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make('p@ssword'),
             'remember_token' => Str::random(10),
         ];
     }
@@ -49,21 +49,21 @@ class UserFactory extends Factory
     {
         $offset = [User::ROLE_ADMIN => 0, User::ROLE_CUSTOMER => 1000, User::ROLE_FARMER => 2000, User::ROLE_DELIVERY_AGENT => 3000][$role];
         $serial = $offset + $number;
-        $names = ['Aung', 'Thant', 'Htet', 'Kyaw', 'Nyein', 'Su', 'Thiri', 'May', 'Wai', 'Min', 'Hla', 'Zin', 'Nandar', 'Phyo', 'Thet'];
         $townships = ['Kamayut', 'Hlaing', 'Insein', 'Mingaladon', 'Thanlyin', 'Hmawbi', 'Hlegu'];
         $township = $townships[$number % count($townships)];
+        [$first, $last] = \Database\Seeders\DemoAccounts::names($number);
         $nrc = \App\Support\MyanmarNrc::canonicalize('12/'.\App\Support\MyanmarNrc::referenceData()['townships']['12'][0]['code'].'(N)'.sprintf('%06d', 800000 + $serial));
 
         return $this->state(fn () => [
-            'first_name' => $names[$number % count($names)],
-            'last_name' => $names[intdiv($number, count($names)) % count($names)].' '.$names[($number + 4) % count($names)],
+            'first_name' => $first,
+            'last_name' => $last,
             'email' => \Database\Seeders\DemoAccounts::email($role, $number),
             'phone' => '+95977'.sprintf('%07d', $serial),
             'gender' => $number % 20 === 0 ? 'OTHER' : ($number % 2 === 0 ? 'MALE' : 'FEMALE'),
             'date_of_birth' => sprintf('%04d-%02d-%02d', 1965 + $number % 35, 1 + $number % 12, 1 + $number % 28),
             'nrc' => $nrc,
             'nrc_fingerprint' => \App\Support\MyanmarNrc::fingerprint($nrc),
-            'address' => 'No. '.(10 + $number).', Thazin Street, Ward '.(1 + $number % 12).', '.$township.', Yangon (synthetic demo)',
+            'address' => \Database\Seeders\DemoAccounts::address($number),
             'township' => $township,
             'role' => $role,
             'account_status' => $role !== User::ROLE_ADMIN && $number % 10 === 0 ? ($role === User::ROLE_DELIVERY_AGENT ? User::STATUS_SUSPENDED : User::STATUS_BANNED) : User::STATUS_ACTIVE,

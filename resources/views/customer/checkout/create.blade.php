@@ -25,11 +25,11 @@
                         @foreach ($quote['lines'] as $line)
                             @php
                                 $product = $line['product'];
-                                $image = $product->images->firstWhere('is_main', true) ?? $product->images->first();
+                                $image = \App\Support\LandingProductImages::resolve($product)['main'];
                             @endphp
                             <article class="cart-line">
                                 <div class="cart-line__product">
-                                    @if ($image)<img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="" loading="lazy">@else<div class="cart-line__placeholder"><x-admin.icon name="product" size="24" /></div>@endif
+                                    @if ($image)<img src="{{ $image }}" alt="" loading="lazy">@else<div class="cart-line__placeholder"><x-products.image-unavailable class="product-image-unavailable--compact" /></div>@endif
                                     <div class="cart-line__description"><h3>{{ $product->name }}</h3><p>{{ $product->category?->name ?? 'Category' }}</p><span>{{ number_format((int) $line['price']) }} MMK/kg · {{ rtrim(rtrim($line['quantity'], '0'), '.') }} kg</span></div>
                                 </div>
                                 <strong class="checkout-line__subtotal">{{ number_format((int) $line['subtotal']) }} MMK</strong>
@@ -40,7 +40,7 @@
                 <section class="checkout-section" aria-labelledby="delivery-details"><h2 id="delivery-details">Delivery details</h2><div class="checkout-section__grid"><div><span>Registered address</span><strong>{{ auth()->user()->address }}</strong><small>{{ auth()->user()->township }}, Yangon</small></div><div><span>Contact</span><strong>{{ auth()->user()->full_name }}</strong><small>{{ auth()->user()->phone }}</small></div></div><a href="{{ route('account.edit') }}">Edit registered address</a></section>
                 </div>
                 <div class="checkout-panel" data-checkout-panel="payment" hidden>
-                    <section class="checkout-section" aria-labelledby="payment-method"><h2 id="payment-method">Payment method</h2><div class="checkout-payment-options"><label><input type="radio" name="payment_method" value="COD" @checked(old('payment_method', 'COD') === 'COD')><span><strong>Cash on Delivery</strong><small>Pay after receiving your goods.</small></span></label><label><input type="radio" name="payment_method" value="MOCK_ONLINE" @checked(old('payment_method') === 'MOCK_ONLINE')><span><strong>Mock Online Payment</strong><small>Demo payment is processed after farmer acceptance.</small></span></label></div></section>
+                    <section class="checkout-section" aria-labelledby="payment-method"><h2 id="payment-method">Payment method</h2><div class="checkout-payment-options"><label><input type="radio" name="payment_method" value="COD" @checked(old('payment_method', 'COD') === 'COD')><span><strong>Cash on Delivery (COD)</strong><small>Pay after receiving your goods.</small></span></label><label><input type="radio" name="payment_method" value="MOCK_ONLINE" @checked(old('payment_method') === 'MOCK_ONLINE')><span><strong>Online Payment</strong><small>Processed after farmer acceptance.</small></span></label></div><p class="checkout-payment-notice">Online Payment is simulated. No real charge is made until a payment gateway is integrated.</p></section>
                 </div>
             </div>
             <aside class="cart-summary checkout-summary" aria-label="Order summary">

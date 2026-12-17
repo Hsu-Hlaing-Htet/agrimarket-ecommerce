@@ -24,7 +24,7 @@ class AuthenticatedSessionController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'email' => 'These credentials could not be matched to an active account.',
+                'auth' => 'These credentials could not be matched to an active account.',
             ]);
         }
 

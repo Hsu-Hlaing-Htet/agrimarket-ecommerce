@@ -1,14 +1,15 @@
-@extends('layouts.app', ['title' => 'FAQ · AgriMarket'])
+@extends('layouts.app', ['title' => 'Frequently Asked Questions · AgriMarket'])
 
 @section('content')
-    <x-public-page title="Frequently asked questions" eyebrow="FAQ" intro="Answers below reflect the approved AgriMarket business rules. Some related operations are still being built.">
-        <div class="faq-list">
-            <details><summary>What products are in scope?</summary><p>Agricultural crop products only. Livestock, dairy, meat, fish and equipment are outside the approved scope.</p></details>
-            <details><summary>What units and currency are used?</summary><p>Product quantities and prices use kilograms and Myanmar Kyat (MMK).</p></details>
-            <details><summary>Can a Farmer sell immediately after registration?</summary><p>No. The Farmer must pass KYC review and have selling permission enabled by Admin.</p></details>
-            <details><summary>Can one checkout include multiple farmers?</summary><p>No. One checkout is for one farmer and creates one order, one payment and one logical delivery.</p></details>
-            <details><summary>Which payment methods are planned?</summary><p>Cash on Delivery and a simulated online payment are in scope. No real payment gateway is used.</p></details>
-            <details><summary>Can an Admin or Delivery Agent register publicly?</summary><p>No. Public registration is limited to Customer and Farmer accounts.</p></details>
-        </div>
-    </x-public-page>
+<div class="page-shell faq-page">
+    <x-faq-section id="public-faq" class="faq-page__section" :eyebrow="null" :heading-level="1"
+        title="Frequently Asked Questions"
+        description="Find clear answers about shopping, selling, payments, and delivery on AgriMarket." />
+
+    <section class="faq-page__contact" aria-labelledby="faq-contact-title">
+        <h2 id="faq-contact-title">Still have questions?</h2>
+        <p>We're here to help you find what you need.</p>
+        <x-button :href="route('contact')">Contact Us <x-admin.icon name="arrow-right" size="18" /></x-button>
+    </section>
+</div>
 @endsection

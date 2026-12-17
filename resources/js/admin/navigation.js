@@ -53,6 +53,7 @@ export const initializeAdminNavigation = () => {
         const controller = new AbortController();
         activeRequest = controller;
         main.setAttribute('aria-busy', 'true');
+        main.querySelector('[data-admin-navigation-error]')?.remove();
 
         try {
             const response = await fetch(url.href, {
@@ -79,7 +80,7 @@ export const initializeAdminNavigation = () => {
             synchronizeSidebar(nextSidebar);
             renderedPage = pageKey(responseUrl);
 
-            if (historyMode === 'push' && responseUrl.href !== window.location.href) {
+            if (['push', 'push-preserve'].includes(historyMode) && responseUrl.href !== window.location.href) {
                 window.history.pushState(window.history.state, '', responseUrl.href);
             }
 
@@ -90,12 +91,17 @@ export const initializeAdminNavigation = () => {
             initializeChronoSelects();
             initializeNrcSelectors();
             initializeFarmerRegistration();
-            window.scrollTo(0, 0);
+            if (!['refresh', 'push-preserve'].includes(historyMode)) window.scrollTo(0, 0);
             if (historyMode === 'push') main.focus({ preventScroll: true });
         } catch (error) {
             if (error?.name !== 'AbortError') {
                 console.error('Unable to navigate within the Admin portal.', error);
-                window.location.assign(url.href);
+                const message = document.createElement('p');
+                message.dataset.adminNavigationError = '';
+                message.className = 'admin-data-table__async-error';
+                message.setAttribute('role', 'alert');
+                message.textContent = 'The page could not be updated. Please try again.';
+                main.prepend(message);
             }
         } finally {
             if (activeRequest === controller) { activeRequest = null; main.removeAttribute('aria-busy'); }

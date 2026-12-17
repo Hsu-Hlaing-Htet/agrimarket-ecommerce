@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\KycSubmission;
 use App\Services\FarmerReviewService;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -20,11 +21,17 @@ class FarmerController extends Controller
     public function index(Request $request)
     {
         $this->authorizeAdmin($request);
+        if ($request->query('pending_count') === '1' && $request->wantsJson()) {
+            return response()->json(['pending_count' => $this->pendingCount()])->header('Cache-Control', 'private, no-store');
+        }
         $filters = $request->validate([
             'tab' => ['nullable', Rule::in(['verified', 'new'])],
             'search' => ['nullable', 'string', 'max:120'],
             'status' => ['nullable', Rule::in(['ACTIVE', 'BANNED', 'PENDING', 'REJECTED'])],
             'page' => ['nullable', 'integer', 'min:1'],
+            'sort' => ['nullable', Rule::in(['name', 'email', 'phone', 'farm', 'status', 'date'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'export' => ['nullable', Rule::in(['csv'])],
         ]);
         $tab = $filters['tab'] ?? 'verified';
         $statuses = $tab === 'verified' ? ['ACTIVE', 'BANNED'] : ['PENDING', 'REJECTED'];
@@ -45,8 +52,26 @@ class FarmerController extends Controller
         if ($tab === 'new') {
             $query->orderByRaw("(SELECT status FROM kyc_submissions WHERE farmer_id = users.id ORDER BY id DESC LIMIT 1) = 'PENDING' DESC");
         }
-        $farmers = $query->orderBy('created_at')->orderBy('id')->paginate(15)->withQueryString();
-        $pendingCount = User::where('role', User::ROLE_FARMER)->whereHas('latestKycSubmission', fn ($q) => $q->where('status', 'PENDING'))->count();
+        $sort = $filters['sort'] ?? 'date';
+        $direction = $filters['direction'] ?? 'asc';
+        $query->orderBy(match ($sort) {
+            'email' => 'users.email', 'phone' => 'users.phone',
+            'farm' => \App\Models\FarmerProfile::query()->select('farm_name')->whereColumn('farmer_profiles.user_id', 'users.id'),
+            'status' => $tab === 'verified' ? 'users.account_status' : \App\Models\KycSubmission::query()->select('status')->whereColumn('kyc_submissions.farmer_id', 'users.id')->latest('id')->limit(1),
+            'date' => $tab === 'verified' ? \App\Models\KycSubmission::query()->select('reviewed_at')->whereColumn('kyc_submissions.farmer_id', 'users.id')->latest('id')->limit(1) : 'users.created_at',
+            default => 'users.first_name',
+        }, $direction);
+        if ($sort === 'name') $query->orderBy('users.last_name', $direction);
+        $query->orderBy('users.id');
+        if (($filters['export'] ?? null) === 'csv') {
+            return TableCsvExporter::download($query, 'farmers-'.$tab.'.csv',
+                ['Full Name', 'Email', 'Phone Number', 'Farm Name', $tab === 'verified' ? 'Account Status' : 'Application Status', $tab === 'verified' ? 'Approved At' : 'Registered At'],
+                fn (User $farmer) => [$farmer->full_name, $farmer->email, $farmer->phone, $farmer->farmerProfile?->farm_name,
+                    $tab === 'verified' ? $farmer->account_status : $farmer->latestKycSubmission?->status,
+                    ($tab === 'verified' ? $farmer->latestKycSubmission?->reviewed_at : $farmer->created_at)?->toDateTimeString()]);
+        }
+        $farmers = $query->paginate(15)->withQueryString();
+        $pendingCount = $this->pendingCount();
         return view('admin.farmers.index', compact('farmers', 'filters', 'tab', 'statuses', 'pendingCount'));
     }
 
@@ -54,9 +79,25 @@ class FarmerController extends Controller
     {
         $this->authorizeAdmin($request);
         abort_unless($farmer->hasRole(User::ROLE_FARMER), 404);
-        $farmer->load(['farmerProfile', 'latestKycSubmission.reviewer', 'kycSubmissions.reviewer', 'farmerAccountActions.admin']);
-        $list = $request->validate(['tab' => ['nullable', Rule::in(['verified', 'new'])], 'search' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'string', 'max:20'], 'page' => ['nullable', 'integer', 'min:1']]);
-        return view('admin.farmers.show', compact('farmer', 'list'));
+        $farmer->load(['farmerProfile', 'latestKycSubmission.reviewer', 'farmerAccountActions']);
+        $list = $request->validate(['tab' => ['nullable', Rule::in(['verified', 'new'])], 'search' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'string', 'max:20'], 'sort' => ['nullable', Rule::in(['name', 'email', 'phone', 'farm', 'status', 'date'])], 'direction' => ['nullable', Rule::in(['asc', 'desc'])], 'page' => ['nullable', 'integer', 'min:1']]);
+        $submission = $farmer->latestKycSubmission;
+        $disk = Storage::disk('local');
+        $nrcAvailable = $submission?->document_path
+            && str_starts_with($submission->document_path, 'farmer-kyc/'.$farmer->id.'/')
+            && $disk->exists($submission->document_path)
+            && $disk->mimeType($submission->document_path) === 'application/pdf';
+        $photoAvailable = $submission?->farm_photo_path
+            && str_starts_with($submission->farm_photo_path, 'farmer-kyc/'.$farmer->id.'/')
+            && $disk->exists($submission->farm_photo_path)
+            && in_array($disk->mimeType($submission->farm_photo_path), ['image/jpeg', 'image/png', 'image/webp'], true);
+        $nrcPageCount = null;
+        if ($nrcAvailable) {
+            // A best-effort count of page objects. Unknown PDFs keep the back preview unavailable.
+            $pdf = $disk->get($submission->document_path);
+            $nrcPageCount = preg_match_all('/\/Type\s*\/Page\b/', $pdf);
+        }
+        return view('admin.farmers.show', compact('farmer', 'list', 'nrcAvailable', 'photoAvailable', 'nrcPageCount'));
     }
 
     public function update(Request $request, User $farmer, FarmerReviewService $service)
@@ -79,8 +120,17 @@ class FarmerController extends Controller
             'ban' => 'account banned.',
             'unban' => 'unbanned. Selling still requires KYC approval and permission.',
         };
-        if ($request->expectsJson()) return response()->json(['message' => $message]);
+        if ($request->expectsJson()) return response()->json([
+            'message' => $message,
+            'pending_count' => in_array($data['action'], ['approve', 'reject'], true) ? $this->pendingCount() : null,
+        ]);
         return back()->with('success', $message);
+    }
+
+    private function pendingCount(): int
+    {
+        return User::where('role', User::ROLE_FARMER)
+            ->whereHas('latestKycSubmission', fn ($query) => $query->where('status', 'PENDING'))->count();
     }
 
     public function document(Request $request, User $farmer, KycSubmission $submission, string $kind)

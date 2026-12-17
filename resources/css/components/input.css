@@ -35,6 +35,7 @@
     color: var(--text);
     font: inherit;
     line-height: 1.45;
+    transition: border-color 160ms ease;
 }
 
 .form-field textarea {
@@ -42,18 +43,56 @@
     resize: vertical;
 }
 
-.form-field input:focus,
-.form-field select:focus,
-.form-field textarea:focus {
-    border-color: var(--focus);
-    outline: 3px solid color-mix(in srgb, var(--focus) 25%, transparent);
-    outline-offset: 1px;
+.password-control {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.form-field .password-control input {
+    padding-inline-end: 54px;
+}
+
+.password-control__toggle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 5px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.password-control__toggle[hidden],
+.password-control__toggle [hidden] { display: none; }
+.password-control__toggle:hover { background: var(--surface-muted); color: var(--text); }
+.password-control__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.form-field input:not([aria-invalid='true']):focus-visible,
+.form-field select:not([aria-invalid='true']):focus-visible,
+.form-field textarea:not([aria-invalid='true']):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .form-field input[aria-invalid='true'],
 .form-field select[aria-invalid='true'],
 .form-field textarea[aria-invalid='true'] {
     border-color: var(--danger);
+}
+
+.form-field :is(input, select, textarea)[aria-invalid='true']:focus-visible {
+    border: 2px solid var(--danger);
+    outline: none;
+    box-shadow: none;
 }
 
 .field-hint {
@@ -99,11 +138,16 @@
     border-radius: 16px;
     background: var(--page);
     cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .role-option:has(input:checked) {
-    border-color: var(--brand-natural);
-    box-shadow: inset 0 0 0 1px var(--brand-natural);
+    background: color-mix(in srgb, var(--action) 6%, var(--page));
+}
+
+.role-option:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .role-option input,

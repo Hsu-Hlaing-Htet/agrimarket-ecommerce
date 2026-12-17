@@ -8,7 +8,7 @@
     <x-admin.page-heading :title="($tab ?? 'assignments') === 'history' ? 'History' : 'Orders'" :description="($tab ?? 'assignments') === 'history' ? 'Review completed and closed delivery orders.' : 'Manage your assigned deliveries.'" />
     @if(($tab ?? 'assignments') === 'history')
     <section class="admin-card" aria-label="{{ $tab === 'history' ? 'Delivery history' : 'Orders' }}">
-        <x-admin.data-table :from="$assignments->firstItem()" :to="$assignments->lastItem()" :total="$assignments->total()" :per-page="$assignments->perPage()" :selectable="false" :page-size-enabled="true">
+        <x-admin.data-table :paginator="$assignments" :selectable="false" :page-size-enabled="true">
             <x-slot:toolbar>
                 <form class="admin-table-toolbar" method="GET" action="{{ $listRoute }}" aria-label="Search and filter delivery tasks" data-table-filter-form>
                     <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="date" data-table-sort-field>
@@ -21,7 +21,7 @@
                     </div>
                 </form>
             </x-slot:toolbar>
-            <x-slot:pagination>@if($assignments->total()){{ $assignments->links() }}@endif</x-slot:pagination>
+
             @if($assignments->isEmpty())
                 <div class="admin-table-empty"><x-empty-state :title="$hasFilters ? 'No matching delivery tasks' : ($tab === 'history' ? 'No delivery history yet' : 'No new orders')" :message="$hasFilters ? 'Try changing the search or status filter.' : ($tab === 'history' ? 'Completed and closed tasks will appear here.' : 'New five-minute offers from Admin will appear here while you are online.')" /></div>
             @else

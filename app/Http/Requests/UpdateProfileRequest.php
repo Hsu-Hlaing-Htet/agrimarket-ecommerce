@@ -25,6 +25,8 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         $isMarketplaceUser = $this->user()->hasRole('CUSTOMER', 'FARMER');
+        $locations = \App\Support\FarmerRegistration::locations();
+        $region = $this->input('state_region');
 
         return [
             'first_name' => ['required', 'string', 'max:120'],
@@ -39,7 +41,10 @@ class UpdateProfileRequest extends FormRequest
             ],
             'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s().-]{6,30}$/'],
             'address' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:2000'],
-            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:100'],
+            'state_region' => [$isMarketplaceUser ? 'nullable' : 'prohibited', Rule::in(array_keys($locations))],
+            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in($region
+                ? array_values($locations[is_string($region) ? $region : '']['townships'] ?? [])
+                : [$this->user()->township])],
             'current_password' => ['required_with:password', 'current_password:web'],
             'password' => ['nullable', 'confirmed', Password::min(12)->letters()->numbers()],
             'password_confirmation' => ['nullable', 'string'],

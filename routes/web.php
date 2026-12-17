@@ -42,6 +42,9 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware(['auth', 'active.account'])->group(function (): void {
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'read'])
+        ->middleware('throttle:60,1')->name('notifications.read');
     Route::get('/verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])
@@ -61,6 +64,11 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/admin', [PortalController::class, 'show'])->middleware('role:ADMIN')->name('portal.admin');
     Route::get('/delivery-agent', [PortalController::class, 'show'])->middleware('role:DELIVERY_AGENT')->name('portal.delivery-agent');
 
+    Route::middleware('role:CUSTOMER')->prefix('favourites')->name('customer.favourites.')->group(function (): void {
+        Route::get('/', [\App\Http\Controllers\Customer\FavouriteController::class, 'index'])->name('index');
+        Route::post('/{product}', [\App\Http\Controllers\Customer\FavouriteController::class, 'store'])->name('store');
+        Route::delete('/{product}', [\App\Http\Controllers\Customer\FavouriteController::class, 'destroy'])->name('destroy');
+    });
     Route::middleware('role:CUSTOMER')->prefix('cart')->name('customer.cart.')->group(function (): void {
         Route::get('/', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('index');
         Route::post('/products/{product}', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('store');
@@ -73,6 +81,8 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     });
     Route::get('/orders', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->middleware('role:CUSTOMER')->name('customer.orders.index');
     Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware('role:CUSTOMER')->name('customer.orders.show');
+    Route::post('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'store'])->middleware(['role:CUSTOMER', 'throttle:6,1'])->name('customer.orders.reviews.store');
+    Route::put('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'update'])->middleware(['role:CUSTOMER', 'throttle:6,1'])->name('customer.orders.reviews.update');
     Route::middleware('role:CUSTOMER')->prefix('feedback')->name('customer.feedback.')->group(function (): void {
         Route::get('/', [\App\Http\Controllers\Customer\FeedbackController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Customer\FeedbackController::class, 'store'])->middleware('throttle:6,1')->name('store');

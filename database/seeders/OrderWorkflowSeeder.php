@@ -36,7 +36,7 @@ class OrderWorkflowSeeder extends Seeder
         $customers = $this->demoUsers(User::ROLE_CUSTOMER, 250)
             ->filter(fn (User $user) => $user->isActive() && $user->email_verified_at && $user->address && in_array($user->township, self::TOWNSHIPS, true))->values();
         $farmers = $this->demoUsers(User::ROLE_FARMER, 65)
-            ->filter(fn (User $user) => $user->canSell() && $user->farmerProfile?->farm_address)->values();
+            ->filter(fn (User $user) => $user->canSell() && $user->farmerProfile && $user->address && $user->township)->values();
         $products = Product::query()->purchasable()->whereIn('farmer_id', $farmers->pluck('id'))
             ->where('slug', 'like', '%-demo-farmer-%')->orderBy('id')->get()
             ->filter(fn (Product $product) => str_ends_with($product->slug, '-demo-farmer-'.$product->farmer_id))
@@ -184,8 +184,8 @@ class OrderWorkflowSeeder extends Seeder
                 'customer_name' => $customer->full_name, 'customer_phone' => $customer->phone,
                 'delivery_address' => $customer->address, 'delivery_township' => $customer->township,
                 'farmer_name' => $farmer->full_name, 'farmer_phone' => $farmer->phone,
-                'pickup_address' => $farmer->farmerProfile->farm_address,
-                'pickup_township' => $farmer->farmerProfile->township,
+                'pickup_address' => $farmer->address,
+                'pickup_township' => $farmer->township,
             ]);
             $order->forceFill([
                 'cancellation_reason' => $scenario === 'refunded' ? 'Admin cancelled before delivery (synthetic demo).' : ($scenario === 'cancelled' ? 'Customer cancelled before confirmation (synthetic demo).' : null),

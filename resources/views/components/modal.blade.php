@@ -18,7 +18,7 @@
             @endif
         </div>
         <button type="button" class="ui-modal__close" data-dialog-close aria-label="Close dialog">
-            <span aria-hidden="true">×</span>
+            <x-admin.icon name="plus" size="18" />
         </button>
     </header>
     <div class="ui-modal__content">{{ $slot }}</div>

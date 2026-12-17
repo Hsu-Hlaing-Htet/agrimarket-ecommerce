@@ -28,11 +28,11 @@
                                 @php
                                     $item = $line['item'];
                                     $product = $line['product'];
-                                    $image = $product->images->firstWhere('is_main', true) ?? $product->images->first();
+                                    $image = \App\Support\LandingProductImages::resolve($product)['main'];
                                 @endphp
                                 <article class="cart-line">
                                     <div class="cart-line__product">
-                                        @if ($image)<img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="" loading="lazy">@else<div class="cart-line__placeholder"><x-admin.icon name="product" size="24" /></div>@endif
+                                        @if ($image)<img src="{{ $image }}" alt="" loading="lazy">@else<div class="cart-line__placeholder"><x-products.image-unavailable class="product-image-unavailable--compact" /></div>@endif
                                         <div class="cart-line__description">
                                             <h3>{{ $product->name }}</h3>
                                             <p>{{ $product->category?->name ?? 'Category unavailable' }}</p>

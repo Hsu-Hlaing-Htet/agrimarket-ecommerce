@@ -1,0 +1,32 @@
+.feedback-page { max-width: 760px; }
+.feedback-page__heading { margin: 0 0 20px; text-align: center; }
+.feedback-page__heading h1 { margin: 0; color: var(--text); font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.2; }
+.feedback-page__heading p { margin: 8px 0 0; color: var(--text-muted); }
+.feedback-page__panel { padding: clamp(18px, 3vw, 26px); }
+.feedback-page__panel .form-stack { gap: 16px; }
+.feedback-page__history { margin-top: 18px; }
+.feedback-page__history h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 650; }
+.feedback-rating { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.feedback-rating legend { margin-bottom: 8px; color: var(--text); font-size: 13px; font-weight: 650; }
+.feedback-rating__control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.feedback-rating__stars { display: inline-flex; align-items: center; gap: 4px; }
+.feedback-rating__star { position: relative; display: inline-grid; width: 40px; height: 40px; place-items: center; border-radius: 8px; color: var(--border); cursor: pointer; transition: color 160ms ease, transform 160ms ease; }
+.feedback-rating__star input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.feedback-rating__star svg { width: 29px; height: 29px; }
+.feedback-rating__star.is-selected { color: #EAB308; }
+.feedback-rating__star.is-selected svg { fill: currentColor; }
+.feedback-rating__star:hover { transform: translateY(-2px); }
+.feedback-rating__star:has(input:focus-visible) { outline: 1px solid var(--focus); outline-offset: 0; }
+.feedback-rating__label { color: var(--text-muted); font-size: 13px; }
+.feedback-consent { display: flex; align-items: center; gap: 10px; color: var(--text); cursor: pointer; }
+.feedback-consent input { flex: 0 0 auto; }
+.feedback-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+:root[data-app-shell='customer'] .customer-storefront .feedback-page .feedback-form__submit.button--quiet { border-color: var(--action); background: transparent; color: var(--action); }
+:root[data-app-shell='customer'] .customer-storefront .feedback-page .feedback-form__submit.button--quiet:hover { border-color: var(--action); background: color-mix(in srgb, var(--action) 8%, transparent); color: var(--action); }
+.feedback-page__entry { padding: 12px 0; }
+.feedback-page__entry + .feedback-page__entry { margin-top: 10px; }
+.feedback-page__entry-heading, .feedback-page__entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.feedback-page__entry-heading { justify-content: space-between; }
+.feedback-page__message { margin: 8px 0; white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 540px) { .feedback-page__heading { text-align: left; } .feedback-page__entry-heading { align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .feedback-rating__star { transition: none; } .feedback-rating__star:hover { transform: none; } }

@@ -24,12 +24,8 @@
     color: var(--text-disabled);
 }
 
-:root[data-app-shell='customer'] .customer-storefront .form-field :is(input, select, textarea):focus-visible {
-    border-color: var(--focus);
-    outline: 2px solid color-mix(in srgb, var(--focus) 35%, transparent);
-    outline-offset: 1px;
+:root[data-app-shell='customer'] .customer-storefront .form-field :is(input, select, textarea):not([aria-invalid='true']):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
-:root[data-app-shell='customer'] .customer-storefront .ui-modal {
-    border-radius: 12px;
-}

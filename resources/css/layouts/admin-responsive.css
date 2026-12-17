@@ -308,13 +308,5 @@
         max-height: calc(100dvh - var(--portal-header-height) - 24px);
     }
 
-    .admin-data-table__page-size,
-    .admin-data-table__pagination {
-        width: 100%;
-    }
-
-    .admin-data-table__page-size {
-        justify-content: space-between;
-    }
 }
 

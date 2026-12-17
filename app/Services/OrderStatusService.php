@@ -23,10 +23,11 @@ class OrderStatusService
         if ($previous === $next) return;
         $order->status = $next;
         $order->save();
-        $order->statusHistories()->create([
+        $history = $order->statusHistories()->create([
             'from_status' => $previous, 'to_status' => $next,
             'changed_by' => $actor?->id, 'created_at' => $at ?? now(),
         ]);
+        app(MarketplaceNotifications::class)->orderStatus($order, $history);
         $order->unsetRelation('statusHistories');
     }
 
@@ -36,10 +37,11 @@ class OrderStatusService
         $order->newQuery()->whereKey($order->id)->lockForUpdate()->firstOrFail();
         if ($order->status !== Order::STATUS_PENDING) throw new LogicException('Initial order status must be Pending.');
         if ($order->statusHistories()->exists()) return;
-        $order->statusHistories()->create([
+        $history = $order->statusHistories()->create([
             'from_status' => null, 'to_status' => Order::STATUS_PENDING,
             'changed_by' => $actor?->id, 'created_at' => $order->created_at,
         ]);
+        app(MarketplaceNotifications::class)->orderStatus($order, $history);
         $order->unsetRelation('statusHistories');
     }
 

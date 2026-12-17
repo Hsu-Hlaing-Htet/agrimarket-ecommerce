@@ -5,6 +5,7 @@ use App\Http\Requests\Farmer\SaveProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\TableCsvExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,10 +18,14 @@ class ProductController extends Controller {
             'search' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', Rule::in(['ACTIVE', 'INACTIVE'])],
+            'sort' => ['nullable', Rule::in(['name', 'category', 'price', 'stock', 'rating', 'status', 'updated'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'export' => ['nullable', Rule::in(['csv'])],
         ]);
         $search = trim((string) ($filters['search'] ?? ''));
-        $products = Product::query()->where('farmer_id', $request->user()->id)
+        $query = Product::query()->where('farmer_id', $request->user()->id)
             ->with('category')
+            ->withVisibleRating()
             ->when($search !== '', function ($query) use ($search) {
                 $term = '%'.addcslashes($search, '\\%_').'%';
                 $query->where(function ($matches) use ($term) {
@@ -31,12 +36,40 @@ class ProductController extends Controller {
             })
             ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category_id', $category))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->latest('id')->paginate(15)->withQueryString();
+            ->when(($filters['sort'] ?? 'updated') === 'rating', fn ($query) => $query
+                ->orderByRaw('visible_reviews_avg_rating IS NULL')
+                ->orderBy('visible_reviews_avg_rating', $filters['direction'] ?? 'desc'))
+            ->when(($filters['sort'] ?? 'updated') !== 'rating', fn ($query) => $query->orderBy(($filters['sort'] ?? 'updated') === 'category'
+                ? Category::query()->select('name')->whereColumn('categories.id', 'products.category_id')
+                : match ($filters['sort'] ?? 'updated') {
+                    'name' => 'name', 'price' => 'price_mmk_per_kg', 'stock' => 'stock_kg',
+                    'status' => 'status', default => 'updated_at',
+                }, $filters['direction'] ?? 'desc'))
+            ->orderByDesc('products.id');
+        if (($filters['export'] ?? null) === 'csv') {
+            return TableCsvExporter::download($query, 'my-products.csv',
+                ['Product Name', 'Category', 'Price (MMK/kg)', 'Stock (kg)', 'Average Rating', 'Review Count', 'Status', 'Updated At'],
+                fn (Product $product) => [$product->name, $product->category?->name, $product->price_mmk_per_kg,
+                    $product->stock_kg, $product->visible_reviews_avg_rating, $product->visible_reviews_count,
+                    $product->status, $product->updated_at?->toDateTimeString()]);
+        }
+        $products = $query->paginate(15)->withQueryString();
         $categories = Category::query()->whereIn('id', Product::query()->select('category_id')->where('farmer_id', $request->user()->id))
             ->orderBy('name')->get(['id', 'name']);
         return view('farmer.products.index', compact('products', 'categories', 'filters'));
     }
-    public function show(Request $request, Product $product) { $this->owned($request,$product); return view('farmer.products.show',['product'=>$product->load(['category','images'])]); }
+    public function show(Request $request, Product $product) {
+        $this->owned($request, $product);
+        $product->load(['category', 'images'])->loadVisibleRating();
+        $reviews = $product->reviews()
+            ->whereHas('orderItem.order', fn ($orders) => $orders->where('status', 'DELIVERED')
+                ->whereColumn('orders.customer_id', 'reviews.customer_id'))
+            ->with('customer')
+            ->orderByDesc('reviews.created_at')->orderByDesc('reviews.id')
+            ->paginate(10, ['reviews.*'], 'reviews_page')->withQueryString();
+
+        return view('farmer.products.show', ['product' => $product, 'reviews' => $reviews]);
+    }
     public function create() { abort_unless(auth()->user()->canSell(),403); return view('farmer.products.form',['product'=>new Product(),'categories'=>Category::where('status','ACTIVE')->orderBy('name')->get()]); }
     public function edit(Request $request, Product $product) { $this->owned($request,$product); abort_unless($request->user()->canSell(),403); return view('farmer.products.form',['product'=>$product->load('images'),'categories'=>Category::where('status','ACTIVE')->orderBy('name')->get()]); }
     public function store(SaveProductRequest $request) { $this->save($request,new Product()); return redirect()->route('farmer.products.index')->with('success','Product created.'); }
@@ -61,6 +94,6 @@ class ProductController extends Controller {
         }); } catch (\Throwable $error) { Storage::disk('public')->delete($paths); throw $error; }
         Storage::disk('public')->delete($old);
     }
-    public function status(Request $request, Product $product) { $this->owned($request,$product); $request->validate(['status'=>['required','in:ACTIVE,INACTIVE']]); DB::transaction(function () use ($request,$product) { $farmer=User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail(); abort_unless($farmer->canSell(),403); $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); abort_unless($product->farmer_id===$farmer->id,404); if ($request->input('status')==='ACTIVE') abort_unless($product->category()->where('status','ACTIVE')->exists(),422); $product->status=$request->input('status'); $product->save(); }); return back()->with('success','Product status updated.'); }
+    public function status(Request $request, Product $product) { $this->owned($request,$product); $request->validate(['status'=>['required','in:ACTIVE,INACTIVE']]); DB::transaction(function () use ($request,$product) { $farmer=User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail(); abort_unless($farmer->canSell(),403); $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); abort_unless($product->farmer_id===$farmer->id,404); if ($request->input('status')==='ACTIVE') abort_unless($product->category()->where('status','ACTIVE')->exists(),422); $product->status=$request->input('status'); $product->save(); }); return $request->expectsJson() ? response()->json(['message' => 'Product status updated.']) : back()->with('success','Product status updated.'); }
     public function destroy(Request $request, Product $product) { $this->owned($request,$product); abort_unless($request->user()->canSell(),403); DB::transaction(function () use ($request,$product) { $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); $this->owned($request,$product); $product->delete(); }); return redirect()->route('farmer.products.index')->with('success','Product removed.'); }
 }

@@ -21,7 +21,7 @@ class CommerceSeeder extends Seeder
         }
         $supportedTownships = ['Hlaing', 'Kamayut', 'Sanchaung', 'Bahan', 'Yankin', 'Mayangone', 'Insein', 'Tamwe', 'Thingangyun', 'South Okkalapa'];
         $customers = $this->demoUsers(User::ROLE_CUSTOMER, 250)->filter(fn ($u) => $u->email_verified_at && $u->address && in_array($u->township, $supportedTownships, true))->values();
-        $farmers = $this->demoUsers(User::ROLE_FARMER, 65)->filter(fn ($u) => $u->canSell() && $u->farmerProfile && $u->farmerProfile->farm_address)->values();
+        $farmers = $this->demoUsers(User::ROLE_FARMER, 65)->filter(fn ($u) => $u->canSell() && $u->farmerProfile && $u->address && $u->township)->values();
         $agents = $this->demoUsers(User::ROLE_DELIVERY_AGENT, 15)->filter(fn ($u) => $u->isActive())->values();
         $onlineAgents = $agents->filter(fn ($u) => $u->is_online)->values();
         $admin = $this->demoUsers(User::ROLE_ADMIN, 1)->first();
@@ -86,8 +86,8 @@ class CommerceSeeder extends Seeder
                 'customer_name' => $customer->full_name, 'customer_phone' => $customer->phone,
                 'delivery_address' => $customer->address, 'delivery_township' => $customer->township,
                 'farmer_name' => $farmer->full_name, 'farmer_phone' => $farmer->phone,
-                'pickup_address' => $farmer->farmerProfile->farm_address,
-                'pickup_township' => $farmer->farmerProfile->township,
+                'pickup_address' => $farmer->address,
+                'pickup_township' => $farmer->township,
             ]);
             $order->forceFill(['created_at' => $placed, 'updated_at' => $placed->copy()->addMinutes($state === 'DELIVERED' ? 130 : 20),
                 'stock_deducted_at' => $deduct ? $placed->copy()->addMinutes(12) : null,

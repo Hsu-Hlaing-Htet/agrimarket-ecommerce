@@ -3,8 +3,10 @@
 @section('content')
 
 <div class="page-shell cart-page order-detail-page">
-    @if (session()->has('success') && $order->status === 'PENDING')
-        <x-customer.order-ticket :order="$order" variant="placed" class="order-detail__confirmation" />
+    @if (session()->has('order_placed_id') && (int) session('order_placed_id') === $order->id)
+        <x-modal id="order-placed-confirmation" title="Order confirmation" class="order-ticket-modal" :open-on-load="true">
+            <x-customer.order-ticket :order="$order" variant="placed" :in-modal="true" />
+        </x-modal>
     @endif
     <header class="order-detail__heading">
         <div class="order-detail__title-wrap">
@@ -20,10 +22,10 @@
             <section class="order-receipt__section"><h2><x-admin.icon name="product" size="21" />Ordered Products</h2><div class="order-detail__items">
                 @foreach ($order->items as $item)
                     @php
-                        $image = $item->product?->images->firstWhere('is_main', true) ?? $item->product?->images->first();
+                        $image = $item->product ? \App\Support\LandingProductImages::resolve($item->product)['main'] : null;
                     @endphp
                     <article class="order-detail__item">
-                        @if ($image)<img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="{{ $item->product_name }}" loading="lazy">@else<div class="cart-line__placeholder"><x-admin.icon name="product" size="22" /></div>@endif
+                        @if ($image)<img src="{{ $image }}" alt="{{ $item->product_name }}" loading="lazy">@else<div class="cart-line__placeholder"><x-products.image-unavailable class="product-image-unavailable--compact" /></div>@endif
                         <div><h3>{{ $item->product_name }}</h3><p>{{ number_format((int) $item->unit_price_mmk_per_kg) }} MMK/kg · {{ rtrim(rtrim((string) $item->quantity_kg, '0'), '.') }} kg</p></div>
                         <strong>× {{ rtrim(rtrim((string) $item->quantity_kg, '0'), '.') }} <span>{{ number_format((int) $item->subtotal_mmk) }} MMK</span></strong>
                     </article>
@@ -31,8 +33,43 @@
             </div>
                 <div class="order-detail__totals"><div><span>Subtotal</span><strong>{{ number_format((int) $order->subtotal_mmk) }} MMK</strong></div><div><span>Delivery fee</span><strong>{{ number_format((int) $order->delivery_fee_mmk) }} MMK</strong></div><div class="order-detail__grand-total"><span>Total Amount</span><strong>{{ number_format((int) $order->total_mmk) }} MMK</strong></div></div>
             </section>
+            @if($order->status === 'DELIVERED')
+                <section class="order-receipt__section order-reviews" aria-labelledby="order-reviews-title">
+                    <h2 id="order-reviews-title"><x-admin.icon name="star" size="21" />Product Reviews</h2>
+                    @foreach($order->items as $item)
+                        @php
+                            $review = $item->review;
+                            $reviewingThisItem = (string) old('review_item_id') === (string) $item->id;
+                        @endphp
+                        <div class="order-reviews__item">
+                            <strong>{{ $item->product_name }}</strong>
+                            @if($review)<div class="order-reviews__saved"><x-feedback.rating :value="$review->rating" /><p>{{ $review->comment }}</p></div>@endif
+                            <details class="order-reviews__details" @if($reviewingThisItem) open @endif>
+                                <summary><span>{{ $review ? 'Edit Review' : 'Write a Review' }}</span><x-admin.icon name="chevron-down" size="16" /></summary>
+                                <form method="POST" action="{{ $review ? route('customer.orders.reviews.update', [$order, $item]) : route('customer.orders.reviews.store', [$order, $item]) }}">
+                                    @csrf
+                                    @if($review) @method('PUT') @endif
+                                    <input type="hidden" name="review_item_id" value="{{ $item->id }}">
+                                    <x-feedback.rating-input legend="Your rating" :aria-label="'Rate '.$item->product_name" :value="$reviewingThisItem ? old('rating') : $review?->rating" :error="$reviewingThisItem ? $errors->first('rating') : null" />
+                                    <div class="form-field">
+                                        <label for="review-comment-{{ $item->id }}">Your review</label>
+                                        <textarea id="review-comment-{{ $item->id }}" name="comment" rows="4" required minlength="3" maxlength="5000" placeholder="Share your experience with this product" @if($reviewingThisItem && $errors->has('comment')) aria-invalid="true" @endif>{{ $reviewingThisItem ? old('comment') : $review?->comment }}</textarea>
+                                        @if($reviewingThisItem)
+                                            @error('comment')<p class="field-error">{{ $message }}</p>@enderror
+                                        @endif
+                                    </div>
+                                    @if($reviewingThisItem)
+                                        @error('review')<p class="field-error">{{ $message }}</p>@enderror
+                                    @endif
+                                    <div class="order-reviews__actions"><x-button type="submit">{{ $review ? 'Save Review' : 'Submit Review' }}</x-button></div>
+                                </form>
+                            </details>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
             <div class="order-receipt__bottom">
-                <section><h2><x-admin.icon name="payment" size="20" />Payment Information</h2><dl><div><dt>Payment method</dt><dd>{{ $order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Mock Online Payment' }}</dd></div><div><dt>Payment status</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>Reference</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>Paid at</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif</dl></section>
+                <section><h2><x-admin.icon name="payment" size="20" />Payment Information</h2><dl><div><dt>Payment method</dt><dd>{{ $order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment' }}</dd></div><div><dt>Payment status</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>Reference</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>Paid at</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif</dl></section>
                 <section><h2><x-admin.icon name="home" size="20" />Delivery Information</h2><dl><div><dt>Delivery address</dt><dd>{{ $order->delivery_address }}, {{ $order->delivery_township }}</dd></div><div><dt>Contact</dt><dd>{{ $order->customer_name }}<br>{{ $order->customer_phone }}</dd></div></dl></section>
             </div>
         </article>

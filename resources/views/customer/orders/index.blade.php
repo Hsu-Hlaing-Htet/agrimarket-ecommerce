@@ -4,7 +4,7 @@
 <div class="page-shell cart-page customer-orders">
     <header class="cart-page__heading"><span class="cart-page__heading-icon"><x-admin.icon name="order" size="22" /></span><div><h1>Orders</h1><p>Review your order history.</p></div></header>
     <section class="admin-card" aria-label="Customer orders">
-        <x-admin.data-table :from="$orders->firstItem()" :to="$orders->lastItem()" :total="$orders->total()" :per-page="$orders->perPage()" :selectable="false" :page-size-enabled="true">
+        <x-admin.data-table :paginator="$orders" :selectable="false" :page-size-enabled="true">
             <x-slot:toolbar>
                 <form class="admin-table-toolbar" method="GET" action="{{ route('customer.orders.index') }}" aria-label="Search and filter orders" data-table-filter-form>
                     <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="order-number" data-table-sort-field>
@@ -17,7 +17,7 @@
                     </div>
                 </form>
             </x-slot:toolbar>
-            <x-slot:pagination>@if($orders->total() > 0) {{ $orders->links() }} @endif</x-slot:pagination>
+
             @if ($orders->isEmpty())
                 <div class="admin-table-empty"><x-empty-state :title="$hasFilters ? 'No matching orders' : 'No orders yet'" :message="$hasFilters ? 'Try a different search or status filter.' : 'Your orders will appear here after checkout.'"><a class="button button--primary" href="{{ route('marketplace') }}">Browse products</a></x-empty-state></div>
             @else
@@ -38,7 +38,7 @@
                                 <th scope="row" data-sort-value="{{ $order->id }}">#{{ $order->id }}</th>
                                 <td data-sort-value="{{ $order->farmer_name }}">{{ $order->farmer_name }}</td>
                                 <td data-sort-value="{{ $order->total_mmk }}">{{ number_format((int) $order->total_mmk) }}</td>
-                                <td data-sort-value="{{ $order->payment_method }}">{{ $order->payment_method === 'COD' ? 'Cash on Delivery' : 'Mock Online Payment' }}</td>
+                                <td data-sort-value="{{ $order->payment_method }}">{{ $order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment' }}</td>
                                 <td data-sort-value="{{ $order->status }}"><x-admin.status-badge :status="$order->status" :label="($order->status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $order->status))))" /></td>
                                 <td data-sort-value="{{ $order->created_at->getTimestamp() }}"><time datetime="{{ $order->created_at->toAtomString() }}">{{ $order->created_at->format('d M Y, H:i') }}</time></td>
                             </tr>

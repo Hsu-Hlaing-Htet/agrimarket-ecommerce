@@ -46,7 +46,7 @@
 }
 
 .button--quiet:hover {
-    border-color: var(--brand-natural);
+    border-color: var(--admin-interactive-border, var(--border));
     background: var(--surface-muted);
 }
 

@@ -17,6 +17,10 @@
                 <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
             </form>
         </x-modal>
+    @elseif ($labeled ?? false)
+        <x-button type="button" variant="quiet" :data-dialog-open="$modalId">
+            <x-admin.icon :name="$restrict ? 'user-minus' : 'user-check'" size="18" /> {{ $label }} Account
+        </x-button>
     @else
         <button type="button" class="admin-table-action {{ $restrict ? 'admin-user-row-actions__deactivate' : '' }}" data-dialog-open="{{ $modalId }}" title="{{ $label }} account" aria-label="{{ $label }} {{ $user->full_name }}">
             <x-admin.icon :name="$restrict ? 'user-minus' : 'user-check'" size="18" />

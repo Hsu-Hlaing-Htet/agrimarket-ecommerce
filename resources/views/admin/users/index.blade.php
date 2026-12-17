@@ -24,14 +24,13 @@
 
     <section class="admin-card" aria-label="{{ $roleLabels[$roleSpecificRole].' accounts' }}">
         <x-admin.data-table
-            :from="$users->firstItem()"
-            :to="$users->lastItem()"
-            :total="$users->total()"
-            :per-page="$users->perPage()"
+            :paginator="$users"
             :selectable="false"
         >
             <x-slot:toolbar>
                 <form class="admin-table-toolbar" method="GET" action="{{ route($managementRoute.'.index') }}" aria-label="Search and filter users" data-table-filter-form>
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'name' }}" data-default-value="name" data-table-sort-field>
+                    <input type="hidden" name="direction" value="{{ $filters['direction'] ?? 'asc' }}" data-default-value="asc" data-table-direction-field>
                     <div class="admin-table-toolbar__search">
                         <label class="sr-only" for="user-search">Search users</label>
                         <div class="admin-search-field">
@@ -64,11 +63,10 @@
                             :href="route($managementRoute.'.index')"
                             data-table-clear-filters
                         ><x-admin.icon name="refresh" size="18" /></x-button>
+                        <x-admin.table-export :href="route($managementRoute.'.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                     </div>
                 </form>
             </x-slot:toolbar>
-
-            <x-slot:pagination>@if ($users->total() > 0) {{ $users->links() }} @endif</x-slot:pagination>
 
             @if ($users->isEmpty())
                 <div class="admin-table-empty">
@@ -88,7 +86,7 @@
                     </x-empty-state>
                 </div>
             @else
-                <table class="ui-table admin-data-table__table admin-user-table" data-admin-table data-row-number-start="{{ $users->firstItem() ?? 1 }}">
+                <table class="ui-table admin-data-table__table admin-user-table" data-admin-table data-server-sort data-row-number-start="{{ $users->firstItem() ?? 1 }}">
                     <thead>
                         <tr>
                             <x-admin.table-heading label="No." column="row-number" :sortable="false" :resizable="false" min-width="64" />

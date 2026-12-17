@@ -1,3 +1,43 @@
+import { refreshAdminDataTable } from '../admin/data-table-ajax.js';
+import { restoreAuthentication } from './async-auth.js';
+
+document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-product-status-form]')) return;
+    event.preventDefault();
+    if (form.dataset.processing === 'true') return;
+
+    const button = form.querySelector('button[type="submit"]');
+    form.dataset.processing = 'true';
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (restoreAuthentication(response)) return;
+        if (response.redirected) {
+            location.assign(response.url);
+            return;
+        }
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'Product status could not be updated.');
+        window.AgriMarketToasts?.show({ variant: 'success', message: result.message || 'Product status updated.' });
+        if (!await refreshAdminDataTable(form.closest('[data-data-table]'))) {
+            window.AgriMarketToasts?.show({ variant: 'error', message: 'Status saved, but the table could not refresh.' });
+        }
+    } catch (error) {
+        window.AgriMarketToasts?.show({ variant: 'error', message: error.message });
+    } finally {
+        delete form.dataset.processing;
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+    }
+});
+
 document.addEventListener('click', event => {
     if (!(event.target instanceof Element) || event.target.closest('a,button,form,input,label') || event.defaultPrevented) return;
     event.target.closest('[data-product-row]')?.querySelector('[data-product-link]')?.click();

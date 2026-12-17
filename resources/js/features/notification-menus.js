@@ -1,14 +1,77 @@
 export const initializeNotificationMenus = () => {
     document.querySelectorAll('[data-notification-menu]').forEach((menu) => {
+        if (menu.dataset.notificationsInitialized === 'true') return;
+        menu.dataset.notificationsInitialized = 'true';
         const button = menu.querySelector('[data-notification-toggle]');
         const panel = menu.querySelector('[data-notification-panel]');
+        const count = menu.querySelector('[data-notification-count]');
+        const list = menu.querySelector('[data-notification-list]');
+        const empty = menu.querySelector('[data-notification-empty]');
+        const error = menu.querySelector('[data-notification-error]');
         const profileMenu = menu.parentElement?.querySelector('.portal-profile-menu, .site-profile-menu');
 
         if (!(button instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) return;
 
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let closeTimeout = null;
+        let loading = false;
+        let opening = false;
+        let rendered = '';
         const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+
+        const showCount = (value) => {
+            const unread = Math.max(0, Number(value) || 0);
+            count.hidden = unread === 0;
+            count.textContent = unread > 99 ? '99+' : String(unread);
+            button.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Open notifications');
+        };
+
+        const render = (items) => {
+            const fingerprint = JSON.stringify(items.map((item) => [item.id, item.read]));
+            if (fingerprint === rendered) return;
+            const focusedId = list.contains(document.activeElement) ? document.activeElement?.dataset.notificationId : null;
+            rendered = fingerprint;
+            list.replaceChildren();
+            empty.hidden = items.length > 0;
+            for (const item of items) {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'portal-notification-item';
+                row.dataset.notificationId = item.id;
+                if (!item.read) row.classList.add('is-unread');
+                const heading = document.createElement('strong');
+                heading.textContent = item.title;
+                const message = document.createElement('span');
+                message.textContent = item.message;
+                const time = document.createElement('time');
+                time.dateTime = item.created_at || '';
+                time.textContent = item.created_at ? new Intl.DateTimeFormat('en-GB', {
+                    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Yangon',
+                }).format(new Date(item.created_at)) : '';
+                row.append(heading, message, time);
+                list.append(row);
+            }
+            if (focusedId) list.querySelector(`[data-notification-id="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+        };
+
+        const refresh = async () => {
+            if (loading || document.hidden || !menu.isConnected) return;
+            loading = true;
+            try {
+                const response = await fetch(menu.dataset.notificationsUrl, {
+                    credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store',
+                });
+                if (!response.ok) throw new Error('Notifications could not be loaded.');
+                const data = await response.json();
+                showCount(data.unread_count);
+                render(data.notifications || []);
+                error.hidden = true;
+            } catch {
+                if (isOpen()) error.hidden = false;
+            } finally {
+                loading = false;
+            }
+        };
 
         const hidePanel = () => {
             panel.hidden = true;
@@ -59,7 +122,35 @@ export const initializeNotificationMenus = () => {
             window.requestAnimationFrame(() => {
                 if (isOpen()) panel.dataset.state = 'open';
             });
+            refresh();
         };
+
+        list.addEventListener('click', async (event) => {
+            const row = event.target instanceof Element ? event.target.closest('[data-notification-id]') : null;
+            if (!(row instanceof HTMLButtonElement) || opening) return;
+            opening = true;
+            row.disabled = true;
+            try {
+                const readUrl = menu.dataset.notificationsReadUrl.replace('__ID__', encodeURIComponent(row.dataset.notificationId));
+                const response = await fetch(readUrl, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+                });
+                if (!response.ok) throw new Error('Notification could not be opened.');
+                const data = await response.json();
+                showCount(data.unread_count);
+                row.classList.remove('is-unread');
+                const target = new URL(data.url, window.location.origin);
+                if (target.origin !== window.location.origin) throw new Error('Invalid notification destination.');
+                window.location.assign(target.href);
+            } catch {
+                row.disabled = false;
+                error.textContent = 'Notification could not be opened. Please try again.';
+                error.hidden = false;
+            } finally {
+                opening = false;
+            }
+        });
 
         button.addEventListener('click', () => {
             if (isOpen()) {
@@ -89,5 +180,9 @@ export const initializeNotificationMenus = () => {
                 if (profileMenu.open) close(false, true);
             });
         }
+
+        refresh();
+        window.setInterval(refresh, 5_000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     });
 };

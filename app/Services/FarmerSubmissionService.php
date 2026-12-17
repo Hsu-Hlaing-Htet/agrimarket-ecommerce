@@ -8,6 +8,7 @@ use App\Support\MyanmarNrc;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Database\QueryException;
 
 class FarmerSubmissionService
 {
@@ -24,6 +25,9 @@ class FarmerSubmissionService
                 if ($latest && $latest->status !== 'REJECTED') {
                     throw ValidationException::withMessages(['application' => 'Only rejected applications can be resubmitted.']);
                 }
+                $canonicalNrc = MyanmarNrc::canonicalize($data['nrc_number']);
+                $user->nrc = $canonicalNrc;
+                $user->nrc_fingerprint = MyanmarNrc::fingerprint($canonicalNrc);
                 $document = $data['nrc_document']->store('farmer-kyc/'.$user->id, 'local');
                 if (! $document) throw new \RuntimeException('Unable to store verification document.');
                 $paths[] = $document;
@@ -37,7 +41,7 @@ class FarmerSubmissionService
                 $user->farmerProfile()->updateOrCreate([], $farm);
                 $submission = $user->kycSubmissions()->create([
                     'farm_snapshot' => $farm,
-                    'personal_snapshot' => $user->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township', 'date_of_birth']),
+                    'personal_snapshot' => $user->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township', 'state_region', 'date_of_birth']),
                     'nrc_number' => MyanmarNrc::canonicalize($data['nrc_number']),
                     'document_path' => $document, 'farm_photo_path' => $photo, 'status' => 'PENDING',
                 ]);
@@ -47,6 +51,10 @@ class FarmerSubmissionService
             });
         } catch (\Throwable $error) {
             Storage::disk('local')->delete($paths);
+            if ($error instanceof QueryException && (str_contains($error->getMessage(), 'users_nrc_fingerprint_unique')
+                || str_contains($error->getMessage(), 'users.nrc_fingerprint'))) {
+                throw ValidationException::withMessages(['nrc_number' => 'This NRC number is already assigned to an account.']);
+            }
             throw $error;
         }
     }

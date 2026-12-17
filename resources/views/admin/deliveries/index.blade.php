@@ -2,7 +2,7 @@
 @section('content')
 <x-admin.page-heading title="Deliveries" description="Monitor and manage delivery operations." />
 <section class="admin-card" aria-label="Deliveries">
-    <x-admin.data-table :from="$deliveries->firstItem()" :to="$deliveries->lastItem()" :total="$deliveries->total()" :per-page="$deliveries->perPage()" :selectable="false" :page-size-enabled="true" data-admin-deliveries>
+    <x-admin.data-table :paginator="$deliveries" :selectable="false" :page-size-enabled="true" data-admin-deliveries>
         <x-slot:toolbar>
             <form class="admin-table-toolbar" method="GET" action="{{ route('admin.deliveries.index') }}" aria-label="Search and filter deliveries" data-table-filter-form>
                 <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="date" data-table-sort-field>
@@ -11,12 +11,12 @@
                 <div class="admin-table-toolbar__actions">
                     <x-admin.dropdown-select id="admin-delivery-status" name="status" label="Filter by delivery status" :value="$filters['status'] ?? ''" :options="array_merge([['value'=>'','label'=>'All statuses']], array_map(fn ($status) => ['value'=>$status,'label'=>ucwords(strtolower(str_replace('_',' ',$status)))], ['PENDING','ACCEPTED','REJECTED','EXPIRED','PICKED_UP','IN_TRANSIT','DELIVERED','FAILED']))" />
                     <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button type="submit" variant="quiet" title="Refresh deliveries">Refresh</x-button>
                     <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('admin.deliveries.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-admin.table-export :href="route('admin.deliveries.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                 </div>
             </form>
         </x-slot:toolbar>
-        <x-slot:pagination>@if($deliveries->total()) {{ $deliveries->links() }} @endif</x-slot:pagination>
+
         @if($deliveries->isEmpty())
             <div class="admin-table-empty"><x-empty-state :title="$hasFilters ? 'No matching deliveries' : 'No deliveries yet'" :message="$hasFilters ? 'Try changing the search or status filter.' : 'Assignments will appear here after an Admin offers a ready order to a delivery agent.'" /></div>
         @else

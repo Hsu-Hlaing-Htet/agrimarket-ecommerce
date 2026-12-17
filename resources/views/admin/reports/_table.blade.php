@@ -4,8 +4,8 @@
     $resetUrl=route('admin.reports.index',collect($filters)->except(array_merge($resetKeys,['export']))->all());
 @endphp
 <section class="admin-card" data-sales-section="{{ $key }}" data-sales-page="{{ $key }}_page">
-    <div class="admin-card__header"><h2>{{ $table['title'] }}</h2><x-button variant="quiet" :href="route('admin.reports.index',array_merge(collect($filters)->except(['export'])->all(),['tab'=>$tab,'export'=>$key]))" data-sales-export><x-admin.icon name="download" size="16" /> CSV Export</x-button></div>
-    <x-admin.data-table :from="$rows->firstItem()" :to="$rows->lastItem()" :total="$rows->total()" :per-page="$rows->perPage()" :selectable="false" :page-size-enabled="true" data-table-custom-ajax>
+    <div class="admin-card__header"><h2>{{ $table['title'] }}</h2></div>
+    <x-admin.data-table :paginator="$rows" :selectable="false" :page-size-enabled="true" data-table-custom-ajax>
         <x-slot:toolbar>
             <form class="admin-table-toolbar" method="GET" action="{{ route('admin.reports.index') }}" data-table-filter-form data-sales-form="{{ $key }}" data-sales-page="{{ $key }}_page">
                 <input type="hidden" name="tab" value="{{ $tab }}">
@@ -16,16 +16,16 @@
                     @if(isset($table['options']))
                         <x-admin.dropdown-select :id="'report-'.$key.'-status'" :name="$key.'_status'" label="Status" :value="$filters[$key.'_status']??''" :options="array_merge([['value'=>'','label'=>'All statuses']],array_map(fn($status)=>['value'=>$status,'label'=>match($status){'PACKING'=>'Preparing','READY_FOR_PICKUP'=>'Ready',default=>ucwords(strtolower(str_replace('_',' ',$status)))}],$table['options']))" />
                     @endif
-                    @if($key==='payments')<x-admin.dropdown-select id="report-method" name="payments_method" label="Payment method" :value="$filters['payments_method']??''" :options="[['value'=>'','label'=>'All methods'],['value'=>'COD','label'=>'Cash on Delivery'],['value'=>'MOCK_ONLINE','label'=>'Mock Online Payment']]" />@endif
+                    @if($key==='payments')<x-admin.dropdown-select id="report-method" name="payments_method" label="Payment method" :value="$filters['payments_method']??''" :options="[['value'=>'','label'=>'All methods'],['value'=>'COD','label'=>'Cash on Delivery (COD)'],['value'=>'MOCK_ONLINE','label'=>'Online Payment']]" />@endif
                     @if($key==='users')<x-admin.dropdown-select id="report-role" name="users_role" label="Role" :value="$filters['users_role']??''" :options="[['value'=>'','label'=>'All roles'],['value'=>'CUSTOMER','label'=>'Customer'],['value'=>'FARMER','label'=>'Farmer'],['value'=>'DELIVERY_AGENT','label'=>'Delivery Agent']]" />@endif
                     @if($key==='products')<x-admin.dropdown-select id="report-category" name="products_category" label="Category" :value="$filters['products_category']??''" :options="array_merge([['value'=>'','label'=>'All categories']],$categories->map(fn($category)=>['value'=>$category->id,'label'=>$category->name])->all())" />@endif
                     <x-button type="submit" variant="quiet" class="admin-toolbar-icon" aria-label="Apply filters" title="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
                     <x-button :href="$resetUrl" variant="quiet" class="admin-toolbar-icon" aria-label="Reset filters" title="Reset filters" data-sales-link><x-admin.icon name="refresh" size="18" /></x-button>
-                    <x-button type="button" variant="quiet" class="admin-toolbar-icon" aria-label="Refresh" title="Refresh" data-sales-refresh><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-admin.table-export :href="route('admin.reports.index', array_merge(collect($filters)->except(['export', $key.'_page'])->all(), ['tab' => $tab, 'export' => $key]))" />
                 </div>
             </form>
         </x-slot:toolbar>
-        <x-slot:pagination>{{ $rows->links() }}</x-slot:pagination>
+
         @if($rows->isEmpty())<div class="admin-table-empty"><x-empty-state title="No matching records" message="Try another date range or filter." /></div>@else
             <table class="ui-table admin-data-table__table" data-admin-table data-server-sort data-row-number-start="{{ $rows->firstItem() }}">
                 <thead><tr><x-admin.table-heading label="No." column="row-number" :sortable="false" :resizable="false" min-width="64" />@foreach($table['columns'] as $column=>[$label,$type])<x-admin.table-heading :label="$label" :column="$column" :default-sort="$table['sort']===$column?$table['direction']:null" min-width="150" />@endforeach</tr></thead>
@@ -41,7 +41,7 @@
                                     @case('money')@case('number'){{ number_format((int)$row->$column) }}@break
                                     @case('quantity'){{ rtrim(rtrim(number_format((float)$row->$column,2,'.',''),'0'),'.') }} kg @break
                                     @case('date')@if($row->$column)<time datetime="{{ \Carbon\CarbonImmutable::parse($row->$column)->toAtomString() }}">{{ \Carbon\CarbonImmutable::parse($row->$column)->format('d M Y, H:i') }}</time>@else — @endif @break
-                                    @case('method'){{ $row->$column==='COD'?'Cash on Delivery':'Mock Online Payment' }}@break
+                                    @case('method'){{ $row->$column==='COD'?'Cash on Delivery (COD)':'Online Payment' }}@break
                                     @case('role'){{ ucwords(strtolower(str_replace('_',' ',$row->$column))) }}@break
                                     @default {{ $row->$column ?: '—' }}
                                 @endswitch

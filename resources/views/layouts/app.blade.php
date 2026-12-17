@@ -10,8 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $deliveryAgentShell ? '#F5F6F2' : '#F7F6EF' }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
+    <x-site-favicon />
     <title>{{ $title ?? 'AgriMarket' }}</title>
     <x-theme-initializer />
     @vite($deliveryAgentShell
@@ -42,6 +41,7 @@
                                     ? auth()->user()->cartItems()->count()
                                     : 0;
                             @endphp
+                            <x-portal.notification-menu id="customer-notifications-panel" />
                             <a class="site-nav__cart" href="{{ route('customer.cart.index') }}" aria-label="Cart, {{ $cartCount }} items" title="Cart">
                                 <x-admin.icon name="cart" size="20" />
                                 @if($cartCount > 0)<span class="site-nav__cart-count">{{ $cartCount }}</span>@endif
@@ -60,7 +60,7 @@
                                         <a href="{{ route('account.edit') }}"><x-admin.icon name="users" size="18" />Profile</a>
                                         <a href="{{ route('customer.orders.index') }}"><x-admin.icon name="order" size="18" />Orders</a>
                                         <a href="{{ route('customer.feedback.index') }}"><x-admin.icon name="star" size="18" />Customer Feedback</a>
-                                        <span aria-disabled="true" title="Favorites are not available yet"><x-admin.icon name="heart" size="18" />Favorites</span>
+                                        <a href="{{ route('customer.favourites.index') }}"><x-admin.icon name="heart" size="18" />Favorites</a>
                                         <a href="{{ route('customer.cart.index') }}"><x-admin.icon name="cart" size="18" />Cart</a>
                                         <span class="site-profile-menu__divider" role="separator"></span>
                                         <a href="{{ route('faq') }}"><x-admin.icon name="help" size="18" />Help &amp; FAQ</a>
@@ -85,8 +85,7 @@
                             </form>
                         @endunless
                     @else
-                        <a class="site-nav__link" href="{{ route('login') }}">Login</a>
-                        <a class="site-nav__register" href="{{ route('register') }}">Register</a>
+                        <x-button variant="quiet" class="site-nav__login" :href="route('login')">Login</x-button>
                     @endauth
                     <button class="site-header__menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="public-navigation" aria-expanded="false" data-public-menu-toggle><x-admin.icon name="menu" size="22" /></button>
                 </div>
