@@ -1,135 +1,224 @@
 # AgriMarket
 
-AgriMarket is a Myanmar crop marketplace built with Laravel and Blade. Customers shop by farmer; each checkout creates one order, one payment, and one delivery. Public pages use a light theme; account portals also support a dark theme.
+AgriMarket is a Myanmar crop marketplace. Customers buy from individual farmers; each checkout creates one order, one payment, and one delivery. Customers can browse, save favourites, order, and review delivered products. Farmers manage KYC, products, stock, orders, and sales reports. Admins manage marketplace operations. Delivery agents handle assignments and deliveries.
 
-| Role | Available features |
-| --- | --- |
-| Customer | Browse products, save favourites, manage a cart, check out, follow order status, review delivered products, and submit platform feedback. |
-| Farmer | Complete KYC, manage products and stock, process orders, and view sales reports. Selling requires approval. |
-| Admin | Manage users, KYC, categories, orders, delivery assignments, payments, feedback, and reports. |
-| Delivery Agent | Manage availability, respond to assignments, and complete pickup and delivery tasks. |
+The application uses PHP 8.3+, Laravel 13, MySQL 8.0.16+, Blade, Tailwind CSS 4, Vite 8, vanilla JavaScript, Chart.js, and Laravel notifications with AJAX polling. It does not need WebSockets, maps, or GPS.
 
-The stack is PHP 8.3+, Laravel 13, MySQL, Blade, Tailwind CSS 4, Vite 8, vanilla JavaScript, Chart.js, and Laravel notifications. Automatic UI updates use AJAX polling. No WebSockets, Reverb, Docker, or GPS service is needed.
+## Prerequisites
 
-## Requirements
+Install Git, PHP 8.3+ with Laravel's required extensions and `pdo_mysql`, Composer 2, MySQL 8.0.16+, and Node.js 20.19+ or 22.12+ with npm. Node.js 22.12+ is recommended. The combined development command needs PHP CLI PCNTL on macOS/Linux or the standard Windows console handler on native Windows. Use the committed `composer.lock` and `package-lock.json`.
 
-- PHP **8.3+** with Laravel's required extensions and `pdo_mysql` (including `mbstring`, `openssl`, `fileinfo`, `xml`, and `ctype`)
-- Composer 2, Git
-- Node.js **20.19+ or 22.12+** and npm (Node 22.12+ recommended)
-- MySQL **8.0.16+**
+**Windows:** Install the supported versions of Git, PHP, Composer, MySQL, and Node.js. Use PowerShell. The development command now supports native Windows PHP with its console Ctrl+C handler. WSL is also supported if you prefer it.
 
-Use the committed `composer.lock` and `package-lock.json`.
-
-## 1. Install software
-
-**Windows:** Use WSL 2 with Ubuntu. In an elevated PowerShell window, run `wsl --install -d Ubuntu` and restart if prompted. Then follow the Linux steps **inside WSL**. Native Windows PHP cannot run the project's `composer run dev` command because it requires PCNTL.
-
-**macOS:** Install Homebrew, then run `brew install git php composer node mysql` and `brew services start mysql`. Check that the installed versions meet the requirements above.
-
-**Linux / WSL:** Install Git, PHP 8.3+ with `pdo_mysql`, the PHP extensions above and CLI PCNTL, Composer 2, MySQL 8, and a compatible Node.js release. Start MySQL. On Ubuntu 24.04, PHP and MySQL packages can be installed with `sudo apt update && sudo apt install git php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml composer mysql-server`. Install Node.js 22.12+ from a compatible Node.js distribution; the Ubuntu `nodejs` package may be too old.
-
-Confirm installed versions:
+**macOS with Homebrew:**
 
 ```sh
-php -v
-composer --version
-node --version
-npm --version
-mysql --version
-git --version
+brew install git php composer node mysql
 ```
 
-## 2. Clone and install
+```sh
+brew services start mysql
+```
 
-Run in a terminal (Windows users: inside WSL):
+**Linux (Ubuntu 24.04):** Install PHP, Composer, Git, and MySQL. Install a compatible Node.js version separately; the default Ubuntu Node.js package may be too old.
+
+```sh
+sudo apt update
+```
+
+```sh
+sudo apt install git php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml composer mysql-server
+```
+
+```sh
+sudo systemctl start mysql
+```
+
+## 1. Get the project
+
+Run the following commands in order from your chosen terminal:
 
 ```sh
 git clone https://github.com/Hsu-Hlaing-Htet/agrimarket-ecommerce.git
+```
+
+```sh
 cd agrimarket-ecommerce
+```
+
+```sh
 composer install
+```
+
+```sh
 npm ci
+```
+
+Copy the environment template on **macOS, Linux, or WSL**:
+
+```sh
 cp .env.example .env
+```
+
+On **Windows PowerShell**, use:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Generate a local application key:
+
+```sh
 php artisan key:generate
 ```
 
-PowerShell's equivalent of `cp` is `Copy-Item .env.example .env`.
+## 2. Create a local MySQL database
 
-## 3. Set up local MySQL and environment
+Open MySQL:
 
-Open MySQL with `mysql -u root -p`, then run:
+```sh
+mysql -u root -p
+```
+
+On Ubuntu installations that authenticate the MySQL root user through the local socket, use this instead:
+
+```sh
+sudo mysql
+```
+
+Enter the following SQL statements one at a time. Replace the sample password with your own:
 
 ```sql
 CREATE DATABASE agrimarket CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+```sql
 CREATE USER 'agrimarket'@'127.0.0.1' IDENTIFIED BY 'CHOOSE_A_STRONG_LOCAL_PASSWORD';
+```
+
+```sql
 GRANT ALL PRIVILEGES ON agrimarket.* TO 'agrimarket'@'127.0.0.1';
 ```
 
-Replace the example password. In the ignored `.env`, set `APP_ENV=local`, `APP_URL=http://127.0.0.1:8000`, `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=agrimarket`, `DB_USERNAME=agrimarket`, and the matching `DB_PASSWORD`. Keep `MAIL_MAILER=log` for demo data. Never commit `.env` or share `APP_KEY`.
+Edit the ignored `.env` file to set `APP_ENV=local`, `APP_URL=http://127.0.0.1:8000`, `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=agrimarket`, `DB_USERNAME=agrimarket`, and the matching `DB_PASSWORD`. Keep `MAIL_MAILER=log` when using demo data. Do not commit `.env` or share `APP_KEY`.
 
-## 4. Prepare tables and storage
+## 3. Prepare tables and storage
+
+After checking that `.env` points to your **local** database and `MAIL_MAILER=log`, create the tables and seed local accounts:
 
 ```sh
-php artisan migrate
+php artisan migrate --seed
+```
+
+```sh
 php artisan storage:link
 ```
 
-The storage link serves public product images; KYC documents remain in private storage. Do not use `migrate:fresh` on a database containing records you need.
+The storage link serves public product images. KYC files stay private. On Windows, allow symlink creation if the storage-link command reports a permissions error.
 
-### Optional local demo data
+### Re-run local seeders
 
-Use a **separate local database**. Confirm `APP_ENV=local` and `MAIL_MAILER=log`, then run:
+Only use a separate development database with `APP_ENV=local` and `MAIL_MAILER=log`. The seeders reject other environments. To run the seeders again without resetting existing records:
 
 ```sh
 php artisan db:seed
 ```
 
-The seeders refuse to run outside the local environment or without the log mailer. Example fictional accounts generated by the current seeders:
+Some seeded accounts have restricted KYC or account states and cannot log in. Never send real mail to these addresses, copy local data to production, or run seeders in production.
 
-| Role | Local demo email |
-| --- | --- |
-| Admin | `aunghtun1@gmail.com` |
-| Customer | `thantaungsu@gmail.com` |
-| Farmer | `thantaungsu2@gmail.com` |
-| Delivery Agent | `thantaungsu3@gmail.com` |
+## 4. Start locally
 
-The shared **local demo-only** password is `p@ssword`. Keep outgoing mail disabled for these fictional identities. Farmer accounts have different KYC and account states, so some cannot sell. **Never run demo seeders in production.**
-
-## 5. Run locally
+One command starts the Laravel server, Vite, and the default queue worker on Windows, macOS, or Linux. Stop them with Ctrl+C:
 
 ```sh
 composer run dev
 ```
 
-This starts Laravel at `http://127.0.0.1:8000`, Vite, and the default-queue worker. Press Ctrl+C to stop them. The default `.env.example` uses `QUEUE_CONNECTION=sync`, so jobs run immediately; the worker becomes useful if the queue connection is changed to `database`.
+Open `http://127.0.0.1:8000`. The template uses `QUEUE_CONNECTION=sync`, so jobs normally run immediately.
 
-To compile frontend assets without the development server, run `npm run build`. During local development, `composer run dev` handles Vite.
+If the combined command is unavailable, use **two terminals** from the project directory. Terminal 1 starts the backend:
+
+```sh
+php artisan serve
+```
+
+Terminal 2 starts the frontend:
+
+```sh
+npm run dev
+```
+
+If you intentionally configure `QUEUE_CONNECTION=database`, also start the default queue worker in a third terminal:
+
+```sh
+php artisan queue:work --queue=default
+```
+
+To compile assets without a running Vite server:
+
+```sh
+npm run build
+```
+
+## Login Credentials
+
+After running the local seeder, use any of these active accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@agrimarket.com` | `p@ssword` |
+| Customer | `thantaungsu@gmail.com` | `p@ssword` |
+| Farmer | `thantaungsu2@gmail.com` | `p@ssword` |
+| Delivery Agent | `thantaungsu3@gmail.com` | `p@ssword` |
+
+These credentials are for local development only.
 
 ## Production deployment
 
-Use a separate production database containing **real data only**. Point an HTTPS web server at `public/`; do not run `composer run dev` in production. Set `APP_ENV=production`, `APP_DEBUG=false`, a stable backed-up `APP_KEY`, an HTTPS `APP_URL`, production MySQL credentials, and a suitable mail transport in private environment configuration. Never copy the local database or `.env` to production. Ensure `storage/` and `bootstrap/cache/` are writable and private uploads are not served publicly.
+Use a separate production MySQL database containing real records only. Serve `public/` over HTTPS. Keep production environment settings and the stable `APP_KEY` private. Set `APP_ENV=production`, `APP_DEBUG=false`, an HTTPS `APP_URL`, production database credentials, and a suitable mail transport. Make `storage/` and `bootstrap/cache/` writable, while keeping private uploads inaccessible from the web.
 
-Before changing production schema, make and verify a restorable database backup. Back up private uploads and the application key too. Obtain owner approval for deployment and migration execution. Then run from the deployed release:
+Before deployment, make and verify a restorable database backup; back up private uploads and the application key too. For example, using a protected MySQL client configuration, replace the database name and paths before running:
+
+```sh
+mysqldump --defaults-extra-file=/secure/path/mysql-client.cnf --single-transaction --routines --triggers agrimarket > /secure/backups/agrimarket.sql
+```
+
+Obtain owner approval before deployment or migration execution. From the deployed release directory, run each command in order:
 
 ```sh
 composer install --no-dev --prefer-dist --optimize-autoloader
+```
+
+```sh
 npm ci
+```
+
+```sh
 npm run build
+```
+
+```sh
 php artisan migrate --force
+```
+
+```sh
 php artisan storage:link
+```
+
+```sh
 php artisan optimize
 ```
 
-Keep `QUEUE_CONNECTION=sync` unless an asynchronous queue is intentionally configured. If using Laravel's `database` queue, run `php artisan queue:work --queue=default` under a process supervisor and restart it after deployment with `php artisan queue:restart`. Do not run `db:seed` in production.
+Do not use the development command or seed demo records in production. If an asynchronous database queue is configured, run the same default queue-worker command above under a process supervisor.
 
 ## Common problems
 
-| Problem | Check |
+| Problem | What to check |
 | --- | --- |
-| `composer run dev` rejects Windows or PCNTL | Run inside WSL, macOS, or Linux with PHP CLI PCNTL enabled. |
-| MySQL connection error | Start MySQL; confirm the host, port, database, user, and password in `.env`. |
-| Missing application key | Run `php artisan key:generate` locally. Do **not** regenerate an existing production key. |
-| Missing tables | Confirm the database target, then run `php artisan migrate` (production: approved `--force` deployment only). |
-| Images do not load | Run `php artisan storage:link` and check writable `storage/` permissions. |
-| Vite manifest missing | Run `npm ci` followed by `npm run build`, or use `composer run dev` locally. |
+| MySQL connection failed | Start MySQL and check the host, port, database, user, and password in `.env`. |
+| Missing application key | Generate a key locally. Never regenerate an existing production key. |
+| Tables missing | Check the database target before running migrations. Never reset a database containing records you need. |
+| Product images missing | Check the storage link and writable `storage/` directory. |
+| Vite manifest missing | Install npm packages, then build assets or start Vite. |
 | Demo seeding refused | Check `APP_ENV=local` and `MAIL_MAILER=log`; never disable the production guard. |
-| Development port already in use | Stop the other local server or Vite process before running `composer run dev` again. |
+| Development port already used | Stop the other Laravel or Vite process before restarting the combined command. |

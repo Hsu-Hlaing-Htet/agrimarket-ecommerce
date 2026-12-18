@@ -61,7 +61,7 @@ class FarmerSeeder extends Seeder
                                 $farm = $submittedFarm;
                                 return DemoKycDocument::withUpload($farmer, $revision, function ($document) use ($farmer, $farm) {
                                     $data = ['farm' => $farm, 'nrc_number' => $farmer->nrc, 'nrc_document' => $document];
-                                    Validator::make($data, FarmerRegistration::rules($farm['state_region']))->validate();
+                                    Validator::make($data, FarmerRegistration::rules($farm['state_region'], $farmer->id))->validate();
 
                                     return app(FarmerSubmissionService::class)->submit($farmer, $data);
                                 });

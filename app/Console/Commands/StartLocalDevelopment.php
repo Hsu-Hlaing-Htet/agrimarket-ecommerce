@@ -13,8 +13,12 @@ class StartLocalDevelopment extends Command
 
     public function handle(): int
     {
-        if (PHP_OS_FAMILY === 'Windows' || ! function_exists('pcntl_async_signals') || ! function_exists('pcntl_signal')) {
-            $this->error('Run composer dev with PHP CLI PCNTL enabled on macOS, Linux, or WSL.');
+        $windows = PHP_OS_FAMILY === 'Windows';
+        $supportsSignals = $windows
+            ? function_exists('sapi_windows_set_ctrl_handler')
+            : function_exists('pcntl_async_signals') && function_exists('pcntl_signal');
+        if (! $supportsSignals) {
+            $this->error('The PHP CLI needs Windows console control handling or PCNTL to stop development services safely.');
             return self::FAILURE;
         }
 
@@ -38,14 +42,24 @@ class StartLocalDevelopment extends Command
         $processes = [];
         $stopping = false;
         $shutdownSignal = null;
-        $wasAsync = pcntl_async_signals(true);
+        $wasAsync = $windows ? null : pcntl_async_signals(true);
         $handlers = [];
-        foreach ([SIGINT, SIGTERM, SIGHUP] as $signal) {
-            $handlers[$signal] = pcntl_signal_get_handler($signal);
-            pcntl_signal($signal, static function (int $received) use (&$stopping, &$shutdownSignal): void {
+        $windowsHandler = null;
+        if ($windows) {
+            $windowsHandler = static function (int $event) use (&$stopping, &$shutdownSignal): bool {
                 $stopping = true;
-                $shutdownSignal = $received;
-            });
+                $shutdownSignal = $event;
+                return true;
+            };
+            sapi_windows_set_ctrl_handler($windowsHandler);
+        } else {
+            foreach ([SIGINT, SIGTERM, SIGHUP] as $signal) {
+                $handlers[$signal] = pcntl_signal_get_handler($signal);
+                pcntl_signal($signal, static function (int $received) use (&$stopping, &$shutdownSignal): void {
+                    $stopping = true;
+                    $shutdownSignal = $received;
+                });
+            }
         }
 
         try {
@@ -53,6 +67,7 @@ class StartLocalDevelopment extends Command
                 if ($stopping) return self::SUCCESS;
 
                 $process = new Process($command, base_path(), timeout: null);
+                if ($windows) $process->setOptions(['create_process_group' => true]);
                 $processes[$name] = $process;
                 $process->start(static function (string $type, string $output) use ($name): void {
                     fwrite($type === Process::ERR ? STDERR : STDOUT, "[{$name}] ".$output);
@@ -75,18 +90,31 @@ class StartLocalDevelopment extends Command
         } finally {
             try {
                 if ($shutdownSignal !== null) $this->line("Stopping development services after signal {$shutdownSignal}...");
-                $this->stopServices($processes);
+                $this->stopServices($processes, $windows);
             } finally {
-                foreach ($handlers as $signal => $handler) pcntl_signal($signal, $handler);
-                pcntl_async_signals($wasAsync);
+                if ($windows) {
+                    sapi_windows_set_ctrl_handler($windowsHandler, false);
+                } else {
+                    foreach ($handlers as $signal => $handler) pcntl_signal($signal, $handler);
+                    pcntl_async_signals($wasAsync);
+                }
                 fclose($lock);
             }
         }
     }
 
     /** @param array<string, Process> $processes */
-    private function stopServices(array $processes): void
+    private function stopServices(array $processes, bool $windows): void
     {
+        if ($windows) {
+            foreach ($processes as $name => $process) {
+                if (! $process->isRunning()) continue;
+                $process->stop(5);
+                if ($process->isRunning()) $this->warn("{$name} did not stop cleanly.");
+            }
+            return;
+        }
+
         foreach ($processes as $process) {
             if (! $process->isRunning()) continue;
             try {

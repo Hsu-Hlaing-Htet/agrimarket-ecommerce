@@ -10,6 +10,7 @@ use RuntimeException;
 
 final class DemoAccounts
 {
+    private const PRIMARY_ADMIN_EMAIL = 'admin@agrimarket.com';
     private static ?string $passwordHash = null;
     private static ?array $emails = null;
     private const NAMES = ['Aung', 'Thant', 'Htet', 'Kyaw', 'Nyein', 'Su', 'Thiri', 'May', 'Wai', 'Min', 'Hla', 'Zin', 'Nandar', 'Phyo', 'Thet'];
@@ -30,6 +31,9 @@ final class DemoAccounts
 
     public static function email(string $role, int $number): string
     {
+        if ($role === User::ROLE_ADMIN && $number === 1) {
+            return self::PRIMARY_ADMIN_EMAIL;
+        }
         if ($role !== User::ROLE_ADMIN) {
             self::$emails ??= self::buildEmails();
             return self::$emails[$role.':'.$number] ?? throw new RuntimeException('Unknown demo account number.');
@@ -83,9 +87,35 @@ final class DemoAccounts
     {
         self::guard();
         $email = self::email($role, $number);
+        if ($role === User::ROLE_ADMIN && $number === 1) {
+            $admin = User::where('email', $email)->first();
+            if ($admin) {
+                if ($admin->role !== User::ROLE_ADMIN) {
+                    throw new RuntimeException('The primary admin email belongs to another role. No account was overwritten.');
+                }
+                $changes = [];
+                if ($admin->account_status !== User::STATUS_ACTIVE) $changes['account_status'] = User::STATUS_ACTIVE;
+                if (! Hash::check('p@ssword', $admin->password)) $changes['password'] = self::password();
+                if ($changes) {
+                    DB::table('users')->where('id', $admin->id)->update($changes);
+                    $admin->forceFill($changes);
+                }
+
+                return $admin;
+            }
+        }
         $existing = self::find($role, $number);
         if ($existing) {
-            if ($role !== User::ROLE_ADMIN) {
+            if ($role === User::ROLE_ADMIN && $number === 1) {
+                $changes = [];
+                if ($existing->email !== $email) $changes['email'] = $email;
+                if ($existing->account_status !== User::STATUS_ACTIVE) $changes['account_status'] = User::STATUS_ACTIVE;
+                if (! Hash::check('p@ssword', $existing->password)) $changes['password'] = self::password();
+                if ($changes) {
+                    DB::table('users')->where('id', $existing->id)->update($changes);
+                    $existing->forceFill($changes);
+                }
+            } elseif ($role !== User::ROLE_ADMIN) {
                 if (User::where('email', $email)->where('id', '!=', $existing->id)->exists()) {
                     throw new RuntimeException('A demo email is already in use. No account was overwritten.');
                 }
@@ -110,7 +140,7 @@ final class DemoAccounts
         }
 
         return User::factory()->demo($role, $number)->create(array_merge($overrides, [
-            'p@ssword' => self::password(),
+            'password' => self::password(),
         ]));
     }
 }

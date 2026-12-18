@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
         }
 
         DemoAccounts::guard();
-        DemoAccounts::password();
 
         $this->call([
             AdminSeeder::class,
