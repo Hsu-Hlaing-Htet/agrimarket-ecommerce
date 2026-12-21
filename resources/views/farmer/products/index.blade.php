@@ -1,30 +1,30 @@
 @extends('layouts.admin', ['pageTitle' => 'Products', 'breadcrumbs' => ['Farmer', 'Products'], 'sidebarPortal' => \App\Http\Controllers\PortalController::dataFor(auth()->user()), 'portalContext' => 'Farmer Portal', 'portalIsAdmin' => false])
 
 @section('content')
-    <x-admin.page-heading title="Products">
+    <x-admin.page-heading title="{{ __('Products') }}">
         @if (auth()->user()->canSell())
-            <x-button :href="route('farmer.products.create')">Add Product</x-button>
+            <x-button :href="route('farmer.products.create')">{{ __('Add Product') }}</x-button>
         @endif
     </x-admin.page-heading>
 
     <section class="admin-card">
         <x-admin.data-table :paginator="$products" :selectable="false">
             <x-slot:toolbar>
-                <form class="admin-table-toolbar" method="GET" action="{{ route('farmer.products.index') }}" aria-label="Search and filter products" data-table-filter-form>
+                <form class="admin-table-toolbar" method="GET" action="{{ route('farmer.products.index') }}" aria-label="{{ __('Search and filter products') }}" data-table-filter-form>
                     <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'updated' }}" data-default-value="updated" data-table-sort-field>
                     <input type="hidden" name="direction" value="{{ $filters['direction'] ?? 'desc' }}" data-default-value="desc" data-table-direction-field>
                     <div class="admin-table-toolbar__search">
-                        <label class="sr-only" for="product-search">Search products</label>
+                        <label class="sr-only" for="product-search">{{ __('Search products') }}</label>
                         <div class="admin-search-field">
                             <x-admin.icon name="search" size="18" />
-                            <input id="product-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search products" maxlength="120" data-table-search>
+                            <input id="product-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search products') }}" maxlength="120" data-table-search>
                         </div>
                     </div>
                     <div class="admin-table-toolbar__actions">
                         <x-admin.dropdown-select id="product-category" name="category" label="Filter by category" :value="$filters['category'] ?? ''" :options="array_merge([['value' => '', 'label' => 'All categories']], $categories->map(fn ($category) => ['value' => $category->id, 'label' => $category->name])->all())" />
                         <x-admin.dropdown-select id="product-status" name="status" label="Filter by status" :value="$filters['status'] ?? ''" :options="[['value' => '', 'label' => 'All statuses'], ['value' => 'ACTIVE', 'label' => 'Active'], ['value' => 'INACTIVE', 'label' => 'Inactive']]" />
-                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                        <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('farmer.products.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                        <x-button variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" :href="route('farmer.products.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
                         <x-admin.table-export :href="route('farmer.products.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                     </div>
                 </form>

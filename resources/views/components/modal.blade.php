@@ -12,12 +12,12 @@
 >
     <header class="ui-modal__header">
         <div class="ui-modal__heading">
-            <h2 id="{{ $id }}-title">{{ $title }}</h2>
+            <h2 id="{{ $id }}-title">{{ __($title) }}</h2>
             @if ($description)
-                <p id="{{ $id }}-description">{{ $description }}</p>
+                <p id="{{ $id }}-description">{{ __($description) }}</p>
             @endif
         </div>
-        <button type="button" class="ui-modal__close" data-dialog-close aria-label="Close dialog">
+        <button type="button" class="ui-modal__close" data-dialog-close aria-label="{{ __('Close dialog') }}">
             <x-admin.icon name="plus" size="18" />
         </button>
     </header>

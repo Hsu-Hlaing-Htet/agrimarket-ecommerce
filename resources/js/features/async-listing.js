@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { restoreAuthentication } from './async-auth.js';
 import { initializeAdminDropdowns } from '../admin/dropdown-select.js';
 
@@ -29,14 +30,14 @@ const load = async (root, url, history = 'push', force = false) => {
             return;
         }
         if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
-            throw new Error('Results could not be loaded. Please try again.');
+            throw new Error(t('Results could not be loaded. Please try again.'));
         }
 
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         const incoming = page.querySelector('[data-ajax-listing]');
         const currentParts = [...root.querySelectorAll('[data-ajax-part]')];
         if (!incoming || !currentParts.every(part => incoming.querySelector(`[data-ajax-part="${part.dataset.ajaxPart}"]`))) {
-            throw new Error('Results could not be loaded. Please try again.');
+            throw new Error(t('Results could not be loaded. Please try again.'));
         }
         if (requests.get(root)?.controller !== controller) return;
 

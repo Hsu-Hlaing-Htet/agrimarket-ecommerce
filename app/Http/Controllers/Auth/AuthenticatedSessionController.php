@@ -34,8 +34,11 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(route('home'));
         }
 
+        if ($request->user()->hasRole(User::ROLE_FARMER)) {
+            return redirect()->intended(route('portal.farmer'));
+        }
+
         return redirect()->route(match ($request->user()->role) {
-            User::ROLE_FARMER => 'portal.farmer',
             User::ROLE_ADMIN => 'portal.admin',
             User::ROLE_DELIVERY_AGENT => 'delivery-agent.assignments.index',
         });
@@ -43,10 +46,12 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(): RedirectResponse
     {
+        $locale = request()->session()->get('locale', 'en');
         Auth::logout();
 
         request()->session()->invalidate();
         request()->session()->regenerateToken();
+        request()->session()->put('locale', in_array($locale, ['en', 'my'], true) ? $locale : 'en');
 
         return redirect()->route('home')->with('status', 'signed-out');
     }

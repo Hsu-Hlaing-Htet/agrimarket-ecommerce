@@ -10,7 +10,7 @@
 @endphp
 <div class="admin-user-detail-page">
 <x-back-button :href="route('admin.farmers.index', $list)" data-farmer-link />
-<x-admin.page-heading title="Farmer Details">
+<x-admin.page-heading title="{{ __('Farmer Details') }}">
     @foreach ($actions as $action => $label)
         @if (in_array($action, ['ban', 'unban'], true))
         <x-button type="button" variant="quiet" :data-dialog-open="'farmer-'.$action">
@@ -23,29 +23,29 @@
 <article class="admin-card admin-user-detail-card">
     <header class="admin-profile-heading">
         <x-portal.avatar :user="$farmer" />
-        <div><h2>{{ $farmer->full_name }}</h2><p>Farmer ID: {{ $farmer->id }}</p><div class="admin-profile-heading__meta"><x-admin.status-badge :status="$farmer->account_status" /> @if ($submission)<x-admin.status-badge :status="$submission->status" />@else <span>No application submitted</span>@endif</div></div>
+        <div><h2>{{ $farmer->full_name }}</h2><p>Farmer ID: {{ $farmer->id }}</p><div class="admin-profile-heading__meta"><x-admin.status-badge :status="$farmer->account_status" /> @if ($submission)<x-admin.status-badge :status="$submission->status" />@else <span>{{ __('No application submitted') }}</span>@endif</div></div>
     </header>
-    <section class="admin-user-section"><h2>Personal Information</h2><dl class="admin-user-details">
+    <section class="admin-user-section"><h2>{{ __('Personal Information') }}</h2><dl class="admin-user-details">
         @foreach (['first_name' => 'First Name', 'last_name' => 'Last Name', 'gender' => 'Gender', 'email' => 'Email', 'phone' => 'Phone Number', 'township' => 'Township'] as $field => $label)
             <div><dt>{{ $label }}</dt><dd>{{ $farmer->$field ?: '—' }}</dd></div>
         @endforeach
-        <div><dt>Date of Birth</dt><dd>{{ $farmer->date_of_birth?->format('d/m/y') ?? '—' }}</dd></div>
-        <div><dt>NRC</dt><dd>{{ $submission?->nrc_number ?? $farmer->nrc ?? '—' }}</dd></div>
-        <div class="admin-user-details__wide"><dt>Registered / Pickup Address</dt><dd>{{ $farmer->address ?: '—' }}</dd></div>
+        <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $farmer->date_of_birth?->format('d/m/y') ?? '—' }}</dd></div>
+        <div><dt>{{ __('NRC') }}</dt><dd>{{ $submission?->nrc_number ?? $farmer->nrc ?? '—' }}</dd></div>
+        <div class="admin-user-details__wide"><dt>{{ __('Registered / Pickup Address') }}</dt><dd>{{ $farmer->address ?: '—' }}</dd></div>
     </dl></section>
-    <section class="admin-user-section"><h2>Farm Information</h2><dl class="admin-user-details">
+    <section class="admin-user-section"><h2>{{ __('Farm Information') }}</h2><dl class="admin-user-details">
         @foreach (['farm_name' => 'Farm Name', 'farm_size_acres' => 'Farm Size (acres)', 'farm_type' => 'Farm Type', 'ownership_type' => 'Ownership Type'] as $field => $label)
             <div><dt>{{ $label }}</dt><dd>{{ $farm[$field] ?? '—' }}</dd></div>
         @endforeach
-        <div><dt>Main Agricultural Products</dt><dd>{{ implode(', ', $farm['main_products'] ?? []) ?: '—' }}</dd></div>
-        <div class="admin-user-details__wide"><dt>Farm Description</dt><dd>{{ $farm['description'] ?? '—' }}</dd></div>
+        <div><dt>{{ __('Main Agricultural Products') }}</dt><dd>{{ implode(', ', $farm['main_products'] ?? []) ?: '—' }}</dd></div>
+        <div class="admin-user-details__wide"><dt>{{ __('Farm Description') }}</dt><dd>{{ $farm['description'] ?? '—' }}</dd></div>
     </dl></section>
-    <section class="admin-user-section"><h2>KYC Documents</h2>
+    <section class="admin-user-section"><h2>{{ __('KYC Documents') }}</h2>
         <div class="farmer-kyc-documents">
             @foreach (['NRC Front' => 1, 'NRC Back' => 2] as $label => $page)
                 @if ($nrcAvailable && ($page === 1 || $nrcPageCount >= 2))
                     @php $url = route('admin.farmers.document', [$farmer, $submission, 'nrc']); @endphp
-                    <button type="button" class="farmer-kyc-document" data-dialog-open="farmer-kyc-preview" data-kyc-preview-url="{{ $url }}" data-kyc-preview-type="pdf" data-kyc-preview-page="{{ $page }}" data-kyc-preview-title="{{ $label }}" aria-label="Preview {{ $label }}">
+                    <button type="button" class="farmer-kyc-document" data-dialog-open="farmer-kyc-preview" data-kyc-preview-url="{{ $url }}" data-kyc-preview-type="pdf" data-kyc-preview-page="{{ $page }}" data-kyc-preview-title="{{ $label }}" aria-label="{{ __('Preview :document', ['document' => __($label)]) }}">
                         <span class="farmer-kyc-document__media"><iframe src="{{ $url }}#page={{ $page }}&toolbar=0&navpanes=0" title="{{ $label }} preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></span>
                         <span class="farmer-kyc-document__label">{{ $label }} <x-admin.icon name="search" size="16" /></span>
                         <span class="farmer-kyc-document__hint">NRC PDF · Page {{ $page }}</span>
@@ -56,28 +56,28 @@
             @endforeach
             @if ($photoAvailable)
                 @php $photoUrl = route('admin.farmers.document', [$farmer, $submission, 'photo']); @endphp
-                <button type="button" class="farmer-kyc-document" data-dialog-open="farmer-kyc-preview" data-kyc-preview-url="{{ $photoUrl }}" data-kyc-preview-type="image" data-kyc-preview-title="Farm Photo" aria-label="Preview Farm Photo">
-                    <span class="farmer-kyc-document__media"><img src="{{ $photoUrl }}" alt="Submitted farm photo" loading="lazy"></span>
-                    <span class="farmer-kyc-document__label">Farm Photo <x-admin.icon name="search" size="16" /></span>
-                    <span class="farmer-kyc-document__hint">Uploaded image</span>
+                <button type="button" class="farmer-kyc-document" data-dialog-open="farmer-kyc-preview" data-kyc-preview-url="{{ $photoUrl }}" data-kyc-preview-type="image" data-kyc-preview-title="{{ __('Farm Photo') }}" aria-label="{{ __('Preview Farm Photo') }}">
+                    <span class="farmer-kyc-document__media"><img src="{{ $photoUrl }}" alt="{{ __('Submitted farm photo') }}" loading="lazy"></span>
+                    <span class="farmer-kyc-document__label">{{ __('Farm Photo') }} <x-admin.icon name="search" size="16" /></span>
+                    <span class="farmer-kyc-document__hint">{{ __('Uploaded image') }}</span>
                 </button>
             @else
-                <div class="farmer-kyc-document farmer-kyc-document--missing"><span class="farmer-kyc-document__media"><x-admin.icon name="product" size="32" /></span><span class="farmer-kyc-document__label">Farm Photo</span><span class="farmer-kyc-document__hint">{{ $submission?->farm_photo_path ? 'Document unavailable' : 'Not uploaded' }}</span></div>
+                <div class="farmer-kyc-document farmer-kyc-document--missing"><span class="farmer-kyc-document__media"><x-admin.icon name="product" size="32" /></span><span class="farmer-kyc-document__label">{{ __('Farm Photo') }}</span><span class="farmer-kyc-document__hint">{{ $submission?->farm_photo_path ? 'Document unavailable' : 'Not uploaded' }}</span></div>
             @endif
         </div>
     </section>
-    <section class="admin-user-section"><h2>Registration Information</h2><dl class="admin-user-details">
-        <div><dt>Registration Date</dt><dd>{{ $farmer->created_at->format('d/m/y H:i') }}</dd></div>
-        <div><dt>Verification Status</dt><dd>{{ $submission?->status ?? 'Not submitted' }}</dd></div>
-        <div><dt>Reviewed Date</dt><dd>{{ $submission?->reviewed_at?->format('d/m/y H:i') ?? '—' }}</dd></div>
-        <div><dt>Reviewed By</dt><dd>{{ $submission?->reviewer?->full_name ?? '—' }}</dd></div>
-        <div><dt>Email Verification</dt><dd>{{ $farmer->email_verified_at ? 'Verified' : 'Not verified' }}</dd></div>
-        <div><dt>Selling Eligibility</dt><dd>{{ $farmer->canSell() ? 'Eligible' : 'Not eligible' }}</dd></div>
-        <div><dt>Updated At</dt><dd>{{ $farmer->updated_at->format('d/m/y H:i') }}</dd></div>
-        <div class="admin-user-details__wide"><dt>Rejection Reason</dt><dd>{{ $submission?->rejection_reason ?: '—' }}</dd></div>
+    <section class="admin-user-section"><h2>{{ __('Registration Information') }}</h2><dl class="admin-user-details">
+        <div><dt>{{ __('Registration Date') }}</dt><dd>{{ $farmer->created_at->format('d/m/y H:i') }}</dd></div>
+        <div><dt>{{ __('Verification Status') }}</dt><dd>{{ $submission?->status ?? 'Not submitted' }}</dd></div>
+        <div><dt>{{ __('Reviewed Date') }}</dt><dd>{{ $submission?->reviewed_at?->format('d/m/y H:i') ?? '—' }}</dd></div>
+        <div><dt>{{ __('Reviewed By') }}</dt><dd>{{ $submission?->reviewer?->full_name ?? '—' }}</dd></div>
+        <div><dt>{{ __('Email Verification') }}</dt><dd>{{ $farmer->email_verified_at ? 'Verified' : 'Not verified' }}</dd></div>
+        <div><dt>{{ __('Selling Eligibility') }}</dt><dd>{{ $farmer->canSell() ? 'Eligible' : 'Not eligible' }}</dd></div>
+        <div><dt>{{ __('Updated At') }}</dt><dd>{{ $farmer->updated_at->format('d/m/y H:i') }}</dd></div>
+        <div class="admin-user-details__wide"><dt>{{ __('Rejection Reason') }}</dt><dd>{{ $submission?->rejection_reason ?: '—' }}</dd></div>
     </dl></section>
     @if ($farmer->farmerAccountActions->isNotEmpty())
-    <section class="admin-user-section"><h2>Account History</h2>
+    <section class="admin-user-section"><h2>{{ __('Account History') }}</h2>
         <ol class="farmer-account-history">
         @foreach ($farmer->farmerAccountActions->sortByDesc('id') as $history)
             <li class="farmer-account-history__item">
@@ -93,25 +93,25 @@
     </section>
     @endif
     @if ($submission?->status === 'PENDING')
-        <div class="farmer-registration-actions" aria-label="Registration decisions">
-            <x-button type="button" variant="quiet" class="farmer-registration-actions__reject" data-dialog-open="farmer-reject">Reject</x-button>
-            <x-button type="button" variant="quiet" class="farmer-registration-actions__accept" data-dialog-open="farmer-approve">Accept</x-button>
+        <div class="farmer-registration-actions" aria-label="{{ __('Registration decisions') }}">
+            <x-button type="button" variant="quiet" class="farmer-registration-actions__reject" data-dialog-open="farmer-reject">{{ __('Reject') }}</x-button>
+            <x-button type="button" variant="quiet" class="farmer-registration-actions__accept" data-dialog-open="farmer-approve">{{ __('Accept') }}</x-button>
         </div>
     @endif
 </article>
 </div>
-<x-modal id="farmer-kyc-preview" title="Document Preview" size="kyc-preview">
-    <div class="farmer-kyc-preview__toolbar"><span>Zoom</span><button type="button" data-kyc-zoom="out" aria-label="Zoom out">−</button><output data-kyc-zoom-value>100%</output><button type="button" data-kyc-zoom="in" aria-label="Zoom in">+</button><a data-kyc-open-original href="#" target="_blank" rel="noopener noreferrer">Open original</a></div>
-    <div class="farmer-kyc-preview__viewport"><iframe title="Full-size NRC page" data-kyc-full-pdf hidden></iframe><img alt="Full-size farm photo" data-kyc-full-image hidden></div>
+<x-modal id="farmer-kyc-preview" title="{{ __('Document Preview') }}" size="kyc-preview">
+    <div class="farmer-kyc-preview__toolbar"><span>{{ __('Zoom') }}</span><button type="button" data-kyc-zoom="out" aria-label="{{ __('Zoom out') }}">−</button><output data-kyc-zoom-value>100%</output><button type="button" data-kyc-zoom="in" aria-label="{{ __('Zoom in') }}">+</button><a data-kyc-open-original href="#" target="_blank" rel="noopener noreferrer">{{ __('Open original') }}</a></div>
+    <div class="farmer-kyc-preview__viewport"><iframe title="{{ __('Full-size NRC page') }}" data-kyc-full-pdf hidden></iframe><img alt="{{ __('Full-size farm photo') }}" data-kyc-full-image hidden></div>
 </x-modal>
 @foreach ($actions as $action => $label)
 <x-modal :id="'farmer-'.$action" :title="$label" :description="$action === 'unban' ? 'Restore account access? Selling still requires approved KYC and selling permission.' : 'Confirm this action for '.$farmer->full_name.'.'">
     <form method="POST" action="{{ route('admin.farmers.update', $farmer) }}" class="form-stack" data-farmer-action>
         @csrf @method('PATCH')
         <input type="hidden" name="action" value="{{ $action }}"><input type="hidden" name="submission_id" value="{{ $submission?->id }}"><input type="hidden" name="expected_status" value="{{ $farmer->account_status }}">
-        @if (in_array($action, ['reject', 'ban']))<div class="form-field"><label for="reason-{{ $action }}">Reason *</label><textarea id="reason-{{ $action }}" name="reason" required maxlength="2000"></textarea></div>@endif
+        @if (in_array($action, ['reject', 'ban']))<div class="form-field"><label for="reason-{{ $action }}">{{ __('Reason *') }}</label><textarea id="reason-{{ $action }}" name="reason" required maxlength="2000"></textarea></div>@endif
         <p role="alert" data-farmer-error hidden></p>
-        <div class="farmer-actions"><x-button type="submit">{{ match ($action) { 'approve' => 'Accept', 'reject' => 'Reject', default => $label } }}</x-button><x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button></div>
+        <div class="farmer-actions"><x-button type="submit">{{ match ($action) { 'approve' => 'Accept', 'reject' => 'Reject', default => $label } }}</x-button><x-button type="button" variant="quiet" data-dialog-close>{{ __('Cancel') }}</x-button></div>
     </form>
 </x-modal>
 @endforeach

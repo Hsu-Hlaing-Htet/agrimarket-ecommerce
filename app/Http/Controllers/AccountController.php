@@ -10,6 +10,11 @@ use App\Models\KycSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Support\EmailUniqueness;
+use App\Support\EmailVerificationDelivery;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class AccountController extends Controller
 {
@@ -40,21 +45,42 @@ class AccountController extends Controller
         $emailChanged = $user->email !== $data['email'];
         $passwordChanged = ! empty($data['password']);
 
-        DB::transaction(function () use ($user, $data, $emailChanged, $passwordChanged): void {
-            $user->fill(collect($data)->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township', 'state_region'])->all());
-            if ($emailChanged) $user->email_verified_at = null;
-            if ($passwordChanged) {
-                $user->password = $data['password'];
-                $user->revokeAccess();
+        try {
+            DB::transaction(function () use ($user, $data, $emailChanged, $passwordChanged): void {
+                $user->fill(collect($data)->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township', 'state_region'])->all());
+                if ($emailChanged) $user->email_verified_at = null;
+                if ($passwordChanged) {
+                    $user->password = $data['password'];
+                    $user->revokeAccess();
+                }
+                $user->save();
+            });
+        } catch (QueryException $exception) {
+            if (EmailUniqueness::isConflict($exception)) {
+                throw ValidationException::withMessages(['email' => EmailUniqueness::MESSAGE]);
             }
-            $user->save();
-        });
+
+            throw $exception;
+        }
 
         if ($passwordChanged) {
             $request->session()->put('access_generation', $user->accessGeneration());
         }
 
         if ($emailChanged) {
+            if ($user->hasRole('CUSTOMER') || $user->hasRole('FARMER')) {
+                try {
+                    EmailVerificationDelivery::send($user);
+                } catch (TransportExceptionInterface $error) {
+                    report($error);
+
+                    return redirect()->route('verification.notice')
+                        ->with('warning', 'Your new email was saved, but the verification email could not be sent. Please request another link.');
+                }
+
+                return redirect()->route('verification.notice')->with('status', 'email-changed');
+            }
+
             $user->sendEmailVerificationNotification();
 
             return redirect()->route('account.show')->with('status', 'email-changed');

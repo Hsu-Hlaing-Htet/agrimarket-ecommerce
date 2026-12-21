@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 let nextErrorId = 0;
 
 const field = control => control.closest('.form-field') ?? control.parentElement;
@@ -15,10 +17,17 @@ const removeDescription = (control, id) => {
 };
 
 const invalidMessage = (control) => {
-    const label = field(control)?.querySelector('label, legend')?.textContent?.replace(/\*/g, '').trim() || 'This field';
-    return control.validity.valueMissing ? `${label} is required.`
-        : control.validity.typeMismatch && control.type === 'email' ? 'Enter a valid email address.'
-            : control.validationMessage;
+    const label = field(control)?.querySelector('label, legend')?.textContent?.replace(/\*/g, '').trim() || t('This field');
+    if (control.validity.valueMissing) return t(':attribute is required.', { attribute: label });
+    if (control.validity.typeMismatch && control.type === 'email') return t('Enter a valid email address.');
+    if (control.validity.tooShort) return t(':attribute must be at least :count characters.', { attribute: label, count: control.minLength });
+    if (control.validity.tooLong) return t(':attribute must be no more than :count characters.', { attribute: label, count: control.maxLength });
+    if (control.validity.rangeUnderflow) return t(':attribute must be at least :value.', { attribute: label, value: control.min });
+    if (control.validity.rangeOverflow) return t(':attribute must be no more than :value.', { attribute: label, value: control.max });
+    if (control.validity.patternMismatch || control.validity.stepMismatch || control.validity.badInput || control.validity.typeMismatch) {
+        return t('Enter a valid value for :attribute.', { attribute: label });
+    }
+    return t('Enter a valid value for :attribute.', { attribute: label });
 };
 
 export const clearInlineError = control => {
@@ -71,8 +80,8 @@ export const validateControl = (control, { changed = false } = {}) => {
     if (!changed && field(control)?.querySelector('[data-server-field-error]') && control.getAttribute('aria-invalid') === 'true') return false;
     if (control.required && ['text', 'tel', 'email', 'password', 'textarea'].includes(control.type)
         && control.value.trim() === '') {
-        const label = field(control)?.querySelector('label, legend')?.textContent?.replace(/\*/g, '').trim() || 'This field';
-        showInlineError(control, `${label} is required.`);
+        const label = field(control)?.querySelector('label, legend')?.textContent?.replace(/\*/g, '').trim() || t('This field');
+        showInlineError(control, t(':attribute is required.', { attribute: label }));
         return false;
     }
     if (control.checkValidity()) {
@@ -148,7 +157,7 @@ export const validateStep = container => {
         }
         if (trigger.getAttribute('aria-required') !== 'true') return;
         if (!value?.value) {
-            showInlineError(trigger, `Choose ${trigger.dataset.dropdownLabel?.toLowerCase() || 'an option'}.`);
+            showInlineError(trigger, t('Choose :label.', { label: trigger.dataset.dropdownLabel?.toLowerCase() || t('an option') }));
             firstInvalid ??= trigger;
         } else {
             clearInlineError(trigger);

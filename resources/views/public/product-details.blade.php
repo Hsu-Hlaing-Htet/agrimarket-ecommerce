@@ -17,7 +17,7 @@
             <x-products.favourite-toggle :product="$product" />
             <p>{{ $product->farmer->farmerProfile?->farm_name ?: $product->farmer->full_name }}</p>
             <p class="public-product-detail__description">{{ $product->description }}</p>
-            <strong class="market-product-card__price">{{ number_format((int)$product->price_mmk_per_kg) }} <span>MMK/kg</span></strong>
+            <strong class="market-product-card__price">{{ number_format((int)$product->price_mmk_per_kg) }} <span>{{ __('MMK/kg') }}</span></strong>
             @php
                 $available = bcsub((string)$product->stock_kg,(string)($product->reserved_kg ?? '0'),2);
                 $outOfStock = bccomp($available,'0',2)<=0;

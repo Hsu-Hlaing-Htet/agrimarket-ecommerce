@@ -17,7 +17,7 @@
         <div><x-back-button :href="route($tab === 'history' ? 'delivery-agent.history' : 'delivery-agent.assignments.index', request()->only(['search','status','sort','direction','per_page','page']))" /><div class="delivery-task-title"><h1>Order #{{ $order->id }}</h1><x-admin.status-badge :status="$displayStatus" :label="($displayStatus === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_',' ',$displayStatus))))" /></div></div>
         <span class="agent-presence-badge {{ $busy ? 'is-busy' : (auth()->user()->is_online ? 'is-online' : 'is-offline') }}">{{ $busy ? 'Busy' : (auth()->user()->is_online ? 'Online' : 'Offline') }}</span>
     </header>
-    @if($errors->any())<div class="delivery-errors" role="alert"><strong>Action could not be completed.</strong><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>@endif
+    @if($errors->any())<div class="delivery-errors" role="alert"><strong>{{ __('Action could not be completed.') }}</strong><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>@endif
 
     @include('delivery-agent.assignments._task')
 </div>

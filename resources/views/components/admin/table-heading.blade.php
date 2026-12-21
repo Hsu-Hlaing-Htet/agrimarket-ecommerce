@@ -25,14 +25,14 @@
             type="button"
             data-table-sort="{{ $column }}"
             data-sort-direction="{{ $defaultSort ?? '' }}"
-            aria-label="Sort by {{ $label }}"
-            title="Sort by {{ $label }}"
+            aria-label="{{ __('Sort by :label', ['label' => __($label)]) }}"
+            title="{{ __('Sort by :label', ['label' => __($label)]) }}"
         >
-            <span>{{ $label }}</span>
+            <span>{{ __($label) }}</span>
             <x-admin.icon name="sort" size="15" />
         </button>
     @else
-        <span class="admin-data-table__heading-label">{{ $label }}</span>
+        <span class="admin-data-table__heading-label">{{ __($label) }}</span>
     @endif
 
     @if ($resizable)
@@ -40,7 +40,7 @@
             class="data-table__resize-handle admin-data-table__resize-handle"
             role="separator"
             aria-orientation="vertical"
-            aria-label="Resize {{ $label }} column"
+            aria-label="{{ __('Resize :label column', ['label' => __($label)]) }}"
             tabindex="0"
             data-column-resizer
         ></span>

@@ -9,7 +9,7 @@
 
 @php
     $isDisabled = $disabled || ! $href;
-    $accessibleLabel ??= $isDisabled ? $label.' — unavailable' : $label;
+    $accessibleLabel ??= $isDisabled ? __($label).' — '.__('Unavailable') : __($label);
     $classes = ['admin-nav-item'];
 
     if ($active) {
@@ -23,10 +23,10 @@
 
 @if ($isDisabled)
     <span class="{{ implode(' ', $classes) }}" aria-disabled="true" aria-label="{{ $accessibleLabel }}" data-sidebar-tooltip="{{ $accessibleLabel }}">
-        <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ $label }}</span>
+        <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ __($label) }}</span>
     </span>
 @else
-    <a class="{{ implode(' ', $classes) }}" href="{{ $href }}" aria-label="{{ $accessibleLabel }}" @if ($active) aria-current="page" @endif data-sidebar-tooltip="{{ $label }}">
-        <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ $label }}</span>
+    <a class="{{ implode(' ', $classes) }}" href="{{ $href }}" aria-label="{{ $accessibleLabel }}" @if ($active) aria-current="page" @endif data-sidebar-tooltip="{{ __($label) }}">
+        <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ __($label) }}</span>
     </a>
 @endif

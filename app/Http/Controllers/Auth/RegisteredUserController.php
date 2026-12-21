@@ -14,6 +14,9 @@ use Illuminate\View\View;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 use App\Support\MyanmarNrc;
+use App\Support\EmailUniqueness;
+use App\Support\EmailVerificationDelivery;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisteredUserController extends Controller
 {
@@ -54,6 +57,9 @@ class RegisteredUserController extends Controller
             if ($submission) {
                 \Illuminate\Support\Facades\Storage::disk('local')->delete(array_filter([$submission->document_path, $submission->farm_photo_path]));
             }
+            if ($error instanceof QueryException && EmailUniqueness::isConflict($error)) {
+                throw ValidationException::withMessages(['email' => EmailUniqueness::MESSAGE]);
+            }
             if ($error instanceof QueryException && (str_contains($error->getMessage(), 'users_nrc_fingerprint_unique')
                 || str_contains($error->getMessage(), 'users.nrc_fingerprint'))) {
                 throw ValidationException::withMessages([
@@ -65,7 +71,15 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        event(new Registered($user));
+        try {
+            event(new Registered($user));
+            EmailVerificationDelivery::recordSent($user);
+        } catch (TransportExceptionInterface $error) {
+            report($error);
+
+            return redirect()->route('verification.notice')
+                ->with('warning', 'Your account was created, but the verification email could not be sent. Please try again.');
+        }
 
         return redirect()->route('verification.notice')->with('status', 'account-created');
     }

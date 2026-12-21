@@ -1,8 +1,8 @@
 @props(['id' => 'steps'])
 <section class="harvest-journey" aria-labelledby="{{ $id }}-title" data-harvest-journey>
     <header class="harvest-journey__heading">
-        <h2 id="{{ $id }}-title">From Farm to Your Door</h2>
-        <p>Fresh local harvests, just a few simple steps away.</p>
+        <h2 id="{{ $id }}-title">{{ __('From Farm to Your Door') }}</h2>
+        <p>{{ __('Fresh local harvests, just a few simple steps away.') }}</p>
     </header>
     <div class="harvest-journey__steps">
         @foreach([
@@ -23,13 +23,13 @@
             ] as [$icon, $title, $description])
                 <li class="harvest-journey__step" style="--step-delay: {{ $loop->index * 160 }}ms">
                     <div class="harvest-journey__icon"><x-admin.icon :name="$icon" size="32" /><span class="harvest-journey__number" aria-hidden="true">{{ $loop->iteration }}</span></div>
-                    <div class="harvest-journey__copy"><h3>{{ $title }}</h3><p>{{ $description }}</p></div>
+                    <div class="harvest-journey__copy"><h3>{{ __($title) }}</h3><p>{{ __($description) }}</p></div>
                 </li>
             @endforeach
         </ol>
     </div>
     <div class="harvest-journey__footer">
-        <p>Each checkout is for one farmer, with one order, payment and delivery.</p>
-        <x-button :href="route('marketplace')">Start Shopping<x-admin.icon name="arrow-right" size="18" /></x-button>
+        <p>{{ __('Each checkout is for one farmer, with one order, payment and delivery.') }}</p>
+        <x-button :href="route('marketplace')">{{ __('Start Shopping') }}<x-admin.icon name="arrow-right" size="18" /></x-button>
     </div>
 </section>

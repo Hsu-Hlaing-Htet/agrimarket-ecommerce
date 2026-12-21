@@ -8,6 +8,7 @@
 @import './layouts/admin-header.css';
 @import './components/brand-hero.css';
 @import './components/button.css';
+@import './components/language-switcher.css';
 @import './components/admin-buttons.css';
 @import './components/admin-workspace.css';
 @import './pages/auth.css';

@@ -1,4 +1,5 @@
 import { restoreAuthentication } from './async-auth.js';
+import { t } from './i18n.js';
 
 const pendingProducts = new Set();
 let additions = Promise.resolve();
@@ -13,7 +14,7 @@ const setButtonState = (button, state) => {
 const updateCartCounter = count => {
     const link = document.querySelector('.site-nav__cart');
     if (!link || !Number.isInteger(count) || count < 0) return;
-    link.setAttribute('aria-label', `Cart, ${count} items`);
+    link.setAttribute('aria-label', t('Cart, :count items', { count }));
     let badge = link.querySelector('.site-nav__cart-count');
     if (!badge && count > 0) { badge = document.createElement('span'); badge.className = 'site-nav__cart-count'; link.append(badge); }
     if (badge) { badge.textContent = String(count); badge.hidden = count === 0; }
@@ -32,13 +33,13 @@ const addProduct = async form => {
         const result = await response.json().catch(() => null);
         if (!response.ok || response.redirected) {
             const message = Object.values(result?.errors || {}).flat()[0] || result?.message
-                || (response.status === 419 ? 'Your session expired. Refresh the page and sign in again.' : 'The product could not be added. Please try again.');
+                || (response.status === 419 ? t('Your session expired. Refresh the page and sign in again.') : t('The product could not be added. Please try again.'));
             throw new Error(message);
         }
-        if (!result || !Number.isInteger(result.cart_count)) throw new Error('The cart response could not be confirmed. Check your cart before trying again.');
+        if (!result || !Number.isInteger(result.cart_count)) throw new Error(t('The cart response could not be confirmed. Check your cart before trying again.'));
         updateCartCounter(result.cart_count);
         setButtonState(button, 'added');
-        status.textContent = result.message;
+        status.textContent = t(result.message);
         window.setTimeout(() => { if (button.isConnected) setButtonState(button, 'idle'); }, 1800);
     } catch (failure) {
         setButtonState(button, 'idle');
@@ -62,7 +63,7 @@ document.addEventListener('submit', event => {
     pendingProducts.add(form.action);
     form.dataset.processing = 'true'; form.setAttribute('aria-busy', 'true');
     form.querySelector('[data-product-cart-error]').hidden = true;
-    form.querySelector('[data-product-cart-status]').textContent = 'Adding product to cart.';
+    form.querySelector('[data-product-cart-status]').textContent = t('Adding product to cart.');
     setButtonState(button, 'adding');
     // Serialize additions so independently added products cannot regress the cart badge count.
     additions = additions.catch(() => {}).then(() => addProduct(form));

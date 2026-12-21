@@ -4,8 +4,8 @@
     <button
         class="portal-icon-button portal-notification-button"
         type="button"
-        aria-label="Open notifications"
-        title="Open notifications"
+        aria-label="{{ __('Open notifications') }}"
+        title="{{ __('Open notifications') }}"
         aria-controls="{{ $id }}"
         aria-expanded="false"
         data-notification-toggle
@@ -23,15 +23,15 @@
         hidden
     >
         <div class="portal-notification-panel__header">
-            <h2 id="{{ $id }}-title">Notifications</h2>
+            <h2 id="{{ $id }}-title">{{ __('Notifications') }}</h2>
         </div>
         <div class="portal-notification-panel__empty" data-notification-empty role="status">
             <span class="portal-notification-panel__empty-icon">
                 <x-admin.icon name="bell" size="22" />
             </span>
-            <p>No notifications yet.</p>
+            <p>{{ __('No notifications yet.') }}</p>
         </div>
-        <p class="portal-notification-panel__error" data-notification-error role="alert" hidden>Notifications could not be loaded.</p>
+        <p class="portal-notification-panel__error" data-notification-error role="alert" hidden>{{ __('Notifications could not be loaded.') }}</p>
         <div class="portal-notification-panel__list" data-notification-list aria-live="polite"></div>
     </section>
 </div>

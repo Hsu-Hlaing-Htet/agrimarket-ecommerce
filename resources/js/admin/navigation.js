@@ -1,3 +1,4 @@
+import { t } from '../features/i18n.js';
 import { initializeAdminDashboard } from './dashboard.js';
 import { initializeFarmerRegistration } from '../features/farmer-registration.js';
 let navigationHandler = null;
@@ -100,7 +101,7 @@ export const initializeAdminNavigation = () => {
                 message.dataset.adminNavigationError = '';
                 message.className = 'admin-data-table__async-error';
                 message.setAttribute('role', 'alert');
-                message.textContent = 'The page could not be updated. Please try again.';
+                message.textContent = t('The page could not be updated. Please try again.');
                 main.prepend(message);
             }
         } finally {

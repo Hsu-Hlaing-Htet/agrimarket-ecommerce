@@ -5,13 +5,13 @@
     $dashboardUrl = route($isFarmer ? 'portal.farmer' : 'portal.admin');
 @endphp
 
-<aside class="admin-sidebar" id="admin-sidebar" aria-label="{{ $isFarmer ? 'Farmer' : 'Admin' }} navigation" data-admin-sidebar>
+<aside class="admin-sidebar" id="admin-sidebar" aria-label="{{ __($isFarmer ? 'Farmer' : 'Admin') }} {{ __('navigation') }}" data-admin-sidebar>
     <div class="admin-brand-header">
-        <a class="admin-brand" href="{{ $dashboardUrl }}" aria-label="AgriMarket {{ $portalTitle }} dashboard">
+        <a class="admin-brand" href="{{ $dashboardUrl }}" aria-label="{{ __('AgriMarket :portal dashboard', ['portal' => __($portalTitle)]) }}">
             <span class="admin-brand__logo"><img src="{{ asset('images/brand/logo.png') }}" alt="" width="1731" height="909"></span>
-            <span class="admin-brand__text"><strong>AgriMarket</strong><small>{{ $portalTitle }}</small></span>
+            <span class="admin-brand__text"><strong>AgriMarket</strong><small>{{ __($portalTitle) }}</small></span>
         </a>
-        <button class="admin-icon-button admin-sidebar-toggle admin-sidebar-toggle--desktop" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="admin-sidebar" aria-expanded="true" data-sidebar-toggle data-sidebar-toggle-desktop>
+        <button class="admin-icon-button admin-sidebar-toggle admin-sidebar-toggle--desktop" type="button" aria-label="{{ __('Collapse sidebar') }}" title="{{ __('Collapse sidebar') }}" aria-controls="admin-sidebar" aria-expanded="true" data-sidebar-toggle data-sidebar-toggle-desktop>
             <span class="sidebar-toggle__icon sidebar-toggle__icon--expanded"><x-admin.icon name="chevron-left" size="18" /></span>
             <span class="sidebar-toggle__icon sidebar-toggle__icon--collapsed"><x-admin.icon name="chevron-right" size="18" /></span>
         </button>

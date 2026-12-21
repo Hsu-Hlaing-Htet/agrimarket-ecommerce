@@ -12,7 +12,7 @@
     <div class="admin-table-footer admin-data-table__footer px-4 py-3" data-data-table-footer>
         <x-admin.pagination :paginator="$paginator" :page-size-enabled="$pageSizeEnabled" />
         @if ($selectable)
-            <span class="admin-data-table__selection-status" data-table-selection-status aria-live="polite">No rows selected on this page.</span>
+            <span class="admin-data-table__selection-status" data-table-selection-status aria-live="polite">{{ __('No rows selected on this page.') }}</span>
         @endif
     </div>
 

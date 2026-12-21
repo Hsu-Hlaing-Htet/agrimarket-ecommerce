@@ -21,7 +21,6 @@ class FarmerSeeder extends Seeder
     public function run(): void
     {
         DemoAccounts::guard();
-        DemoAccounts::password();
         $this->call(AdminSeeder::class);
         $admin = User::where('email', DemoAccounts::email(User::ROLE_ADMIN, 1))->firstOrFail();
         if (! $admin->isActive()) {
@@ -44,6 +43,7 @@ class FarmerSeeder extends Seeder
                         $registeredAt = now()->subDays(100 + $number)->startOfDay()->addHours(9);
                         $farmer = DemoAccounts::create(User::ROLE_FARMER, $number, [
                             'account_status' => User::STATUS_ACTIVE,
+                            'selling_enabled' => false,
                             'email_verified_at' => $number === 65 ? null : $registeredAt->copy()->addHour(),
                             'created_at' => $registeredAt,
                             'updated_at' => $registeredAt,

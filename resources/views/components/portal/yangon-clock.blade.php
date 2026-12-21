@@ -1,6 +1,6 @@
 @php($yangonNow = now('Asia/Yangon'))
 
-<div class="portal-yangon-clock" data-yangon-clock role="group" aria-label="Current time in Yangon">
+<div class="portal-yangon-clock" data-yangon-clock role="group" aria-label="{{ __('Current time in Yangon') }}">
     <x-admin.icon name="clock" size="18" />
     <span class="portal-yangon-clock__values">
         <time class="portal-yangon-clock__time" data-yangon-clock-time datetime="{{ $yangonNow->toAtomString() }}">{{ $yangonNow->format('h:i A') }}</time>

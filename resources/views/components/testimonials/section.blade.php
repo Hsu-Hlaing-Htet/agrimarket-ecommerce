@@ -15,15 +15,15 @@
 @if($items->isNotEmpty())
     <section {{ $attributes->class(['landing-section', 'testimonials']) }} aria-labelledby="{{ $id }}-title" data-testimonials>
         <header class="testimonials__heading">
-            <p class="eyebrow">Community voices</p>
+            <p class="eyebrow">{{ __('Community voices') }}</p>
             <h2 id="{{ $id }}-title">{{ $title }}</h2>
             <p>{{ $description }}</p>
-            @if($items->contains(fn ($item) => $item['sample'] ?? false))<p class="testimonials__sample-note" role="note">Local development includes clearly marked fictional demo feedback.</p>@endif
+            @if($items->contains(fn ($item) => $item['sample'] ?? false))<p class="testimonials__sample-note" role="note">{{ __('Local development includes clearly marked fictional demo feedback.') }}</p>@endif
         </header>
-        <p class="sr-only" id="{{ $id }}-instructions">Each row pauses on hover or keyboard focus and resumes when you leave it. With reduced motion, scroll each row manually.</p>
+        <p class="sr-only" id="{{ $id }}-instructions">{{ __('Each row pauses on hover or keyboard focus and resumes when you leave it. With reduced motion, scroll each row manually.') }}</p>
         <div id="{{ $id }}-rows" class="testimonials__rows">
             @for($row = 0; $row < $rowCount; $row++)
-                <div class="testimonials__viewport" tabindex="0" role="group" aria-label="Customer feedback row {{ $row + 1 }}" aria-describedby="{{ $id }}-instructions" data-testimonial-row data-direction="{{ $row === 1 ? 'right' : 'left' }}" style="--testimonial-duration: {{ [50, 40, 60][$row] }}s">
+                <div class="testimonials__viewport" tabindex="0" role="group" aria-label="{{ __('Customer feedback row :number', ['number' => $row + 1]) }}" aria-describedby="{{ $id }}-instructions" data-testimonial-row data-direction="{{ $row === 1 ? 'right' : 'left' }}" style="--testimonial-duration: {{ [50, 40, 60][$row] }}s">
                     <div class="testimonials__track" data-testimonial-track>
                         <div class="testimonials__group" data-testimonial-original>
                             @foreach($items->filter(fn ($item, $index) => $index % $rowCount === $row) as $item)

@@ -1,5 +1,6 @@
 import { refreshAdminDataTable } from '../admin/data-table-ajax.js';
 import { restoreAuthentication } from './async-auth.js';
+import { t } from './i18n.js';
 
 document.addEventListener('submit', async event => {
     const form = event.target;
@@ -24,10 +25,10 @@ document.addEventListener('submit', async event => {
             return;
         }
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'Product status could not be updated.');
-        window.AgriMarketToasts?.show({ variant: 'success', message: result.message || 'Product status updated.' });
+        if (!response.ok) throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || t('Product status could not be updated.'));
+        window.AgriMarketToasts?.show({ variant: 'success', message: t(result.message || 'Product status updated.') });
         if (!await refreshAdminDataTable(form.closest('[data-data-table]'))) {
-            window.AgriMarketToasts?.show({ variant: 'error', message: 'Status saved, but the table could not refresh.' });
+            window.AgriMarketToasts?.show({ variant: 'error', message: t('Status saved, but the table could not refresh.') });
         }
     } catch (error) {
         window.AgriMarketToasts?.show({ variant: 'error', message: error.message });
@@ -48,6 +49,14 @@ document.addEventListener('keydown', event => {
     }
 });
 for (const form of document.querySelectorAll('[data-product-form]')) {
+    form.addEventListener('submit', event => {
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.submitting = 'true';
+        form.querySelector('[type="submit"]')?.setAttribute('aria-busy', 'true');
+    });
     const zone=form.querySelector('[data-product-dropzone]');
     const input=form.querySelector('input[type=file]');
     const preview=form.querySelector('[data-product-previews]');
@@ -68,9 +77,9 @@ for (const form of document.querySelectorAll('[data-product-form]')) {
         files.forEach((file,index)=>{
             const figure=document.createElement('figure');
             const image=document.createElement('img'); image.src=URL.createObjectURL(file); image.alt='Selected product image '+(index+1); image.onload=()=>URL.revokeObjectURL(image.src);
-            const select=document.createElement('button'); select.type='button'; select.textContent=index===Number(main.value)?'Main image':'Set as main'; select.setAttribute('aria-pressed',String(index===Number(main.value))); select.onclick=()=>{main.value=String(index);sync()};
-            const remove=document.createElement('button'); remove.type='button'; remove.textContent='Remove'; remove.onclick=()=>{const chosen=Number(main.value);files.splice(index,1);main.value=String(index===chosen?0:index<chosen?chosen-1:chosen);error.hidden=true;sync()};
-            figure.className='product-upload-preview'; select.className='product-upload-main'; remove.className='product-upload-remove'; remove.setAttribute('aria-label','Remove '+file.name); remove.textContent='×'; figure.append(image,select,remove);preview.append(figure);
+            const select=document.createElement('button'); select.type='button'; select.textContent=t(index===Number(main.value)?'Main image':'Set as main'); select.setAttribute('aria-pressed',String(index===Number(main.value))); select.onclick=()=>{main.value=String(index);sync()};
+            const remove=document.createElement('button'); remove.type='button'; remove.textContent=t('Remove'); remove.onclick=()=>{const chosen=Number(main.value);files.splice(index,1);main.value=String(index===chosen?0:index<chosen?chosen-1:chosen);error.hidden=true;sync()};
+            figure.className='product-upload-preview'; select.className='product-upload-main'; remove.className='product-upload-remove'; remove.setAttribute('aria-label', t('Remove :name', { name: file.name })); remove.textContent='×'; figure.append(image,select,remove);preview.append(figure);
         });
     }
     input.addEventListener('change',()=>{addFiles(input.files)});

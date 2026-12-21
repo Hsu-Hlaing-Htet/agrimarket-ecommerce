@@ -1,9 +1,10 @@
 import { initializeRandomLetterSwap } from '../utils/random-letter-swap.js';
+import { t } from './i18n.js';
 
 const header = document.querySelector('[data-public-navbar]');
 
 if (header) {
-    initializeRandomLetterSwap(header.querySelectorAll('#public-navigation > [data-letter-swap]'));
+    if (document.documentElement.lang !== 'my') initializeRandomLetterSwap(header.querySelectorAll('#public-navigation > [data-letter-swap]'));
     const toggle = header.querySelector('[data-public-menu-toggle]');
     const navigation = header.querySelector('#public-navigation');
     const mobile = window.matchMedia('(max-width: 900px)');
@@ -11,7 +12,7 @@ if (header) {
     const closeMenu = (restoreFocus = false) => {
         header.removeAttribute('data-menu-open');
         toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', 'Open navigation menu');
+        toggle.setAttribute('aria-label', t('Open navigation menu'));
         navigation.inert = mobile.matches;
         if (restoreFocus) toggle.focus();
     };
@@ -21,7 +22,7 @@ if (header) {
         if (profile) profile.open = false;
         header.setAttribute('data-menu-open', '');
         toggle.setAttribute('aria-expanded', 'true');
-        toggle.setAttribute('aria-label', 'Close navigation menu');
+        toggle.setAttribute('aria-label', t('Close navigation menu'));
         navigation.inert = false;
         navigation.querySelector('a')?.focus();
     });

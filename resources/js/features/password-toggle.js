@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 const setPasswordVisible = (control, visible) => {
     const input = control.querySelector('input');
     const button = control.querySelector('[data-password-toggle]');
@@ -5,7 +6,7 @@ const setPasswordVisible = (control, visible) => {
 
     input.type = visible ? 'text' : 'password';
     button.setAttribute('aria-pressed', String(visible));
-    button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    button.setAttribute('aria-label', t(visible ? 'Hide password' : 'Show password'));
     control.querySelector('[data-password-icon-show]').hidden = visible;
     control.querySelector('[data-password-icon-hide]').hidden = !visible;
 };

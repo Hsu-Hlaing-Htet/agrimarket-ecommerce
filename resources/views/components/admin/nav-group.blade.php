@@ -13,9 +13,9 @@
         aria-expanded="{{ $active ? 'true' : 'false' }}"
         aria-controls="admin-nav-group-{{ $id }}"
         data-admin-nav-group-toggle
-        data-sidebar-tooltip="{{ $label }}"
+        data-sidebar-tooltip="{{ __($label) }}"
     >
-        <span class="admin-nav-group__label">{{ $label }}</span>
+        <span class="admin-nav-group__label">{{ __($label) }}</span>
         <span class="admin-nav-group__chevron" aria-hidden="true"><x-admin.icon name="chevron-right" size="15" /></span>
     </button>
 

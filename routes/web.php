@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPageController::class, 'home'])->name('home');
+Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'update'])->middleware('throttle:20,1')->name('locale.update');
 Route::get('/marketplace', [PublicPageController::class, 'marketplace'])->name('marketplace');
 Route::get('/products/{slug}', [PublicPageController::class, 'productDetails'])->name('products.show');
 Route::get('/about', [PublicPageController::class, 'about'])->name('about');
@@ -59,31 +60,31 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/account/kyc-documents/{submission}/{kind}', [AccountController::class, 'document'])->name('account.kyc-document');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('/customer', [PortalController::class, 'show'])->middleware('role:CUSTOMER')->name('portal.customer');
+    Route::get('/customer', [PortalController::class, 'show'])->middleware(['role:CUSTOMER', 'verified'])->name('portal.customer');
     Route::get('/farmer', [PortalController::class, 'show'])->middleware('role:FARMER')->name('portal.farmer');
     Route::get('/admin', [PortalController::class, 'show'])->middleware('role:ADMIN')->name('portal.admin');
     Route::get('/delivery-agent', [PortalController::class, 'show'])->middleware('role:DELIVERY_AGENT')->name('portal.delivery-agent');
 
-    Route::middleware('role:CUSTOMER')->prefix('favourites')->name('customer.favourites.')->group(function (): void {
+    Route::middleware(['role:CUSTOMER', 'verified'])->prefix('favourites')->name('customer.favourites.')->group(function (): void {
         Route::get('/', [\App\Http\Controllers\Customer\FavouriteController::class, 'index'])->name('index');
         Route::post('/{product}', [\App\Http\Controllers\Customer\FavouriteController::class, 'store'])->name('store');
         Route::delete('/{product}', [\App\Http\Controllers\Customer\FavouriteController::class, 'destroy'])->name('destroy');
     });
-    Route::middleware('role:CUSTOMER')->prefix('cart')->name('customer.cart.')->group(function (): void {
+    Route::middleware(['role:CUSTOMER', 'verified'])->prefix('cart')->name('customer.cart.')->group(function (): void {
         Route::get('/', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('index');
         Route::post('/products/{product}', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('store');
         Route::patch('/items/{cartItem}', [\App\Http\Controllers\Customer\CartController::class, 'update'])->name('update');
         Route::delete('/items/{cartItem}', [\App\Http\Controllers\Customer\CartController::class, 'destroy'])->name('destroy');
     });
-    Route::middleware('role:CUSTOMER')->prefix('checkout')->name('customer.checkout.')->group(function (): void {
+    Route::middleware(['role:CUSTOMER', 'verified'])->prefix('checkout')->name('customer.checkout.')->group(function (): void {
         Route::get('/{farmer}', [\App\Http\Controllers\Customer\CheckoutController::class, 'create'])->name('create');
         Route::post('/{farmer}', [\App\Http\Controllers\Customer\CheckoutController::class, 'store'])->middleware('throttle:6,1')->name('store');
     });
-    Route::get('/orders', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->middleware('role:CUSTOMER')->name('customer.orders.index');
-    Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware('role:CUSTOMER')->name('customer.orders.show');
-    Route::post('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'store'])->middleware(['role:CUSTOMER', 'throttle:6,1'])->name('customer.orders.reviews.store');
-    Route::put('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'update'])->middleware(['role:CUSTOMER', 'throttle:6,1'])->name('customer.orders.reviews.update');
-    Route::middleware('role:CUSTOMER')->prefix('feedback')->name('customer.feedback.')->group(function (): void {
+    Route::get('/orders', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->middleware(['role:CUSTOMER', 'verified'])->name('customer.orders.index');
+    Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware(['role:CUSTOMER', 'verified'])->name('customer.orders.show');
+    Route::post('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'store'])->middleware(['role:CUSTOMER', 'verified', 'throttle:6,1'])->name('customer.orders.reviews.store');
+    Route::put('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'update'])->middleware(['role:CUSTOMER', 'verified', 'throttle:6,1'])->name('customer.orders.reviews.update');
+    Route::middleware(['role:CUSTOMER', 'verified'])->prefix('feedback')->name('customer.feedback.')->group(function (): void {
         Route::get('/', [\App\Http\Controllers\Customer\FeedbackController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Customer\FeedbackController::class, 'store'])->middleware('throttle:6,1')->name('store');
         Route::get('/{feedback}/edit', [\App\Http\Controllers\Customer\FeedbackController::class, 'edit'])->name('edit');
@@ -94,7 +95,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
         Route::get('farmer/sales-reports', [\App\Http\Controllers\Farmer\SalesReportController::class, 'index'])->name('farmer.sales-reports.index');
         Route::get('farmer/orders', [\App\Http\Controllers\Farmer\OrderController::class, 'index'])->name('farmer.orders.index');
         Route::get('farmer/orders/{order}', [\App\Http\Controllers\Farmer\OrderController::class, 'show'])->name('farmer.orders.show');
-        Route::patch('farmer/orders/{order}/{action}', [\App\Http\Controllers\Farmer\OrderController::class, 'transition'])->whereIn('action', ['accept', 'reject', 'preparing', 'ready'])->middleware('throttle:30,1')->name('farmer.orders.transition');
+        Route::patch('farmer/orders/{order}/{action}', [\App\Http\Controllers\Farmer\OrderController::class, 'transition'])->whereIn('action', ['accept', 'reject', 'ready'])->middleware('throttle:30,1')->name('farmer.orders.transition');
         Route::get('farmer/inventory', [\App\Http\Controllers\Farmer\InventoryController::class, 'index'])->name('farmer.inventory.index');
         Route::post('farmer/inventory/{product}/adjust', [\App\Http\Controllers\Farmer\InventoryController::class, 'adjust'])->name('farmer.inventory.adjust');
         Route::patch('farmer/products/{product}/status', [\App\Http\Controllers\Farmer\ProductController::class, 'status'])->name('farmer.products.status');

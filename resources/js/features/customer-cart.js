@@ -1,4 +1,5 @@
 import { restoreAuthentication } from './async-auth.js';
+import { t } from './i18n.js';
 
 let cartPending = false;
 
@@ -27,12 +28,12 @@ const submitCartForm = async (form) => {
             location.assign(response.url);
             return;
         }
-        if (!response.ok) throw new Error('Cart could not be updated. Please try again.');
+        if (!response.ok) throw new Error(t('Cart could not be updated. Please try again.'));
         const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
         const validation = documentResult.querySelector('[data-cart-root] .form-errors');
-        if (validation) throw new Error(validation.querySelector('li')?.textContent?.trim() || 'Cart could not be updated.');
+        if (validation) throw new Error(validation.querySelector('li')?.textContent?.trim() || t('Cart could not be updated.'));
         const refreshed = documentResult.querySelector('[data-cart-root]');
-        if (!refreshed || !root) throw new Error('Cart could not be refreshed. Please reload the page.');
+        if (!refreshed || !root) throw new Error(t('Cart could not be refreshed. Please reload the page.'));
         root.replaceWith(refreshed);
         const cartLink = document.querySelector('.site-nav__cart');
         const updatedCartLink = documentResult.querySelector('.site-nav__cart');

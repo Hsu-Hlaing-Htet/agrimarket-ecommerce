@@ -1,3 +1,5 @@
+import { t } from '../features/i18n.js';
+
 const dataTableInstances = new WeakMap();
 const dataTableSizingPreferences = new WeakMap();
 
@@ -158,7 +160,7 @@ export const initializeAdminDataTables = (root = document) => {
 
                     if (sortStatus) {
                         const label = button.querySelector('span')?.textContent?.trim() ?? 'column';
-                        sortStatus.textContent = `Sorted all results by ${label} in ${direction === 'asc' ? 'ascending' : 'descending'} order.`;
+                        sortStatus.textContent = t('Sorted all results by :label in :direction order.', { label, direction: t(direction === 'asc' ? 'ascending' : 'descending') });
                     }
                     return;
                 }
@@ -210,7 +212,7 @@ export const initializeAdminDataTables = (root = document) => {
 
                 if (sortStatus) {
                     const label = button.querySelector('span')?.textContent?.trim() ?? 'column';
-                    sortStatus.textContent = `Sorted the current page by ${label} in ${direction === 'asc' ? 'ascending' : 'descending'} order.`;
+                    sortStatus.textContent = t('Sorted the current page by :label in :direction order.', { label, direction: t(direction === 'asc' ? 'ascending' : 'descending') });
                 }
             });
         });

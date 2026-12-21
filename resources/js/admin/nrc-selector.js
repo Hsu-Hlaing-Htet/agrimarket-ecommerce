@@ -1,5 +1,6 @@
 import reference from '../../data/myanmar-nrc-reference.json';
 import { setAdminDropdownOptions, setAdminDropdownValue } from './dropdown-select.js';
+import { t } from '../features/i18n.js';
 
 const BURMESE_DIGITS = '၀၁၂၃၄၅၆၇၈၉';
 
@@ -137,7 +138,7 @@ export const initializeNrcSelectors = () => {
                 error.id = numberErrorId;
                 root.append(error);
             }
-            error.textContent = 'Enter a six-digit NRC number.';
+            error.textContent = t('Enter a six-digit NRC number.');
             number.setAttribute('aria-invalid', 'true');
             number.setAttribute('aria-describedby', `${number.getAttribute('aria-describedby') ?? ''} ${numberErrorId}`.trim());
         });

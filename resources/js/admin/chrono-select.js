@@ -98,13 +98,14 @@ export const initializeChronoSelects = () => {
                 ? new Date(maxDate.getFullYear(), maxDate.getMonth(), 1)
                 : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
-        const formatLabel = (date) => new Intl.DateTimeFormat('en', {
+        const displayLocale = document.documentElement.lang === 'my' ? 'my-MM' : 'en';
+        const formatLabel = (date) => new Intl.DateTimeFormat(displayLocale, {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
         }).format(date);
 
-        const displayDate = new Intl.DateTimeFormat('en-GB', {
+        const displayDate = new Intl.DateTimeFormat(document.documentElement.lang === 'my' ? 'my-MM' : 'en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: '2-digit',
@@ -122,13 +123,13 @@ export const initializeChronoSelects = () => {
 
         const renderCalendar = () => {
             ({ min: minDate, max: maxDate } = dateBounds(root));
-            heading.textContent = new Intl.DateTimeFormat('en', {
+            heading.textContent = new Intl.DateTimeFormat(displayLocale, {
                 month: 'long',
                 year: 'numeric',
             }).format(visibleMonth);
             const monthOptions = Array.from({ length: 12 }, (_, month) => ({
                 value: String(month),
-                label: new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date(2020, month, 1)),
+                label: new Intl.DateTimeFormat(displayLocale, { month: 'long' }).format(new Date(2020, month, 1)),
             }));
             const latestYear = maxDate?.getFullYear() ?? new Date().getFullYear();
             const earliestYear = minDate?.getFullYear() ?? Math.min(1900, selectedDate?.getFullYear() ?? 1900);
@@ -141,7 +142,7 @@ export const initializeChronoSelects = () => {
             setAdminDropdownOptions(yearSelect, yearOptions, String(visibleMonth.getFullYear()));
 
             weekdays.replaceChildren();
-            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((day) => {
+            Array.from({ length: 7 }, (_, day) => new Intl.DateTimeFormat(displayLocale, { weekday: 'short' }).format(new Date(2023, 0, day + 1))).forEach((day) => {
                 const weekday = document.createElement('span');
                 weekday.setAttribute('role', 'columnheader');
                 weekday.textContent = day;

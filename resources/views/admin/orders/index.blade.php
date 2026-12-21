@@ -1,17 +1,17 @@
 @extends('layouts.admin', ['pageTitle' => 'Orders', 'breadcrumbs' => ['Admin', 'Operations', 'Orders']])
 @section('content')
-<x-admin.page-heading title="Orders" description="Review orders and manage ready-for-pickup delivery offers." />
-<section class="admin-card" aria-label="Orders">
+<x-admin.page-heading title="{{ __('Orders') }}" description="{{ __('Review orders and manage ready-for-pickup delivery offers.') }}" />
+<section class="admin-card" aria-label="{{ __('Orders') }}">
     <x-admin.data-table :paginator="$orders" :selectable="false" :page-size-enabled="true">
         <x-slot:toolbar>
-            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.orders.index') }}" aria-label="Search and filter orders" data-table-filter-form>
+            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.orders.index') }}" aria-label="{{ __('Search and filter orders') }}" data-table-filter-form>
                 <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="number" data-table-sort-field>
                 <input type="hidden" name="direction" value="{{ $direction }}" data-default-value="desc" data-table-direction-field>
-                <div class="admin-table-toolbar__search"><label class="sr-only" for="admin-order-search">Search orders</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="admin-order-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search order, customer, farmer or product" data-table-search></div></div>
+                <div class="admin-table-toolbar__search"><label class="sr-only" for="admin-order-search">{{ __('Search orders') }}</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="admin-order-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search order, customer, farmer or product') }}" data-table-search></div></div>
                 <div class="admin-table-toolbar__actions">
                     <x-admin.dropdown-select id="admin-order-status" name="status" label="Filter by order status" :value="$filters['status'] ?? ''" :options="array_merge([['value'=>'','label'=>'All statuses']], array_map(fn ($status) => ['value'=>$status,'label'=>($status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_',' ',$status))))], ['PENDING','CONFIRMED','PACKING','READY_FOR_PICKUP','ASSIGNED','PICKED_UP','IN_TRANSIT','DELIVERED','REJECTED','CANCELLED','DELIVERY_FAILED']))" />
-                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('admin.orders.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                    <x-button variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" :href="route('admin.orders.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
                     <x-admin.table-export :href="route('admin.orders.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                 </div>
             </form>
@@ -39,7 +39,7 @@
                         <td data-sort-value="{{ $order->customer_name }}">{{ $order->customer_name }}</td>
                         <td data-sort-value="{{ $order->farmer_name }}">{{ $order->farmer_name }}</td>
                         <td data-sort-value="{{ $order->total_mmk }}">{{ number_format((int)$order->total_mmk) }}</td>
-                        <td data-sort-value="{{ $order->payment_method }}">{{ $order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment' }}</td>
+                        <td data-sort-value="{{ $order->payment_method }}">{{ __($order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment') }}</td>
                         <td data-sort-value="{{ $order->status }}"><x-admin.status-badge :status="$order->status" :label="($order->status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_',' ',$order->status))))" /></td>
                         <td data-sort-value="{{ $order->created_at->getTimestamp() }}"><time datetime="{{ $order->created_at->toAtomString() }}">{{ $order->created_at->format('d M Y, H:i') }}</time></td>
                     </tr>

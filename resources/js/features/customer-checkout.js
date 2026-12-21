@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const checkoutForm = document.querySelector('[data-checkout-form]');
 if (checkoutForm) {
     const panels = [...checkoutForm.querySelectorAll('[data-checkout-panel]')];
@@ -47,7 +49,7 @@ if (checkoutForm) {
         checkoutForm.setAttribute('aria-busy', 'true');
         checkoutForm.querySelectorAll('[type="submit"]').forEach((button) => {
             button.disabled = true;
-            button.textContent = 'Placing order…';
+            button.textContent = t('Placing order…');
         });
     });
 }

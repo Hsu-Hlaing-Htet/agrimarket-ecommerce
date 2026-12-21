@@ -1,3 +1,4 @@
+import { t } from '../features/i18n.js';
 import { initializeAdminDataTables } from './data-table.js';
 import { initializeAdminDropdowns, setAdminDropdownValue } from './dropdown-select.js';
 import { initializeChronoSelects } from './chrono-select.js';
@@ -132,7 +133,7 @@ const showError = (container) => {
         message.className = 'admin-data-table__async-error';
         message.setAttribute('role', 'alert');
         message.dataset.tableAsyncError = '';
-        message.textContent = 'The table could not be updated. Please try again.';
+        message.textContent = t('The table could not be updated. Please try again.');
         results.prepend(message);
     }
 };

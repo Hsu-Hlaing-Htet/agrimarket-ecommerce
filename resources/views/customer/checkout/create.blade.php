@@ -4,13 +4,13 @@
 <div class="page-shell cart-page checkout-page">
     <header class="cart-page__heading">
         <span class="cart-page__heading-icon"><x-admin.icon name="order" size="22" /></span>
-        <div><h1>Checkout</h1><p>Review this farmer's items and your registered delivery details.</p></div>
+        <div><h1>{{ __('Checkout') }}</h1><p>{{ __('Review this farmer\'s items and your registered delivery details.') }}</p></div>
     </header>
     <x-form-errors />
-    <ol class="checkout-steps" aria-label="Checkout progress" data-checkout-steps>
-        <li class="is-current" data-checkout-step="review"><span>1</span><strong>Order Review</strong></li>
-        <li data-checkout-step="payment"><span>2</span><strong>Payment</strong></li>
-        <li data-checkout-step="confirmation"><span>3</span><strong>Confirmation</strong></li>
+    <ol class="checkout-steps" aria-label="{{ __('Checkout progress') }}" data-checkout-steps>
+        <li class="is-current" data-checkout-step="review"><span>1</span><strong>{{ __('Order Review') }}</strong></li>
+        <li data-checkout-step="payment"><span>2</span><strong>{{ __('Payment') }}</strong></li>
+        <li data-checkout-step="confirmation"><span>3</span><strong>{{ __('Confirmation') }}</strong></li>
     </ol>
     <form method="POST" action="{{ route('customer.checkout.store', $farmer) }}" data-checkout-form>
         @csrf
@@ -37,20 +37,20 @@
                         @endforeach
                     </div>
                 </section>
-                <section class="checkout-section" aria-labelledby="delivery-details"><h2 id="delivery-details">Delivery details</h2><div class="checkout-section__grid"><div><span>Registered address</span><strong>{{ auth()->user()->address }}</strong><small>{{ auth()->user()->township }}, Yangon</small></div><div><span>Contact</span><strong>{{ auth()->user()->full_name }}</strong><small>{{ auth()->user()->phone }}</small></div></div><a href="{{ route('account.edit') }}">Edit registered address</a></section>
+                <section class="checkout-section" aria-labelledby="delivery-details"><h2 id="delivery-details">{{ __('Delivery details') }}</h2><div class="checkout-section__grid"><div><span>{{ __('Registered address') }}</span><strong>{{ auth()->user()->address }}</strong><small>{{ auth()->user()->township }}, Yangon</small></div><div><span>{{ __('Contact') }}</span><strong>{{ auth()->user()->full_name }}</strong><small>{{ auth()->user()->phone }}</small></div></div><a href="{{ route('account.edit') }}">{{ __('Edit registered address') }}</a></section>
                 </div>
                 <div class="checkout-panel" data-checkout-panel="payment" hidden>
-                    <section class="checkout-section" aria-labelledby="payment-method"><h2 id="payment-method">Payment method</h2><div class="checkout-payment-options"><label><input type="radio" name="payment_method" value="COD" @checked(old('payment_method', 'COD') === 'COD')><span><strong>Cash on Delivery (COD)</strong><small>Pay after receiving your goods.</small></span></label><label><input type="radio" name="payment_method" value="MOCK_ONLINE" @checked(old('payment_method') === 'MOCK_ONLINE')><span><strong>Online Payment</strong><small>Processed after farmer acceptance.</small></span></label></div><p class="checkout-payment-notice">Online Payment is simulated. No real charge is made until a payment gateway is integrated.</p></section>
+                    <section class="checkout-section" aria-labelledby="payment-method"><h2 id="payment-method">{{ __('Payment method') }}</h2><div class="checkout-payment-options"><label><input type="radio" name="payment_method" value="COD" @checked(old('payment_method', 'COD') === 'COD')><span><strong>{{ __('Cash on Delivery (COD)') }}</strong><small>{{ __('Pay after receiving your goods.') }}</small></span></label><label><input type="radio" name="payment_method" value="MOCK_ONLINE" @checked(old('payment_method') === 'MOCK_ONLINE')><span><strong>{{ __('Online Payment') }}</strong><small>{{ __('Processed after farmer acceptance.') }}</small></span></label></div><p class="checkout-payment-notice">{{ __('Online Payment is simulated. No real charge is made until a payment gateway is integrated.') }}</p></section>
                 </div>
             </div>
-            <aside class="cart-summary checkout-summary" aria-label="Order summary">
-                <h2>Order summary</h2>
-                <div class="cart-summary__farmer"><span>Product subtotal</span><strong>{{ number_format((int) $quote['subtotal']) }} MMK</strong></div>
-                <div class="cart-summary__farmer"><span>Delivery fee</span><strong>{{ number_format((int) $quote['fee']) }} MMK</strong></div>
-                <div class="cart-summary__total"><span>Total payable</span><strong>{{ number_format((int) $quote['total']) }} MMK</strong></div>
-                <div class="checkout-summary__review-actions" data-checkout-summary-actions="review"><x-back-button :href="route('customer.cart.index')" /><button class="button button--primary" type="button" data-checkout-continue>Continue</button></div>
-                <div class="checkout-summary__payment-actions" data-checkout-summary-actions="payment" hidden><x-back-button data-checkout-back /><button class="button button--primary checkout-summary__submit" type="submit">Place order</button></div>
-                <p>One order and one payment for this farmer.</p>
+            <aside class="cart-summary checkout-summary" aria-label="{{ __('Order summary') }}">
+                <h2>{{ __('Order summary') }}</h2>
+                <div class="cart-summary__farmer"><span>{{ __('Product subtotal') }}</span><strong>{{ number_format((int) $quote['subtotal']) }} MMK</strong></div>
+                <div class="cart-summary__farmer"><span>{{ __('Delivery fee') }}</span><strong>{{ number_format((int) $quote['fee']) }} MMK</strong></div>
+                <div class="cart-summary__total"><span>{{ __('Total payable') }}</span><strong>{{ number_format((int) $quote['total']) }} MMK</strong></div>
+                <div class="checkout-summary__review-actions" data-checkout-summary-actions="review"><x-back-button :href="route('customer.cart.index')" /><button class="button button--primary" type="button" data-checkout-continue>{{ __('Continue') }}</button></div>
+                <div class="checkout-summary__payment-actions" data-checkout-summary-actions="payment" hidden><x-back-button data-checkout-back /><button class="button button--primary checkout-summary__submit" type="submit">{{ __('Place order') }}</button></div>
+                <p>{{ __('One order and one payment for this farmer.') }}</p>
             </aside>
         </div>
     </form>

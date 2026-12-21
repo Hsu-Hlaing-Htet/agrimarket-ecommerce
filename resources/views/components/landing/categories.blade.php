@@ -2,8 +2,8 @@
 
 <section class="harvest-categories" aria-labelledby="categories-title" data-harvest-categories>
     <div class="harvest-categories__heading">
-        <div><h2 id="categories-title">Shop by Category</h2><p>Explore Myanmar's local harvests.</p></div>
-        <a class="harvest-categories__view-all" href="{{ route('marketplace') }}">View All<x-admin.icon name="arrow-right" size="17" /></a>
+        <div><h2 id="categories-title">{{ __('Shop by Category') }}</h2><p>{{ __('Explore Myanmar\'s local harvests.') }}</p></div>
+        <a class="harvest-categories__view-all" href="{{ route('marketplace') }}">{{ __('View All') }}<x-admin.icon name="arrow-right" size="17" /></a>
     </div>
     @if($categories->isNotEmpty())
         <div class="harvest-categories__grid">
@@ -30,6 +30,6 @@
             @endforeach
         </div>
     @else
-        <p class="harvest-categories__empty">No categories are available right now.</p>
+        <p class="harvest-categories__empty">{{ __('No categories are available right now.') }}</p>
     @endif
 </section>

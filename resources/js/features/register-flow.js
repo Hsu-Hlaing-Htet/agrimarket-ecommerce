@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { clearInlineError, validateControl, validateStep } from './inline-validation.js';
 
 document.querySelectorAll('[data-register-flow]').forEach((form) => {
@@ -41,13 +42,13 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
     const preparePersonalValidation = () => {
         const checks = updatePasswordRequirements();
         password.setCustomValidity(!password.value ? ''
-            : !checks.length ? 'Use at least 12 characters.'
-                : !checks.letter ? 'Include at least one letter.'
-                    : !checks.number ? 'Include at least one number.' : '');
+            : !checks.length ? t('Use at least 12 characters.')
+                : !checks.letter ? t('Include at least one letter.')
+                    : !checks.number ? t('Include at least one number.') : '');
         confirmation.setCustomValidity(confirmation.value && confirmation.value !== password.value
-            ? 'Passwords do not match.' : '');
+            ? t('Passwords do not match.') : '');
         phone.setCustomValidity(phone.value && !/^\+?[0-9][0-9\s().-]{6,30}$/.test(phone.value)
-            ? 'Enter a valid phone number.' : '');
+            ? t('Enter a valid phone number.') : '');
     };
 
     const updateReview = () => {
@@ -68,7 +69,7 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
             const row = document.createElement('div');
             const term = document.createElement('dt');
             const detail = document.createElement('dd');
-            term.textContent = label;
+            term.textContent = t(label);
             detail.textContent = value;
             row.append(term, detail);
             return row;
@@ -84,8 +85,8 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
         continueButton.hidden = !choice;
         continueButton.disabled = !selected;
         navigation.hidden = choice;
-        title.textContent = choice ? 'Register as' : 'Create your account';
-        description.textContent = choice ? 'Join AgriMarket as a customer or farmer.' : 'Fields marked required are needed to continue.';
+        title.textContent = t(choice ? 'Register as' : 'Create your account');
+        description.textContent = t(choice ? 'Join AgriMarket as a customer or farmer.' : 'Fields marked required are needed to continue.');
 
         for (const [name, section] of Object.entries(sections)) {
             const visible = !choice && stages[stage] === name && (farmer || name === 'personal');
@@ -104,7 +105,7 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
         nextButton.hidden = !farmer || choice || stage === stages.length - 1;
         submitButton.hidden = choice || (farmer && stage !== stages.length - 1);
         submitButton.disabled = submitButton.hidden;
-        submitButton.textContent = farmer ? 'Submit Registration' : 'Register';
+        submitButton.textContent = t(farmer ? 'Submit Registration' : 'Register');
         if (farmer && stage === stages.length - 1) updateReview();
     };
 

@@ -1,5 +1,6 @@
 import { visitAdminPage } from './navigation.js';
 import { restoreAuthentication } from '../features/async-auth.js';
+import { t } from '../features/i18n.js';
 const notify = (variant, message) => window.AgriMarketToasts?.show({ variant, message });
 let pendingCountRequest = false;
 
@@ -9,7 +10,7 @@ const syncPendingCount = (value) => {
     if (!Number.isInteger(count) || count < 0) return;
     document.querySelectorAll('[data-farmer-pending-count]').forEach((badge) => {
         badge.textContent = String(count);
-        badge.setAttribute('aria-label', `${count} pending applications`);
+        badge.setAttribute('aria-label', t(':count pending applications', { count }));
         badge.hidden = count === 0;
     });
 };
@@ -63,20 +64,20 @@ document.addEventListener('submit', async (event) => {
     form.setAttribute('aria-busy', 'true');
     const submit = form.querySelector('[type=submit]');
     const submitLabel = submit.textContent;
-    submit.textContent = 'Saving…';
+    submit.textContent = t('Saving…');
     const errorBox = form.querySelector('[data-farmer-error]');
     errorBox.hidden = true;
     try {
         const response = await fetch(form.getAttribute('action'), { method:'POST', body:new FormData(form), credentials:'same-origin', headers:{ Accept:'application/json', 'X-Requested-With':'XMLHttpRequest' } });
         if (restoreAuthentication(response)) return;
         const data = await response.json();
-        if (!response.ok) throw new Error(Object.values(data.errors ?? {}).flat().join(' ') || data.message || 'The action could not be completed.');
+        if (!response.ok) throw new Error(Object.values(data.errors ?? {}).flat().join(' ') || data.message || t('The action could not be completed.'));
         syncPendingCount(data.pending_count);
         form.closest('dialog')?.close();
         await visitAdminPage(new URL(window.location.href), 'refresh');
         notify('success', data.message);
     } catch (error) {
-        const message = error.message || 'Unable to connect. Please try again.';
+        const message = error.message || t('Unable to connect. Please try again.');
         errorBox.textContent = message;
         errorBox.hidden = false;
         notify('error', message);

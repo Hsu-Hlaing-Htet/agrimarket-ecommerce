@@ -55,15 +55,15 @@
                         <div class="admin-page-heading__actions">
                             @if ($canRetry)
                                 <x-button href="{{ $retryUrl }}">
-                                    <x-admin.icon name="refresh" size="19" /> Try Again
+                                    <x-admin.icon name="refresh" size="19" /> {{ __('Try Again') }}
                                 </x-button>
                             @elseif ($errorCode === 419)
                                 <x-button href="{{ route('login') }}">
-                                    <x-admin.icon name="login" size="19" /> Sign in Again
+                                    <x-admin.icon name="login" size="19" /> {{ __('Sign in Again') }}
                                 </x-button>
                             @else
                                 <x-button href="{{ route('home') }}">
-                                    <x-admin.icon name="home" size="19" /> Return Home
+                                    <x-admin.icon name="home" size="19" /> {{ __('Return Home') }}
                                 </x-button>
                             @endif
                         </div>
@@ -73,7 +73,7 @@
 
                             @if ($dashboardRoute)
                                 <x-button href="{{ route($dashboardRoute) }}" variant="quiet">
-                                    <x-admin.icon name="dashboard" size="16" /> Return to Dashboard
+                                    <x-admin.icon name="dashboard" size="16" /> {{ __('Return to Dashboard') }}
                                 </x-button>
                             @endif
                         </div>

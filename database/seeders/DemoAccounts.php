@@ -29,6 +29,16 @@ final class DemoAccounts
         return self::$passwordHash ??= Hash::make('p@ssword');
     }
 
+    public static function serial(string $role, int $number): int
+    {
+        return match ($role) {
+            User::ROLE_ADMIN => $number,
+            User::ROLE_CUSTOMER => 1000 + $number,
+            User::ROLE_FARMER => 2000 + $number,
+            User::ROLE_DELIVERY_AGENT => 3000 + $number,
+        };
+    }
+
     public static function email(string $role, int $number): string
     {
         if ($role === User::ROLE_ADMIN && $number === 1) {
@@ -38,8 +48,7 @@ final class DemoAccounts
             self::$emails ??= self::buildEmails();
             return self::$emails[$role.':'.$number] ?? throw new RuntimeException('Unknown demo account number.');
         }
-        $roleOffset = [User::ROLE_ADMIN => 0, User::ROLE_CUSTOMER => 1000, User::ROLE_FARMER => 2000, User::ROLE_DELIVERY_AGENT => 3000][$role];
-        $serial = $roleOffset + $number;
+        $serial = self::serial($role, $number);
         $given = ['aung', 'su', 'thiri', 'kyaw', 'may', 'htet', 'nandar', 'min', 'wai', 'phyo', 'zin', 'thant'];
         $family = ['aung', 'myatnoe', 'htun', 'win', 'kyaw', 'thandar', 'naing', 'oo', 'mon', 'lin', 'soe', 'phyo'];
         $name = $given[($serial - 1) % count($given)].$family[intdiv($serial - 1, count($given)) % count($family)];
@@ -61,8 +70,7 @@ final class DemoAccounts
 
     public static function find(string $role, int $number): ?User
     {
-        $offset = [User::ROLE_ADMIN => 0, User::ROLE_CUSTOMER => 1000, User::ROLE_FARMER => 2000, User::ROLE_DELIVERY_AGENT => 3000][$role];
-        $serial = $offset + $number;
+        $serial = self::serial($role, $number);
         $nrc = MyanmarNrc::canonicalize('12/'.MyanmarNrc::referenceData()['townships']['12'][0]['code'].'(N)'.sprintf('%06d', 800000 + $serial));
         [$first, $last] = self::names($number);
         return User::where('role', $role)->where('phone', '+95977'.sprintf('%07d', $serial))
@@ -87,35 +95,9 @@ final class DemoAccounts
     {
         self::guard();
         $email = self::email($role, $number);
-        if ($role === User::ROLE_ADMIN && $number === 1) {
-            $admin = User::where('email', $email)->first();
-            if ($admin) {
-                if ($admin->role !== User::ROLE_ADMIN) {
-                    throw new RuntimeException('The primary admin email belongs to another role. No account was overwritten.');
-                }
-                $changes = [];
-                if ($admin->account_status !== User::STATUS_ACTIVE) $changes['account_status'] = User::STATUS_ACTIVE;
-                if (! Hash::check('p@ssword', $admin->password)) $changes['password'] = self::password();
-                if ($changes) {
-                    DB::table('users')->where('id', $admin->id)->update($changes);
-                    $admin->forceFill($changes);
-                }
-
-                return $admin;
-            }
-        }
         $existing = self::find($role, $number);
         if ($existing) {
-            if ($role === User::ROLE_ADMIN && $number === 1) {
-                $changes = [];
-                if ($existing->email !== $email) $changes['email'] = $email;
-                if ($existing->account_status !== User::STATUS_ACTIVE) $changes['account_status'] = User::STATUS_ACTIVE;
-                if (! Hash::check('p@ssword', $existing->password)) $changes['password'] = self::password();
-                if ($changes) {
-                    DB::table('users')->where('id', $existing->id)->update($changes);
-                    $existing->forceFill($changes);
-                }
-            } elseif ($role !== User::ROLE_ADMIN) {
+            if ($role !== User::ROLE_ADMIN) {
                 if (User::where('email', $email)->where('id', '!=', $existing->id)->exists()) {
                     throw new RuntimeException('A demo email is already in use. No account was overwritten.');
                 }
@@ -134,8 +116,7 @@ final class DemoAccounts
         if (User::where('email', $email)->exists()) {
             throw new RuntimeException('A demo email is already in use. No account was overwritten.');
         }
-        $offset = [User::ROLE_ADMIN => 0, User::ROLE_CUSTOMER => 1000, User::ROLE_FARMER => 2000, User::ROLE_DELIVERY_AGENT => 3000][$role];
-        if (User::where('phone', '+95977'.sprintf('%07d', $offset + $number))->exists()) {
+        if (User::where('phone', '+95977'.sprintf('%07d', self::serial($role, $number)))->exists()) {
             throw new RuntimeException('A reserved demo phone belongs to another account. No account was created.');
         }
 

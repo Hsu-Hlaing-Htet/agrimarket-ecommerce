@@ -10,10 +10,12 @@ class CustomerSeeder extends Seeder
     public function run(): void
     {
         DemoAccounts::guard();
-        DemoAccounts::password();
         User::withoutEvents(function (): void {
             foreach (range(1, 250) as $number) {
-                DemoAccounts::create(User::ROLE_CUSTOMER, $number);
+                DemoAccounts::create(User::ROLE_CUSTOMER, $number, [
+                    'account_status' => $number % 10 === 0 ? User::STATUS_BANNED : User::STATUS_ACTIVE,
+                    'email_verified_at' => $number % 11 === 0 ? null : now()->subDays(180 + $number),
+                ]);
             }
         });
     }

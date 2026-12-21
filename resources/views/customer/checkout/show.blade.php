@@ -4,22 +4,22 @@
 
 <div class="page-shell cart-page order-detail-page">
     @if (session()->has('order_placed_id') && (int) session('order_placed_id') === $order->id)
-        <x-modal id="order-placed-confirmation" title="Order confirmation" class="order-ticket-modal" :open-on-load="true">
+        <x-modal id="order-placed-confirmation" title="{{ __('Order confirmation') }}" class="order-ticket-modal" :open-on-load="true">
             <x-customer.order-ticket :order="$order" variant="placed" :in-modal="true" />
         </x-modal>
     @endif
     <header class="order-detail__heading">
         <div class="order-detail__title-wrap">
             <x-back-button :href="route('customer.orders.index')" />
-            <h1>Order Details</h1>
+            <h1>{{ __('Order Details') }}</h1>
         </div>
         <x-admin.status-badge :status="$order->status" :label="($order->status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $order->status))))" />
     </header>
     <div class="order-detail__layout">
         <article class="order-receipt">
             <header class="order-receipt__heading"><span class="order-receipt__icon"><x-admin.icon name="cart" size="23" /></span><div><h2>Order #{{ $order->id }}</h2><time datetime="{{ $order->created_at->toIso8601String() }}">Placed on {{ $order->created_at->format('d M Y, H:i') }}</time></div></header>
-            <section class="order-receipt__section order-receipt__farmer"><h2><x-admin.icon name="farmer" size="21" />Farmer</h2><div class="order-receipt__farmer-info"><x-portal.avatar :user="$order->farmer" /><div><strong>{{ $order->farmer_name }}</strong><span>{{ $order->farmer_phone }}</span><span class="order-receipt__address"><x-admin.icon name="home" size="16" />{{ $order->pickup_address }}, {{ $order->pickup_township }}</span></div></div></section>
-            <section class="order-receipt__section"><h2><x-admin.icon name="product" size="21" />Ordered Products</h2><div class="order-detail__items">
+            <section class="order-receipt__section order-receipt__farmer"><h2><x-admin.icon name="farmer" size="21" />{{ __('Farmer') }}</h2><div class="order-receipt__farmer-info"><x-portal.avatar :user="$order->farmer" /><div><strong>{{ $order->farmer_name }}</strong><span>{{ $order->farmer_phone }}</span><span class="order-receipt__address"><x-admin.icon name="home" size="16" />{{ $order->pickup_address }}, {{ $order->pickup_township }}</span></div></div></section>
+            <section class="order-receipt__section"><h2><x-admin.icon name="product" size="21" />{{ __('Ordered Products') }}</h2><div class="order-detail__items">
                 @foreach ($order->items as $item)
                     @php
                         $image = $item->product ? \App\Support\LandingProductImages::resolve($item->product)['main'] : null;
@@ -31,11 +31,11 @@
                     </article>
                 @endforeach
             </div>
-                <div class="order-detail__totals"><div><span>Subtotal</span><strong>{{ number_format((int) $order->subtotal_mmk) }} MMK</strong></div><div><span>Delivery fee</span><strong>{{ number_format((int) $order->delivery_fee_mmk) }} MMK</strong></div><div class="order-detail__grand-total"><span>Total Amount</span><strong>{{ number_format((int) $order->total_mmk) }} MMK</strong></div></div>
+                <div class="order-detail__totals"><div><span>{{ __('Subtotal') }}</span><strong>{{ number_format((int) $order->subtotal_mmk) }} MMK</strong></div><div><span>{{ __('Delivery fee') }}</span><strong>{{ number_format((int) $order->delivery_fee_mmk) }} MMK</strong></div><div class="order-detail__grand-total"><span>{{ __('Total Amount') }}</span><strong>{{ number_format((int) $order->total_mmk) }} MMK</strong></div></div>
             </section>
             @if($order->status === 'DELIVERED')
                 <section class="order-receipt__section order-reviews" aria-labelledby="order-reviews-title">
-                    <h2 id="order-reviews-title"><x-admin.icon name="star" size="21" />Product Reviews</h2>
+                    <h2 id="order-reviews-title"><x-admin.icon name="star" size="21" />{{ __('Product Reviews') }}</h2>
                     @foreach($order->items as $item)
                         @php
                             $review = $item->review;
@@ -50,10 +50,10 @@
                                     @csrf
                                     @if($review) @method('PUT') @endif
                                     <input type="hidden" name="review_item_id" value="{{ $item->id }}">
-                                    <x-feedback.rating-input legend="Your rating" :aria-label="'Rate '.$item->product_name" :value="$reviewingThisItem ? old('rating') : $review?->rating" :error="$reviewingThisItem ? $errors->first('rating') : null" />
+                                    <x-feedback.rating-input legend="{{ __('Your rating') }}" :aria-label="'Rate '.$item->product_name" :value="$reviewingThisItem ? old('rating') : $review?->rating" :error="$reviewingThisItem ? $errors->first('rating') : null" />
                                     <div class="form-field">
-                                        <label for="review-comment-{{ $item->id }}">Your review</label>
-                                        <textarea id="review-comment-{{ $item->id }}" name="comment" rows="4" required minlength="3" maxlength="5000" placeholder="Share your experience with this product" @if($reviewingThisItem && $errors->has('comment')) aria-invalid="true" @endif>{{ $reviewingThisItem ? old('comment') : $review?->comment }}</textarea>
+                                        <label for="review-comment-{{ $item->id }}">{{ __('Your review') }}</label>
+                                        <textarea id="review-comment-{{ $item->id }}" name="comment" rows="4" required minlength="3" maxlength="5000" placeholder="{{ __('Share your experience with this product') }}" @if($reviewingThisItem && $errors->has('comment')) aria-invalid="true" @endif>{{ $reviewingThisItem ? old('comment') : $review?->comment }}</textarea>
                                         @if($reviewingThisItem)
                                             @error('comment')<p class="field-error">{{ $message }}</p>@enderror
                                         @endif
@@ -69,8 +69,8 @@
                 </section>
             @endif
             <div class="order-receipt__bottom">
-                <section><h2><x-admin.icon name="payment" size="20" />Payment Information</h2><dl><div><dt>Payment method</dt><dd>{{ $order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment' }}</dd></div><div><dt>Payment status</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>Reference</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>Paid at</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif</dl></section>
-                <section><h2><x-admin.icon name="home" size="20" />Delivery Information</h2><dl><div><dt>Delivery address</dt><dd>{{ $order->delivery_address }}, {{ $order->delivery_township }}</dd></div><div><dt>Contact</dt><dd>{{ $order->customer_name }}<br>{{ $order->customer_phone }}</dd></div></dl></section>
+                <section><h2><x-admin.icon name="payment" size="20" />{{ __('Payment Information') }}</h2><dl><div><dt>{{ __('Payment method') }}</dt><dd>{{ __($order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment') }}</dd></div><div><dt>{{ __('Payment status') }}</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>{{ __('Reference') }}</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>{{ __('Paid at') }}</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif</dl></section>
+                <section><h2><x-admin.icon name="home" size="20" />{{ __('Delivery Information') }}</h2><dl><div><dt>{{ __('Delivery address') }}</dt><dd>{{ $order->delivery_address }}, {{ $order->delivery_township }}</dd></div><div><dt>{{ __('Contact') }}</dt><dd>{{ $order->customer_name }}<br>{{ $order->customer_phone }}</dd></div></dl></section>
             </div>
         </article>
         <x-order-progress-timeline :order="$order" />

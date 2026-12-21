@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 export const initializeToasts = () => {
     const toastContainer = document.querySelector('[data-toast-container]');
 
@@ -125,10 +127,10 @@ export const initializeToasts = () => {
             if (options === null || typeof options !== 'object') options = {};
             const requestedVariant = typeof options.variant === 'string' ? options.variant : 'info';
             const variant = isToastVariant(requestedVariant) ? requestedVariant : 'info';
-            const title = typeof options.title === 'string' && options.title.trim() !== ''
+            const title = t(typeof options.title === 'string' && options.title.trim() !== ''
                 ? options.title.trim()
-                : toastDefaults[variant].title;
-            const message = typeof options.message === 'string' ? options.message : '';
+                : toastDefaults[variant].title);
+            const message = t(typeof options.message === 'string' ? options.message : '');
             const key = fingerprint(variant, title, message.trim());
             const existing = activeToasts.get(key);
 
@@ -171,7 +173,7 @@ export const initializeToasts = () => {
             closeButton.className = 'toast__dismiss';
             closeButton.type = 'button';
             closeButton.dataset.toastDismiss = '';
-            closeButton.setAttribute('aria-label', `Dismiss notification: ${title}`);
+            closeButton.setAttribute('aria-label', t('Dismiss notification: :title', { title }));
             const fill = document.createElement('span');
             fill.className = 'toast__dismiss-fill';
             fill.setAttribute('aria-hidden', 'true');

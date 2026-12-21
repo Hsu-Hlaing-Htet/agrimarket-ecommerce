@@ -15,7 +15,8 @@ class PortalController extends Controller
         $user = $request->user();
 
         if ($user->hasRole(User::ROLE_ADMIN)) {
-            return view('admin.dashboard', app(DashboardMetrics::class)->get(in_array($request->query('range'), ['7D', '30D', '90D', '12M'], true) ? $request->query('range') : '30D'));
+            $range = $request->validate(['range' => ['nullable', 'in:7D,30D,90D,12M']])['range'] ?? '30D';
+            return view('admin.dashboard', app(DashboardMetrics::class)->get($range));
         }
 
         if ($user->hasRole(User::ROLE_DELIVERY_AGENT)) {
@@ -25,7 +26,7 @@ class PortalController extends Controller
         $portal = self::dataFor($user);
 
         if ($user->hasRole(User::ROLE_FARMER)) {
-            $range = in_array($request->query('range'), ['7D','30D','90D','12M'], true) ? $request->query('range') : '30D';
+            $range = $request->validate(['range' => ['nullable', 'in:7D,30D,90D,12M']])['range'] ?? '30D';
             return view('portals.farmer', app(\App\Services\Farmer\DashboardMetrics::class)->get($user, $range) + compact('portal', 'user'));
         }
 

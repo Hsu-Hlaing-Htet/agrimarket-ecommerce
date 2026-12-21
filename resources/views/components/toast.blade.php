@@ -23,13 +23,13 @@
     </span>
 
     <div class="toast__content">
-        <p class="toast__title">{{ $title }}</p>
+        <p class="toast__title">{{ __($title) }}</p>
         @if ($message !== '')
-            <p class="toast__message">{{ $message }}</p>
+            <p class="toast__message">{{ __($message) }}</p>
         @endif
     </div>
 
-    <button class="toast__dismiss" type="button" data-toast-dismiss aria-label="Dismiss notification: {{ $title }}">
+    <button class="toast__dismiss" type="button" data-toast-dismiss aria-label="{{ __('Dismiss notification: :title', ['title' => __($title)]) }}">
         <span class="toast__dismiss-fill" aria-hidden="true"></span>
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
             <path d="m18 6-12 12M6 6l12 12"/>

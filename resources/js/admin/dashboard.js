@@ -1,3 +1,5 @@
+import { t } from '../features/i18n.js';
+
 const svgNS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}) => {
     const element = document.createElementNS(svgNS, tag);
@@ -19,7 +21,7 @@ const renderSparkline = (element) => {
 };
 const renderLine = (container) => {
     const series = values(container, 'series').map(Number), previous = values(container, 'previous').map(Number), labels = values(container, 'labels');
-    if (!series.length || (!series.some(Boolean) && !previous.some(Boolean))) { container.textContent = 'No data in this period.'; container.classList.add('admin-dashboard-empty'); return; }
+    if (!series.length || (!series.some(Boolean) && !previous.some(Boolean))) { container.textContent = t('No data in this period.'); container.classList.add('admin-dashboard-empty'); return; }
     container.classList.remove('admin-dashboard-empty');
     const width = Math.max(240, Math.round(container.clientWidth || 600));
     const height = 220, left = 58, right = 16, top = 16, bottom = 32;

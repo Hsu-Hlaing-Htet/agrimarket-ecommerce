@@ -30,7 +30,7 @@
     data-required="{{ $required ? 'true' : 'false' }}"
 >
     <label for="{{ $id }}-trigger">
-        {{ $label }}
+        {{ __($label) }}
         @if ($required)<span class="required-mark">*</span>@endif
     </label>
     <button
@@ -59,7 +59,7 @@
         id="{{ $id }}-calendar"
         class="admin-dropdown-select__panel chrono-select__calendar"
         role="dialog"
-        aria-label="Choose {{ strtolower($label) }}"
+        aria-label="{{ __('Choose :date', ['date' => __($label)]) }}"
         aria-hidden="true"
         data-state="closed"
         data-placement="bottom"
@@ -67,7 +67,7 @@
         data-chrono-calendar
     >
         <div class="chrono-select__calendar-header">
-            <button type="button" class="admin-dropdown-select__trigger" aria-label="Previous month" data-chrono-month-change="-1">
+            <button type="button" class="admin-dropdown-select__trigger" aria-label="{{ __('Previous month') }}" data-chrono-month-change="-1">
                 <x-admin.icon name="chevron-left" size="16" />
             </button>
             <div class="chrono-select__calendar-navigation">
@@ -75,7 +75,7 @@
                     :id="$id.'-month'"
                     label="Month"
                     :options="[]"
-                    placeholder="Month"
+                    placeholder="{{ __('Month') }}"
                     align="left"
                     trigger-class="chrono-select__navigation-trigger"
                     portal
@@ -85,22 +85,22 @@
                     :id="$id.'-year'"
                     label="Year"
                     :options="[]"
-                    placeholder="Year"
+                    placeholder="{{ __('Year') }}"
                     align="left"
                     trigger-class="chrono-select__navigation-trigger chrono-select__navigation-trigger--year"
                     portal
                     data-chrono-year
                 />
             </div>
-            <button type="button" class="admin-dropdown-select__trigger" aria-label="Next month" data-chrono-month-change="1">
+            <button type="button" class="admin-dropdown-select__trigger" aria-label="{{ __('Next month') }}" data-chrono-month-change="1">
                 <x-admin.icon name="chevron-right" size="16" />
             </button>
         </div>
         <h3 class="sr-only" aria-live="polite" data-chrono-heading></h3>
         <div class="chrono-select__weekdays" role="row" data-chrono-weekdays></div>
-        <div class="chrono-select__days" role="grid" aria-label="Calendar dates" data-chrono-grid></div>
+        <div class="chrono-select__days" role="grid" aria-label="{{ __('Calendar dates') }}" data-chrono-grid></div>
     </div>
-    <span class="sr-only" id="{{ $hintId }}">{{ $hint }}</span>
+    <span class="sr-only" id="{{ $hintId }}">{{ __($hint) }}</span>
     @if ($errorMessage)
         <span class="field-error" id="{{ $errorId }}">{{ $errorMessage }}</span>
     @endif

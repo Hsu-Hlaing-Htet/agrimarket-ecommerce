@@ -16,7 +16,7 @@
     }
 @endphp
 <article {{ $attributes->class(['market-product-card']) }} data-product-card>
-    <a class="market-product-card__media" href="{{ $detailsUrl }}" aria-label="View {{ $product->name }}" data-product-image-frame>
+    <a class="market-product-card__media" href="{{ $detailsUrl }}" aria-label="{{ __('View :product', ['product' => $product->name]) }}" data-product-image-frame>
         <x-products.image-unavailable class="market-product-card__placeholder" @if($photo) hidden @endif data-product-image-fallback />
         @if($photo)<img @class(['is-crop-cutout' => $demoPhoto]) src="{{ $photo }}" alt="{{ $product->name }}" width="640" height="480" loading="lazy" decoding="async" data-product-image>@endif
         @if($secondPhoto)<img class="fresh-products__second-image" src="{{ $secondPhoto }}" alt="" width="640" height="480" loading="lazy" decoding="async" data-carousel-second-image>@endif
@@ -29,7 +29,7 @@
         <h2><a href="{{ $detailsUrl }}">{{ $product->name }}</a></h2>
         <x-products.rating :product="$product" />
         @if($landing)<p class="market-product-card__farmer"><x-portal.avatar :user="$product->farmer" /><span>{{ $product->farmer->full_name }}</span></p>@endif
-        <strong class="market-product-card__price">{{ number_format((int)$product->price_mmk_per_kg) }} <span>MMK/kg</span></strong>
+        <strong class="market-product-card__price">{{ number_format((int)$product->price_mmk_per_kg) }} <span>{{ __('MMK/kg') }}</span></strong>
         @unless($landing)<p class="market-product-card__stock {{ $outOfStock ? 'is-out' : ($lowStock ? 'is-low' : 'is-in') }}"><span aria-hidden="true"></span>{{ $stockLabel }}</p>@endunless
         @if($showActions)<x-products.cart-action :product="$product" :cart-ready="$cartReady" :available="$available" />@endif
     </div>

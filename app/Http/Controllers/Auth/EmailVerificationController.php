@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\EmailVerificationDelivery;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class EmailVerificationController extends Controller
 {
@@ -17,7 +19,10 @@ class EmailVerificationController extends Controller
             return redirect()->route($this->portalRoute($request));
         }
 
-        return view('auth.verify-email', ['user' => $request->user()]);
+        return view('auth.verify-email', [
+            'user' => $request->user(),
+            'resendAfter' => EmailVerificationDelivery::remainingSeconds($request->user()),
+        ]);
     }
 
     public function verify(Request $request, int $id, string $hash): RedirectResponse
@@ -32,7 +37,7 @@ class EmailVerificationController extends Controller
             event(new Verified($user));
         }
 
-        return redirect()->route($this->portalRoute($request))->with('status', 'email-verified');
+        return redirect()->intended(route($this->portalRoute($request)))->with('status', 'email-verified');
     }
 
     public function resend(Request $request): RedirectResponse
@@ -41,7 +46,18 @@ class EmailVerificationController extends Controller
             return redirect()->route($this->portalRoute($request));
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        $remaining = EmailVerificationDelivery::remainingSeconds($request->user());
+        if ($remaining > 0) {
+            return back()->withErrors(['resend' => __('Please wait :seconds seconds before requesting another email.', ['seconds' => $remaining])]);
+        }
+
+        try {
+            EmailVerificationDelivery::send($request->user());
+        } catch (TransportExceptionInterface $error) {
+            report($error);
+
+            return back()->withErrors(['resend' => __('The verification email could not be sent. Please try again later.')]);
+        }
 
         return back()->with('status', 'verification-link-sent');
     }

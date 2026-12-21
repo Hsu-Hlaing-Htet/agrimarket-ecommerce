@@ -29,12 +29,16 @@ class FarmerSubmissionService
                 $user->nrc = $canonicalNrc;
                 $user->nrc_fingerprint = MyanmarNrc::fingerprint($canonicalNrc);
                 $document = $data['nrc_document']->store('farmer-kyc/'.$user->id, 'local');
-                if (! $document) throw new \RuntimeException('Unable to store verification document.');
+                if (! $document) {
+                    throw ValidationException::withMessages(['nrc_document' => 'The NRC PDF could not be stored. Select the file again and retry.']);
+                }
                 $paths[] = $document;
                 $photo = null;
                 if (! empty($data['farm_photo'])) {
                     $photo = $data['farm_photo']->store('farmer-kyc/'.$user->id, 'local');
-                    if (! $photo) throw new \RuntimeException('Unable to store farm photo.');
+                    if (! $photo) {
+                        throw ValidationException::withMessages(['farm_photo' => 'The farm photo could not be stored. Select the file again and retry.']);
+                    }
                     $paths[] = $photo;
                 }
                 $farm = array_replace(['village_ward' => null, 'ownership_type' => null, 'description' => null], $data['farm']);

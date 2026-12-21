@@ -1,5 +1,6 @@
 import { restoreAuthentication } from '../features/async-auth.js';
 import { refreshAdminDataTable } from './data-table-ajax.js';
+import { t } from '../features/i18n.js';
 
 document.addEventListener('submit', async (event) => {
     const form = event.target;
@@ -16,13 +17,19 @@ document.addEventListener('submit', async (event) => {
     }
 
     try {
-        const response = await fetch(form.action, {
+        const actionUrl = form.getAttribute('action');
+        if (!actionUrl) throw new Error(t('The feedback update URL is unavailable. Refresh the page.'));
+        const response = await fetch(actionUrl, {
             method: 'POST',
             body: new FormData(form),
             credentials: 'same-origin',
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         });
         if (restoreAuthentication(response)) return;
+        if (response.redirected) {
+            window.location.assign(response.url);
+            return;
+        }
         const data = response.headers.get('content-type')?.includes('application/json')
             ? await response.json() : {};
         if (!response.ok) {
@@ -33,7 +40,7 @@ document.addEventListener('submit', async (event) => {
         const badge = scope?.querySelector('[data-feedback-visibility-badge]');
         const actions = scope?.querySelector('[data-feedback-visibility-actions]');
         if (!badge || !actions || typeof data.badge !== 'string' || typeof data.actions !== 'string') {
-            throw new Error('Feedback was saved, but the display could not be updated. Refresh the page.');
+            throw new Error(t('The feedback response could not be confirmed. Refresh the page.'));
         }
         badge.innerHTML = data.badge;
         actions.innerHTML = data.actions;
@@ -43,7 +50,9 @@ document.addEventListener('submit', async (event) => {
         const filter = table?.querySelector('[name="status"]')?.value;
         const sort = table?.querySelector('[name="sort"]')?.value;
         if (table && (filter === 'visible' || filter === 'hidden' || sort === 'status')) {
-            await refreshAdminDataTable(table);
+            if (!await refreshAdminDataTable(table)) {
+                window.AgriMarketToasts?.show({ variant: 'error', message: t('Feedback saved, but the table could not refresh.') });
+            }
         }
     } catch (error) {
         window.AgriMarketToasts?.show({ variant: 'error', message: error.message });

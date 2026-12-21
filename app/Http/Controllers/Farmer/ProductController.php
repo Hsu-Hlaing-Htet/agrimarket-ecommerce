@@ -4,6 +4,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Farmer\SaveProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
 use App\Support\TableCsvExporter;
 use Illuminate\Http\Request;
@@ -71,7 +72,7 @@ class ProductController extends Controller {
         return view('farmer.products.show', ['product' => $product, 'reviews' => $reviews]);
     }
     public function create() { abort_unless(auth()->user()->canSell(),403); return view('farmer.products.form',['product'=>new Product(),'categories'=>Category::where('status','ACTIVE')->orderBy('name')->get()]); }
-    public function edit(Request $request, Product $product) { $this->owned($request,$product); abort_unless($request->user()->canSell(),403); return view('farmer.products.form',['product'=>$product->load('images'),'categories'=>Category::where('status','ACTIVE')->orderBy('name')->get()]); }
+    public function edit(Request $request, Product $product) { $this->owned($request,$product); abort_unless($request->user()->canSell(),403); return view('farmer.products.form',['product'=>$product->load('images'),'categories'=>Category::where('status','ACTIVE')->orWhereKey($product->category_id)->orderBy('name')->get()]); }
     public function store(SaveProductRequest $request) { $this->save($request,new Product()); return redirect()->route('farmer.products.index')->with('success','Product created.'); }
     public function update(SaveProductRequest $request, Product $product) { $this->owned($request,$product); $this->save($request,$product); return redirect()->route('farmer.products.index')->with('success','Product updated.'); }
     private function save(SaveProductRequest $request, Product $product): void {
@@ -79,7 +80,8 @@ class ProductController extends Controller {
         try { DB::transaction(function () use ($request,$product,$data,&$paths,&$old) {
             $farmer=User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail(); abort_unless($farmer->canSell(),403);
             if ($product->exists) { $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); abort_unless($product->farmer_id===$farmer->id,404); }
-            $category=Category::whereKey($data['category_id'])->lockForUpdate()->firstOrFail(); abort_unless($category->status==='ACTIVE',422);
+            $category=Category::whereKey($data['category_id'])->lockForUpdate()->firstOrFail();
+            abort_unless($category->status === 'ACTIVE' || ($product->exists && (int) $product->category_id === (int) $category->id), 422);
             $product->fill(collect($data)->only(['name','category_id','description','price_mmk_per_kg','stock_kg'])->all());
             if (!$product->exists) { $product->farmer_id=$farmer->id; $product->slug=Str::slug($data['name']).'-'.Str::lower(Str::random(8)); }
             $product->save();
@@ -92,8 +94,10 @@ class ProductController extends Controller {
                 foreach ($paths as $position=>$path) $product->images()->create(['path'=>$path,'position'=>$position,'is_main'=>$position===(int)$data['main_image']]);
             }
         }); } catch (\Throwable $error) { Storage::disk('public')->delete($paths); throw $error; }
-        Storage::disk('public')->delete($old);
+        foreach (array_unique($old) as $path) {
+            if (! ProductImage::query()->where('path', $path)->exists()) Storage::disk('public')->delete($path);
+        }
     }
-    public function status(Request $request, Product $product) { $this->owned($request,$product); $request->validate(['status'=>['required','in:ACTIVE,INACTIVE']]); DB::transaction(function () use ($request,$product) { $farmer=User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail(); abort_unless($farmer->canSell(),403); $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); abort_unless($product->farmer_id===$farmer->id,404); if ($request->input('status')==='ACTIVE') abort_unless($product->category()->where('status','ACTIVE')->exists(),422); $product->status=$request->input('status'); $product->save(); }); return $request->expectsJson() ? response()->json(['message' => 'Product status updated.']) : back()->with('success','Product status updated.'); }
+    public function status(Request $request, Product $product) { $this->owned($request,$product); $request->validate(['status'=>['required','in:ACTIVE,INACTIVE']]); DB::transaction(function () use ($request,$product) { $farmer=User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail(); abort_unless($farmer->canSell(),403); $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); abort_unless($product->farmer_id===$farmer->id,404); if ($request->input('status')==='ACTIVE') abort_unless($product->category()->where('status','ACTIVE')->exists(),422); $product->status=$request->input('status'); $product->save(); }); return $request->expectsJson() ? response()->json(['message' => __('Product status updated.')]) : back()->with('success','Product status updated.'); }
     public function destroy(Request $request, Product $product) { $this->owned($request,$product); abort_unless($request->user()->canSell(),403); DB::transaction(function () use ($request,$product) { $product=Product::whereKey($product->id)->lockForUpdate()->firstOrFail(); $this->owned($request,$product); $product->delete(); }); return redirect()->route('farmer.products.index')->with('success','Product removed.'); }
 }

@@ -1,19 +1,19 @@
 @extends('layouts.admin', ['pageTitle' => 'Products', 'breadcrumbs' => ['Admin', 'Catalog', 'Products']])
 @section('content')
-<x-admin.page-heading title="Products" description="Read-only view of farmer product listings." />
-<section class="admin-card" aria-label="Products">
+<x-admin.page-heading title="{{ __('Products') }}" description="{{ __('Read-only view of farmer product listings.') }}" />
+<section class="admin-card" aria-label="{{ __('Products') }}">
     <x-admin.data-table :paginator="$products" :selectable="false" :page-size-enabled="true">
         <x-slot:toolbar>
-            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.products.index') }}" aria-label="Search and filter products" data-table-filter-form>
+            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.products.index') }}" aria-label="{{ __('Search and filter products') }}" data-table-filter-form>
                 <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="updated" data-table-sort-field>
                 <input type="hidden" name="direction" value="{{ $direction }}" data-default-value="desc" data-table-direction-field>
-                <div class="admin-table-toolbar__search"><label class="sr-only" for="admin-product-search">Search products</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="admin-product-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search product, farmer or category" data-table-search></div></div>
+                <div class="admin-table-toolbar__search"><label class="sr-only" for="admin-product-search">{{ __('Search products') }}</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="admin-product-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search product, farmer or category') }}" data-table-search></div></div>
                 <div class="admin-table-toolbar__actions">
                     <x-admin.dropdown-select id="admin-product-farmer" name="farmer" label="Filter by farmer" :value="$filters['farmer'] ?? ''" :options="array_merge([['value'=>'','label'=>'All farmers']], $farmers->map(fn ($farmer) => ['value'=>$farmer->id,'label'=>$farmer->full_name])->all())" />
                     <x-admin.dropdown-select id="admin-product-category" name="category" label="Filter by category" :value="$filters['category'] ?? ''" :options="array_merge([['value'=>'','label'=>'All categories']], $categories->map(fn ($category) => ['value'=>$category->id,'label'=>$category->name])->all())" />
                     <x-admin.dropdown-select id="admin-product-status" name="status" label="Filter by status" :value="$filters['status'] ?? ''" :options="[['value'=>'','label'=>'All statuses'],['value'=>'ACTIVE','label'=>'Active'],['value'=>'INACTIVE','label'=>'Inactive']]" />
-                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('admin.products.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                    <x-button variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" :href="route('admin.products.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
                     <x-admin.table-export :href="route('admin.products.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                 </div>
             </form>
@@ -40,7 +40,7 @@
                         $updatedAt = $product->updated_at->copy()->setTimezone(config('app.timezone'));
                         $stock = str_contains((string)$product->stock_kg, '.') ? rtrim(rtrim((string)$product->stock_kg, '0'), '.') : (string)$product->stock_kg;
                     @endphp
-                    <tr data-product-row tabindex="0" aria-label="View {{ $product->name }}">
+                    <tr data-product-row tabindex="0" aria-label="{{ __('View :product', ['product' => $product->name]) }}">
                         <td class="admin-data-table__row-number" data-table-row-number>{{ $products->firstItem()+$loop->index }}</td>
                         <th scope="row" data-sort-value="{{ $product->name }}"><a href="{{ $detailUrl }}" data-product-link>{{ $product->name }}</a></th>
                         <td data-sort-value="{{ trim($product->farmer_first_name.' '.$product->farmer_last_name) }}">{{ trim($product->farmer_first_name.' '.$product->farmer_last_name) }}</td>

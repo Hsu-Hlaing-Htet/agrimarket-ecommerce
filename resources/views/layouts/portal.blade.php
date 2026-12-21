@@ -13,16 +13,16 @@
                     <span class="portal-brand__logo"><img src="{{ asset('images/brand/logo.png') }}" alt="" width="40" height="40"></span>
                     <span class="portal-brand__text"><strong>AgriMarket</strong><small>{{ $portal['title'] }}</small></span>
                 </a>
-                <button class="portal-icon-button portal-sidebar-toggle portal-sidebar-toggle--desktop" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="portal-sidebar" aria-expanded="true" data-sidebar-toggle data-sidebar-toggle-desktop>
+                <button class="portal-icon-button portal-sidebar-toggle portal-sidebar-toggle--desktop" type="button" aria-label="{{ __('Collapse sidebar') }}" title="{{ __('Collapse sidebar') }}" aria-controls="portal-sidebar" aria-expanded="true" data-sidebar-toggle data-sidebar-toggle-desktop>
                     <span class="sidebar-toggle__icon sidebar-toggle__icon--expanded"><x-admin.icon name="chevron-left" size="18" /></span>
                     <span class="sidebar-toggle__icon sidebar-toggle__icon--collapsed"><x-admin.icon name="chevron-right" size="18" /></span>
                 </button>
             </div>
             <p class="portal-sidebar__eyebrow">{{ $portal['title'] }}</p>
             <nav class="portal-navigation" aria-label="{{ $portal['title'] }} sections">
-                <a class="portal-nav__item {{ request()->routeIs('admin.categories.*') ? '' : 'portal-nav__item--active' }}" href="{{ route('portal.'.$portal['key']) }}" aria-label="Overview" data-sidebar-tooltip="Overview">
+                <a class="portal-nav__item {{ request()->routeIs('admin.categories.*') ? '' : 'portal-nav__item--active' }}" href="{{ route('portal.'.$portal['key']) }}" aria-label="{{ __('Overview') }}" data-sidebar-tooltip="Overview">
                     <x-admin.icon name="dashboard" size="19" />
-                    <span class="portal-nav__label">Overview</span>
+                    <span class="portal-nav__label">{{ __('Overview') }}</span>
                 </a>
             @foreach ($portal['items'] as $item)
                 @php
@@ -60,13 +60,13 @@
                 @else
                     <span class="portal-nav__item portal-nav__item--disabled" aria-disabled="true" aria-label="{{ $item }} — unavailable" data-sidebar-tooltip="{{ $item }} — Not available yet">
                         <x-admin.icon :name="$itemIcon" size="19" />
-                        <span class="portal-nav__copy"><span class="portal-nav__label">{{ $item }}</span><small>Not available yet</small></span>
+                        <span class="portal-nav__copy"><span class="portal-nav__label">{{ $item }}</span><small>{{ __('Not available yet') }}</small></span>
                     </span>
                 @endif
             @endforeach
             </nav>
         </aside>
-        <button class="portal-sidebar-overlay" type="button" aria-label="Close navigation" data-sidebar-overlay tabindex="-1"></button>
+        <button class="portal-sidebar-overlay" type="button" aria-label="{{ __('Close navigation') }}" data-sidebar-overlay tabindex="-1"></button>
 
         <section class="portal-main" id="portal-main" aria-label="{{ $portal['title'] }} content">
             @yield('portal-content')

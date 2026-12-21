@@ -34,7 +34,7 @@ class Product extends Model {
         return $query->where('status', 'ACTIVE')
             ->whereHas('category', fn ($category) => $category->where('status', Category::STATUS_ACTIVE))
             ->whereHas('farmer', fn ($farmer) => $farmer->where('role', User::ROLE_FARMER)
-                ->where('account_status', User::STATUS_ACTIVE)->where('selling_enabled', true)
+                ->where('account_status', User::STATUS_ACTIVE)->whereNotNull('email_verified_at')->where('selling_enabled', true)
                 ->whereHas('latestKycSubmission', fn ($kyc) => $kyc->where('status', 'APPROVED')));
     }
 }

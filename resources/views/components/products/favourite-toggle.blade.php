@@ -19,5 +19,5 @@
         <span class="product-favourite__error" role="alert" hidden></span>
     </form>
 @elseif(!auth()->check())
-    <a class="product-favourite" href="{{ route('login') }}" aria-label="Sign in to save {{ $product->name }}" title="Sign in to save"><x-admin.icon name="heart" size="21" /></a>
+    <a class="product-favourite" href="{{ route('login') }}" aria-label="{{ __('Sign in to save :product', ['product' => $product->name]) }}" title="{{ __('Sign in to save') }}"><x-admin.icon name="heart" size="21" /></a>
 @endif

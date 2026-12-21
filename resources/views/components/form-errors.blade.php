@@ -6,7 +6,7 @@
             <span class="form-errors__icon" aria-hidden="true"><x-toast-icon variant="error" /></span>
         @endif
         <div>
-            <p class="form-errors__title">Please review the following:</p>
+            <p class="form-errors__title">{{ __('Please review the following:') }}</p>
             <ul>
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>

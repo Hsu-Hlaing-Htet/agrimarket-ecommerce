@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use App\Support\EmailUniqueness;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -49,5 +50,10 @@ class UpdateProfileRequest extends FormRequest
             'password' => ['nullable', 'confirmed', Password::min(12)->letters()->numbers()],
             'password_confirmation' => ['nullable', 'string'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['email.unique' => __(EmailUniqueness::MESSAGE)];
     }
 }

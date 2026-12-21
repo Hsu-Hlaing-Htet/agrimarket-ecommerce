@@ -10,14 +10,14 @@
     <section class="admin-card" aria-label="{{ $tab === 'history' ? 'Delivery history' : 'Orders' }}">
         <x-admin.data-table :paginator="$assignments" :selectable="false" :page-size-enabled="true">
             <x-slot:toolbar>
-                <form class="admin-table-toolbar" method="GET" action="{{ $listRoute }}" aria-label="Search and filter delivery tasks" data-table-filter-form>
+                <form class="admin-table-toolbar" method="GET" action="{{ $listRoute }}" aria-label="{{ __('Search and filter delivery tasks') }}" data-table-filter-form>
                     <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="date" data-table-sort-field>
                     <input type="hidden" name="direction" value="{{ $direction }}" data-default-value="{{ $tab === 'assignments' ? 'asc' : 'desc' }}" data-table-direction-field>
-                    <div class="admin-table-toolbar__search"><label class="sr-only" for="agent-task-search">Search delivery tasks</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="agent-task-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search order, farmer or customer" data-table-search></div></div>
+                    <div class="admin-table-toolbar__search"><label class="sr-only" for="agent-task-search">{{ __('Search delivery tasks') }}</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="agent-task-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search order, farmer or customer') }}" data-table-search></div></div>
                     <div class="admin-table-toolbar__actions">
                         <x-admin.dropdown-select id="agent-task-status" name="status" label="Filter by task status" :value="$filters['status'] ?? ''" :options="array_merge([['value'=>'','label'=>'All statuses']], array_map(fn ($status) => ['value'=>$status,'label'=>($status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_',' ',$status))))], $tab === 'history' ? ['COMPLETED','FAILED','REJECTED','EXPIRED'] : ['PENDING']))" />
-                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                        <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="$listRoute" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                        <x-button variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" :href="$listRoute" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
                     </div>
                 </form>
             </x-slot:toolbar>
@@ -74,14 +74,14 @@
                 @endphp
                 <div class="delivery-task-title"><h2 class="admin-section-heading">Order #{{ $order->id }}</h2><x-admin.status-badge :status="$displayStatus" :label="($displayStatus === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_',' ',$displayStatus))))" /></div>
                 @if($assignment->status === 'PENDING')
-                    <div class="delivery-offer-timer" data-offer-expires="{{ $assignment->expires_at->toIso8601String() }}"><span>Offer expires in <strong data-offer-countdown>05:00</strong></span><progress max="300" value="300" aria-label="Time remaining to accept assignment"></progress></div>
+                    <div class="delivery-offer-timer" data-offer-expires="{{ $assignment->expires_at->toIso8601String() }}"><span>{{ __('Offer expires in') }} <strong data-offer-countdown>05:00</strong></span><progress max="300" value="300" aria-label="{{ __('Time remaining to accept assignment') }}"></progress></div>
                 @endif
-                @if($errors->any())<div class="delivery-errors" role="alert"><strong>Action could not be completed.</strong><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>@endif
+                @if($errors->any())<div class="delivery-errors" role="alert"><strong>{{ __('Action could not be completed.') }}</strong><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>@endif
                 @include('delivery-agent.assignments._task')
             @elseif($online)
-                <div class="delivery-workspace-state" role="status"><x-admin.icon name="order" size="34" /><h2 class="admin-section-heading">Waiting for orders</h2><p>You're online. New assignments will appear here when Admin sends an offer.</p><span class="delivery-workspace-state__online"><span></span>Online</span></div>
+                <div class="delivery-workspace-state" role="status"><x-admin.icon name="order" size="34" /><h2 class="admin-section-heading">{{ __('Waiting for orders') }}</h2><p>{{ __('You\'re online. New assignments will appear here when Admin sends an offer.') }}</p><span class="delivery-workspace-state__online"><span></span>{{ __('Online') }}</span></div>
             @else
-                <div class="delivery-workspace-state is-offline" role="status"><x-admin.icon name="order" size="34" /><h2 class="admin-section-heading">You're offline</h2><p>Go Online from your profile menu to receive delivery assignments.</p></div>
+                <div class="delivery-workspace-state is-offline" role="status"><x-admin.icon name="order" size="34" /><h2 class="admin-section-heading">{{ __('You\'re offline') }}</h2><p>{{ __('Go Online from your profile menu to receive delivery assignments.') }}</p></div>
             @endif
         </div>
     @endif

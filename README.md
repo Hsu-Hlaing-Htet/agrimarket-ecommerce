@@ -116,6 +116,12 @@ php artisan storage:link
 
 The storage link serves public product images. KYC files stay private. On Windows, allow symlink creation if the storage-link command reports a permissions error.
 
+### Optional local product photos
+
+Seed photo folders are in `database/seeders/assets/products/{product-type}/`. Each folder contains a `.gitkeep` file and corresponds to a crop type used by `ProductSeeder`. Add your own crop-matched photos as `1.jpg` (or `.jpeg`, `.png`, `.webp`), then optionally `2` and `3` with one of those extensions. Use one file per number; `1` is the primary image, while `2` and `3` are gallery images. Each image must be at most 2 MB. For example, put `1.webp`, `2.jpg`, and `3.png` in `database/seeders/assets/products/tomato/`.
+
+On local demo seeding, available photos are copied to `storage/app/public/products/{product_id}/` with unique filenames; `product_images.path` stores the relative path. Without `1` or an existing valid image, the image-unavailable placeholder appears. The seeder does not replace farmer-uploaded photos. Keep runtime uploads out of Git, and never run demo seeders in production.
+
 ### Re-run local seeders
 
 Only use a separate development database with `APP_ENV=local` and `MAIL_MAILER=log`. The seeders reject other environments. To run the seeders again without resetting existing records:
@@ -159,6 +165,33 @@ To compile assets without a running Vite server:
 ```sh
 npm run build
 ```
+
+## Email verification and Gmail SMTP
+
+New Customer and Farmer accounts receive a verification link that expires after 60 minutes. With the default `MAIL_MAILER=log`, Laravel writes the email and signed link to `storage/logs/laravel.log` instead of sending it. Keep the log mailer while running local seeders, including `php artisan migrate --seed` or `php artisan db:seed`. Open the link from the log in the same browser where the account is signed in. You can request a new link from the verification page after 60 seconds.
+
+To send real email from your own Gmail account **after local seeding**, enable [Google 2-Step Verification](https://support.google.com/accounts/answer/185839), then create a [Google App Password](https://support.google.com/accounts/answer/185833). Some managed or protected Google accounts do not offer App Passwords. Keep the password only in the ignored `.env` file; do not commit or share it.
+
+Replace the mail values in `.env` with your own address and App Password (these are placeholders, not working credentials):
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-address@gmail.com
+MAIL_PASSWORD=YOUR_GOOGLE_APP_PASSWORD
+MAIL_FROM_ADDRESS=your-address@gmail.com
+MAIL_FROM_NAME="AgriMarket"
+```
+
+Clear cached configuration after changing `.env`:
+
+```sh
+php artisan config:clear
+```
+
+The `smtp.gmail.com` server uses port 587 with STARTTLS. Set `APP_URL` to the URL customers will open; production verification links require a correctly configured HTTPS URL. If delivery fails, check SMTP credentials and mail errors in `storage/logs/laravel.log`, then use **Resend verification email**. To run local demo seeders again, switch back to `MAIL_MAILER=log` first.
 
 ## Login Credentials
 

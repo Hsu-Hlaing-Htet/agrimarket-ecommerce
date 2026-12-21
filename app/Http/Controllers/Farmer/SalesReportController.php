@@ -17,7 +17,7 @@ class SalesReportController extends Controller
             'start'=>['required_if:range,custom','nullable','date_format:Y-m-d','before_or_equal:today'],
             'end'=>['required_if:range,custom','nullable','date_format:Y-m-d','after_or_equal:start','before_or_equal:today'],
             'product_search'=>['nullable','string','max:120'],'transaction_search'=>['nullable','string','max:120'],
-            'category'=>['nullable','integer'],'method'=>['nullable','in:COD,MOCK_ONLINE'],
+            'category'=>['nullable','integer','exists:categories,id'],'method'=>['nullable','in:COD,MOCK_ONLINE'],
             'product_sort'=>['nullable','in:name,category,quantity,completed_orders,sales'],
             'transaction_sort'=>['nullable','in:id,customer_name,method,sales,status,completed_at'],
             'product_direction'=>['nullable','in:asc,desc'],'transaction_direction'=>['nullable','in:asc,desc'],
@@ -27,7 +27,13 @@ class SalesReportController extends Controller
         ]);
         $period=$report->period($filters);$farmer=(int)$request->user()->id;
         $products=$report->products($farmer,$period,$filters)->orderBy($filters['product_sort']??'sales',$filters['product_direction']??'desc')->orderBy('pr.id');
-        $transactions=$report->transactions($farmer,$period,$filters)->orderBy(($filters['transaction_sort']??'id') === 'id' ? 'o.id' : ($filters['transaction_sort']??'id'),$filters['transaction_direction']??'desc')->orderBy('o.id');
+        $transactionSortColumns = [
+            'id' => 'o.id', 'customer_name' => 'o.customer_name', 'method' => 'p.method',
+            'sales' => 'o.subtotal_mmk', 'status' => 'p.status', 'completed_at' => 'd.completed_at',
+        ];
+        $transactions=$report->transactions($farmer,$period,$filters)
+            ->orderBy($transactionSortColumns[$filters['transaction_sort']??'id'],$filters['transaction_direction']??'desc')
+            ->orderBy('o.id');
         if($type=$filters['export']??null){
             $query=$type==='products'?$products:$transactions;
             return TableCsvExporter::download($query,'sales-'.$type.'-'.$period['start']->format('Y-m-d').'.csv',

@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const animationDurationMs = (element) => {
     const durations = window.getComputedStyle(element).animationDuration
         .split(',')
@@ -119,7 +121,7 @@ export const initializeDialogs = () => {
         submitButton.setAttribute('aria-busy', 'true');
 
         const label = submitButton.querySelector('[data-modal-submit-label]');
-        if (label) label.textContent = submitButton.dataset.modalLoadingText || 'Saving...';
+        if (label) label.textContent = t(submitButton.dataset.modalLoadingText || 'Saving...');
     });
 
     document.querySelectorAll('dialog[data-dialog-open-on-load]').forEach(openDialog);

@@ -1,3 +1,26 @@
+import { t } from './i18n.js';
+
+const notificationText = (value) => {
+    const patterns = [
+        [/^(New order|Order accepted|Order ready|Delivery assigned|Order picked up|Order in transit|Order delivered|Order rejected|Order cancelled|Order delivery failed) (#\d+)$/, ':event :number'],
+        [/^Payment (paid|failed|cancelled|refunded) for order (#\d+)$/, 'Payment :status for order :number'],
+        [/^Order (#\d+) needs your response\.$/, 'Order :number needs your response.'],
+        [/^Review assignment for order (#\d+)\.$/, 'Review assignment for order :number.'],
+        [/^The offer for order (#\d+) has expired\.$/, 'The offer for order :number has expired.'],
+        [/^A customer reviewed a product in order (#\d+)\.$/, 'A customer reviewed a product in order :number.'],
+    ];
+    for (const [pattern, template] of patterns) {
+        const match = value.match(pattern);
+        if (!match) continue;
+        return t(template, template === ':event :number'
+            ? { event: t(match[1]), number: match[2] }
+            : template === 'Payment :status for order :number'
+                ? { status: t(match[1]), number: match[2] }
+                : { number: match[1] });
+    }
+    return t(value);
+};
+
 export const initializeNotificationMenus = () => {
     document.querySelectorAll('[data-notification-menu]').forEach((menu) => {
         if (menu.dataset.notificationsInitialized === 'true') return;
@@ -23,7 +46,7 @@ export const initializeNotificationMenus = () => {
             const unread = Math.max(0, Number(value) || 0);
             count.hidden = unread === 0;
             count.textContent = unread > 99 ? '99+' : String(unread);
-            button.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Open notifications');
+            button.setAttribute('aria-label', unread ? t('Notifications, :count unread', { count: unread }) : t('Open notifications'));
         };
 
         const render = (items) => {
@@ -40,12 +63,12 @@ export const initializeNotificationMenus = () => {
                 row.dataset.notificationId = item.id;
                 if (!item.read) row.classList.add('is-unread');
                 const heading = document.createElement('strong');
-                heading.textContent = item.title;
+                heading.textContent = notificationText(item.title);
                 const message = document.createElement('span');
-                message.textContent = item.message;
+                message.textContent = notificationText(item.message);
                 const time = document.createElement('time');
                 time.dateTime = item.created_at || '';
-                time.textContent = item.created_at ? new Intl.DateTimeFormat('en-GB', {
+                time.textContent = item.created_at ? new Intl.DateTimeFormat(document.documentElement.lang === 'my' ? 'my-MM' : 'en-GB', {
                     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Yangon',
                 }).format(new Date(item.created_at)) : '';
                 row.append(heading, message, time);
@@ -85,8 +108,8 @@ export const initializeNotificationMenus = () => {
             if (!isOpen()) return;
 
             button.setAttribute('aria-expanded', 'false');
-            button.setAttribute('aria-label', 'Open notifications');
-            button.title = 'Open notifications';
+            button.setAttribute('aria-label', t('Open notifications'));
+            button.title = t('Open notifications');
             panel.dataset.state = 'closing';
             panel.inert = true;
             panel.setAttribute('aria-hidden', 'true');
@@ -116,8 +139,8 @@ export const initializeNotificationMenus = () => {
             panel.inert = false;
             panel.removeAttribute('aria-hidden');
             button.setAttribute('aria-expanded', 'true');
-            button.setAttribute('aria-label', 'Close notifications');
-            button.title = 'Close notifications';
+            button.setAttribute('aria-label', t('Close notifications'));
+            button.title = t('Close notifications');
 
             window.requestAnimationFrame(() => {
                 if (isOpen()) panel.dataset.state = 'open';
@@ -145,7 +168,7 @@ export const initializeNotificationMenus = () => {
                 window.location.assign(target.href);
             } catch {
                 row.disabled = false;
-                error.textContent = 'Notification could not be opened. Please try again.';
+                error.textContent = t('Notification could not be opened. Please try again.');
                 error.hidden = false;
             } finally {
                 opening = false;

@@ -1,17 +1,17 @@
 @extends('layouts.admin', ['pageTitle' => 'Deliveries', 'breadcrumbs' => ['Admin', 'Operations', 'Deliveries']])
 @section('content')
-<x-admin.page-heading title="Deliveries" description="Monitor and manage delivery operations." />
-<section class="admin-card" aria-label="Deliveries">
+<x-admin.page-heading title="{{ __('Deliveries') }}" description="{{ __('Monitor and manage delivery operations.') }}" />
+<section class="admin-card" aria-label="{{ __('Deliveries') }}">
     <x-admin.data-table :paginator="$deliveries" :selectable="false" :page-size-enabled="true" data-admin-deliveries>
         <x-slot:toolbar>
-            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.deliveries.index') }}" aria-label="Search and filter deliveries" data-table-filter-form>
+            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.deliveries.index') }}" aria-label="{{ __('Search and filter deliveries') }}" data-table-filter-form>
                 <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="date" data-table-sort-field>
                 <input type="hidden" name="direction" value="{{ $direction }}" data-default-value="desc" data-table-direction-field>
-                <div class="admin-table-toolbar__search"><label class="sr-only" for="admin-delivery-search">Search deliveries</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="admin-delivery-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search order, agent, farmer or customer" data-table-search></div></div>
+                <div class="admin-table-toolbar__search"><label class="sr-only" for="admin-delivery-search">{{ __('Search deliveries') }}</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="admin-delivery-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search order, agent, farmer or customer') }}" data-table-search></div></div>
                 <div class="admin-table-toolbar__actions">
                     <x-admin.dropdown-select id="admin-delivery-status" name="status" label="Filter by delivery status" :value="$filters['status'] ?? ''" :options="array_merge([['value'=>'','label'=>'All statuses']], array_map(fn ($status) => ['value'=>$status,'label'=>ucwords(strtolower(str_replace('_',' ',$status)))], ['PENDING','ACCEPTED','REJECTED','EXPIRED','PICKED_UP','IN_TRANSIT','DELIVERED','FAILED']))" />
-                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('admin.deliveries.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                    <x-button variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" :href="route('admin.deliveries.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
                     <x-admin.table-export :href="route('admin.deliveries.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                 </div>
             </form>

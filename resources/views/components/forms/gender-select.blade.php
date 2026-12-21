@@ -1,7 +1,7 @@
 @props(['value' => null])
 
 <div class="form-field gender-field">
-    <label for="gender">Gender <span class="field-hint">Optional</span></label>
+    <label for="gender">{{ __('Gender') }} <span class="field-hint">{{ __('Optional') }}</span></label>
     <x-admin.dropdown-select
         id="gender"
         name="gender"

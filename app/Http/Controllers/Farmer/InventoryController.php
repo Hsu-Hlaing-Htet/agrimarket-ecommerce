@@ -86,11 +86,16 @@ class InventoryController extends Controller
             if ($next < 0 || $next > 999999999975) {
                 throw ValidationException::withMessages(['quantity_kg' => 'The resulting stock is outside the allowed range.']);
             }
-            // Until the order workflow defines reservation quantities, do not reduce stock
-            // on a product with order items: that could consume stock already reserved.
-            if ($data['direction'] === 'OUT' && Schema::hasTable('order_items')
-                && DB::table('order_items')->where('product_id', $lockedProduct->id)->exists()) {
-                throw ValidationException::withMessages(['quantity_kg' => 'Stock cannot be reduced while order reservations require review.']);
+            if ($data['direction'] === 'OUT' && Schema::hasTable('order_items') && Schema::hasTable('orders')) {
+                $reserved = (string) (DB::table('order_items')
+                    ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                    ->where('order_items.product_id', $lockedProduct->id)
+                    ->where('orders.status', 'PENDING')
+                    ->selectRaw('COALESCE(SUM(order_items.quantity_kg), 0) AS reserved')
+                    ->value('reserved') ?? '0');
+                if (bccomp($lockedProduct->stock_kg, $reserved, 2) < 0 || bccomp(sprintf('%d.%02d', intdiv($next, 100), $next % 100), $reserved, 2) < 0) {
+                    throw ValidationException::withMessages(['quantity_kg' => 'Stock cannot fall below quantities reserved for pending orders.']);
+                }
             }
             $lockedProduct->stock_kg = sprintf('%d.%02d', intdiv($next, 100), $next % 100);
             $lockedProduct->save();

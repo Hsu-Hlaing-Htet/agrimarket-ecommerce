@@ -15,14 +15,14 @@
                 <div class="admin-table-toolbar__actions">
                     @if($isProduct)<x-admin.dropdown-select id="sales-category" name="category" label="Category" :value="$filters['category']??''" :options="array_merge([['value'=>'','label'=>'All categories']],$categories->map(fn($c)=>['value'=>$c->id,'label'=>$c->name])->all())" />
                     @else<x-admin.dropdown-select id="sales-method" name="method" label="Payment method" :value="$filters['method']??''" :options="[['value'=>'','label'=>'All methods'],['value'=>'COD','label'=>'Cash on Delivery (COD)'],['value'=>'MOCK_ONLINE','label'=>'Online Payment']]" />@endif
-                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button type="button" variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" data-sales-reset="{{ $kind }}"><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                    <x-button type="button" variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" data-sales-reset="{{ $kind }}"><x-admin.icon name="refresh" size="18" /></x-button>
                     <x-admin.table-export :href="route('farmer.sales-reports.index', array_merge(request()->except(['export', 'products_page', 'transactions_page']), ['export' => $isProduct ? 'products' : 'transactions']))" />
                 </div>
             </form>
         </x-slot:toolbar>
 
-        @if($rows->isEmpty())<div class="admin-table-empty"><x-empty-state title="No qualifying sales" message="Try another date range or filter." /></div>@else
+        @if($rows->isEmpty())<div class="admin-table-empty"><x-empty-state title="{{ __('No qualifying sales') }}" message="Try another date range or filter." /></div>@else
         <table class="ui-table admin-data-table__table" data-admin-table data-server-sort data-row-number-start="{{ $rows->firstItem() }}"><thead><tr><x-admin.table-heading label="No." column="row-number" :sortable="false" :resizable="false" min-width="64" />@foreach($columns as $column=>$label)<x-admin.table-heading :label="$label" :column="$column" :default-sort="$sort===$column?$direction:null" min-width="145" />@endforeach</tr></thead><tbody>
         @foreach($rows as $row)<tr @unless($isProduct) class="admin-order-row" tabindex="0" role="link" data-admin-order-href="{{ route('farmer.orders.show',$row->id) }}" @endunless>
             <td data-table-row-number>{{ $rows->firstItem()+$loop->index }}</td>

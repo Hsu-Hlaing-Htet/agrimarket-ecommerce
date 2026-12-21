@@ -1,3 +1,5 @@
+import { t } from './features/i18n.js';
+
 const root = document.documentElement;
 const toggle = document.querySelector('[data-theme-toggle]');
 const isPortalTheme = root.dataset.themeScope === 'portal';
@@ -14,13 +16,13 @@ function applyTheme(theme) {
 
     if (toggle) {
         const nextTheme = selectedTheme === 'dark' ? 'light' : 'dark';
-        const nextAction = `Switch to ${nextTheme} mode`;
+        const nextAction = t(nextTheme === 'dark' ? 'Switch to dark mode' : 'Switch to light mode');
         toggle.setAttribute('aria-label', nextAction);
         toggle.setAttribute('title', nextAction);
         toggle.setAttribute('aria-pressed', String(selectedTheme === 'dark'));
 
         const label = toggle.querySelector('[data-theme-toggle-label]');
-        const labelText = `${nextTheme === 'dark' ? 'Dark' : 'Light'} mode`;
+        const labelText = t(nextTheme === 'dark' ? 'Dark mode' : 'Light mode');
 
         if (label) {
             label.textContent = labelText;

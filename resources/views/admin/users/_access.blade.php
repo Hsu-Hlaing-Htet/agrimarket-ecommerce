@@ -14,7 +14,7 @@
                 <input type="hidden" name="status" value="{{ $restrict ? ($agent ? 'SUSPENDED' : 'BANNED') : 'ACTIVE' }}">
                 @include('admin.users._status-list-filters')
                 <x-button type="submit" data-modal-submit>{{ $label }}</x-button>
-                <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
+                <x-button type="button" variant="quiet" data-dialog-close>{{ __('Cancel') }}</x-button>
             </form>
         </x-modal>
     @elseif ($labeled ?? false)

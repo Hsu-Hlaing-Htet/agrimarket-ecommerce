@@ -28,7 +28,7 @@
     @endif
 
     <div class="form-field">
-        <label for="{{ $fieldId('name') }}">Category name <span class="required-mark">*</span></label>
+        <label for="{{ $fieldId('name') }}">{{ __('Category name') }} <span class="required-mark">*</span></label>
         <input
             id="{{ $fieldId('name') }}"
             name="name"
@@ -45,7 +45,7 @@
     </div>
 
     <div class="form-field">
-        <label for="{{ $fieldId('description') }}">Description <span class="field-hint">Optional</span></label>
+        <label for="{{ $fieldId('description') }}">{{ __('Description') }} <span class="field-hint">{{ __('Optional') }}</span></label>
         <textarea
             id="{{ $fieldId('description') }}"
             name="description"
@@ -58,15 +58,15 @@
     </div>
 
     <div class="form-field">
-        <label for="{{ $fieldId('status') }}">Status <span class="required-mark">*</span></label>
+        <label for="{{ $fieldId('status') }}">{{ __('Status') }} <span class="required-mark">*</span></label>
         <select
             id="{{ $fieldId('status') }}"
             name="status"
             required
             @if ($useOldCategoryInput && $errors->has('status')) aria-invalid="true" aria-describedby="{{ $fieldId('status') }}-error" @endif
         >
-            <option value="ACTIVE" @selected($selectedStatus === 'ACTIVE')>Active</option>
-            <option value="INACTIVE" @selected($selectedStatus === 'INACTIVE')>Inactive</option>
+            <option value="ACTIVE" @selected($selectedStatus === 'ACTIVE')>{{ __('Active') }}</option>
+            <option value="INACTIVE" @selected($selectedStatus === 'INACTIVE')>{{ __('Inactive') }}</option>
         </select>
         @if ($useOldCategoryInput && $errors->has('status'))
             <span class="field-error" id="{{ $fieldId('status') }}-error">{{ $errors->first('status') }}</span>
@@ -78,9 +78,9 @@
             <span data-modal-submit-label>{{ $category->exists ? 'Save changes' : 'Create category' }}</span>
         </x-button>
         @if ($modalContext !== null)
-            <x-button type="button" variant="quiet" data-dialog-close>Cancel</x-button>
+            <x-button type="button" variant="quiet" data-dialog-close>{{ __('Cancel') }}</x-button>
         @else
-            <x-button variant="quiet" href="{{ route('admin.categories.index') }}">Cancel</x-button>
+            <x-button variant="quiet" href="{{ route('admin.categories.index') }}">{{ __('Cancel') }}</x-button>
         @endif
     </div>
 </form>

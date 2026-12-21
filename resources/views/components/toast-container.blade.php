@@ -3,7 +3,7 @@
     $notifications = [];
     $statusMessages = [
         'signed-out' => ['variant' => 'info', 'title' => 'Signed out', 'message' => 'You have signed out.'],
-        'account-created' => ['variant' => 'success', 'title' => 'Account created', 'message' => 'Verify your email before using checkout.'],
+        'account-created' => ['variant' => 'success', 'title' => 'Account created', 'message' => 'Check your inbox and verify your email address.'],
         'email-verified' => ['variant' => 'success', 'title' => 'Email verified', 'message' => 'Your email address is verified.'],
         'email-changed' => ['variant' => 'warning', 'title' => 'Verify your new email', 'message' => 'Verify your new email address to continue.'],
         'profile-updated' => ['variant' => 'success', 'title' => 'Profile updated', 'message' => 'Your account details were saved.'],
@@ -65,7 +65,7 @@
     }
 @endphp
 
-<div class="toast-stack" data-toast-container data-toast-defaults='@json($toastDefaults)' aria-label="Notifications">
+<div class="toast-stack" data-toast-container data-toast-defaults='@json($toastDefaults)' aria-label="{{ __('Notifications') }}">
     @foreach ($uniqueNotifications as $notification)
         <x-toast
             :variant="$notification['variant']"

@@ -10,6 +10,7 @@ use App\Support\TableCsvExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class FarmerController extends Controller
 {
@@ -27,15 +28,17 @@ class FarmerController extends Controller
         $filters = $request->validate([
             'tab' => ['nullable', Rule::in(['verified', 'new'])],
             'search' => ['nullable', 'string', 'max:120'],
-            'status' => ['nullable', Rule::in(['ACTIVE', 'BANNED', 'PENDING', 'REJECTED'])],
+            'status' => ['nullable', Rule::in(['ACTIVE', 'SUSPENDED', 'BANNED', 'PENDING', 'REJECTED'])],
             'page' => ['nullable', 'integer', 'min:1'],
             'sort' => ['nullable', Rule::in(['name', 'email', 'phone', 'farm', 'status', 'date'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
             'export' => ['nullable', Rule::in(['csv'])],
         ]);
         $tab = $filters['tab'] ?? 'verified';
-        $statuses = $tab === 'verified' ? ['ACTIVE', 'BANNED'] : ['PENDING', 'REJECTED'];
-        if (! in_array($filters['status'] ?? '', $statuses, true)) unset($filters['status']);
+        $statuses = $tab === 'verified' ? ['ACTIVE', 'SUSPENDED', 'BANNED'] : ['PENDING', 'REJECTED'];
+        if (filled($filters['status'] ?? null) && ! in_array($filters['status'], $statuses, true)) {
+            throw ValidationException::withMessages(['status' => 'Choose a status available for this tab.']);
+        }
         $query = User::query()->where('role', User::ROLE_FARMER)
             ->with(['farmerProfile', 'latestKycSubmission'])
             ->whereHas('latestKycSubmission', fn ($q) => $q->whereIn('status', $tab === 'verified' ? ['APPROVED'] : ['PENDING', 'REJECTED']));

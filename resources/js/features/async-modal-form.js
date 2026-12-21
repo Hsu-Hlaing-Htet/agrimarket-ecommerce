@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { visitAdminPage } from '../admin/navigation.js';
 import { restoreAuthentication } from './async-auth.js';
 
@@ -28,7 +29,7 @@ document.addEventListener('submit', async event => {
             return;
         }
         if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
-            throw new Error(response.status === 419 ? 'Session expired. Please sign in again.' : 'Changes could not be saved.');
+            throw new Error(response.status === 419 ? t('Session expired. Please sign in again.') : t('Changes could not be saved.'));
         }
 
         const documentResponse = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -49,7 +50,7 @@ document.addEventListener('submit', async event => {
         window.AgriMarketToasts?.show({
             variant: toast?.dataset.toastVariant || 'success',
             title: toast?.querySelector('.toast__title')?.textContent?.trim(),
-            message: toast?.querySelector('.toast__message')?.textContent?.trim() || 'Changes saved.',
+            message: toast?.querySelector('.toast__message')?.textContent?.trim() || t('Changes saved.'),
         });
     } catch (error) {
         window.AgriMarketToasts?.show({ variant: 'error', message: error.message });

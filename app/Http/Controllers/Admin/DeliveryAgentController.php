@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveDeliveryAgentRequest;
 use App\Models\User;
 use App\Support\MyanmarNrc;
+use App\Support\EmailUniqueness;
 use Illuminate\View\View;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Illuminate\Validation\ValidationException;
 
 class DeliveryAgentController extends Controller
 {
@@ -49,6 +51,9 @@ class DeliveryAgentController extends Controller
                 return $agent;
             });
         } catch (QueryException $exception) {
+            if (EmailUniqueness::isConflict($exception)) {
+                throw ValidationException::withMessages(['email' => EmailUniqueness::MESSAGE]);
+            }
             if ($this->isNrcFingerprintConflict($exception)) {
                 return back()
                     ->withInput()
@@ -98,6 +103,9 @@ class DeliveryAgentController extends Controller
                 $deliveryAgent->save();
             });
         } catch (QueryException $exception) {
+            if (EmailUniqueness::isConflict($exception)) {
+                throw ValidationException::withMessages(['email' => EmailUniqueness::MESSAGE]);
+            }
             if ($this->isNrcFingerprintConflict($exception)) {
                 return back()
                     ->withInput()

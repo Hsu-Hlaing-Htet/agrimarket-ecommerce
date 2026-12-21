@@ -47,8 +47,7 @@ class UserFactory extends Factory
      */
     public function demo(string $role, int $number): static
     {
-        $offset = [User::ROLE_ADMIN => 0, User::ROLE_CUSTOMER => 1000, User::ROLE_FARMER => 2000, User::ROLE_DELIVERY_AGENT => 3000][$role];
-        $serial = $offset + $number;
+        $serial = \Database\Seeders\DemoAccounts::serial($role, $number);
         $townships = ['Kamayut', 'Hlaing', 'Insein', 'Mingaladon', 'Thanlyin', 'Hmawbi', 'Hlegu'];
         $township = $townships[$number % count($townships)];
         [$first, $last] = \Database\Seeders\DemoAccounts::names($number);
@@ -66,10 +65,10 @@ class UserFactory extends Factory
             'address' => \Database\Seeders\DemoAccounts::address($number),
             'township' => $township,
             'role' => $role,
-            'account_status' => $role !== User::ROLE_ADMIN && $number % 10 === 0 ? ($role === User::ROLE_DELIVERY_AGENT ? User::STATUS_SUSPENDED : User::STATUS_BANNED) : User::STATUS_ACTIVE,
-            'selling_enabled' => $role === User::ROLE_FARMER ? false : null,
-            'is_online' => $role === User::ROLE_DELIVERY_AGENT ? $number % 3 === 0 : null,
-            'email_verified_at' => $role !== User::ROLE_ADMIN && $number % 11 === 0 ? null : now()->subDays(180 + $number),
+            'account_status' => User::STATUS_ACTIVE,
+            'selling_enabled' => null,
+            'is_online' => null,
+            'email_verified_at' => now()->subDays(180 + $number),
             'created_at' => now()->subDays(181 + $number),
             'updated_at' => now()->subDays(180 + $number),
             'remember_token' => null,

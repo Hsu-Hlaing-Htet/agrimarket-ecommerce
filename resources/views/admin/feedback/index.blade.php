@@ -1,26 +1,26 @@
 @extends('layouts.admin', ['pageTitle' => 'Customer Feedback', 'breadcrumbs' => ['Admin', 'Support', 'Customer Feedback']])
 @section('content')
-<x-admin.page-heading title="Customer Feedback" description="Review platform feedback and manage public testimonials." />
+<x-admin.page-heading title="{{ __('Customer Feedback') }}" description="{{ __('Review platform feedback and manage public testimonials.') }}" />
 <x-form-errors />
-<section class="admin-card" aria-label="Customer feedback">
+<section class="admin-card" aria-label="{{ __('Customer feedback') }}">
     <x-admin.data-table :paginator="$feedback" :selectable="false" :page-size-enabled="true">
         <x-slot:toolbar>
-            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.feedback.index') }}" data-table-filter-form aria-label="Search and filter customer feedback">
+            <form class="admin-table-toolbar" method="GET" action="{{ route('admin.feedback.index') }}" data-table-filter-form aria-label="{{ __('Search and filter customer feedback') }}">
                 <input type="hidden" name="sort" value="{{ $sort }}" data-default-value="date" data-table-sort-field>
                 <input type="hidden" name="direction" value="{{ $direction }}" data-default-value="desc" data-table-direction-field>
-                <div class="admin-table-toolbar__search"><label class="sr-only" for="feedback-search">Search customer or feedback</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="feedback-search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="120" placeholder="Search customer or feedback" data-table-search></div></div>
+                <div class="admin-table-toolbar__search"><label class="sr-only" for="feedback-search">{{ __('Search customer or feedback') }}</label><div class="admin-search-field"><x-admin.icon name="search" size="18" /><input id="feedback-search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="120" placeholder="{{ __('Search customer or feedback') }}" data-table-search></div></div>
                 <div class="admin-table-toolbar__actions">
                     <x-admin.dropdown-select id="feedback-status" name="status" label="Visibility" :value="$filters['status'] ?? ''" :options="[['value' => '', 'label' => 'All visibility'], ['value' => 'visible', 'label' => 'Visible'], ['value' => 'hidden', 'label' => 'Hidden']]" />
                     <x-admin.dropdown-select id="feedback-consent-filter" name="consent" label="Public consent" :value="$filters['consent'] ?? ''" :options="[['value' => '', 'label' => 'All consent'], ['value' => 'yes', 'label' => 'Consented'], ['value' => 'no', 'label' => 'Private']]" />
-                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters"><x-admin.icon name="filter" size="18" /></x-button>
-                    <x-button variant="quiet" class="admin-toolbar-icon" title="Reset filters" aria-label="Reset filters" :href="route('admin.feedback.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
+                    <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}"><x-admin.icon name="filter" size="18" /></x-button>
+                    <x-button variant="quiet" class="admin-toolbar-icon" title="{{ __('Reset filters') }}" aria-label="{{ __('Reset filters') }}" :href="route('admin.feedback.index')" data-table-clear-filters><x-admin.icon name="refresh" size="18" /></x-button>
                     <x-admin.table-export :href="route('admin.feedback.index', [...request()->except(['page', 'export']), 'export' => 'csv'])" />
                 </div>
             </form>
         </x-slot:toolbar>
 
         @if($feedback->isEmpty())
-            <div class="admin-table-empty"><x-empty-state title="No feedback found" message="Customer feedback will appear here. Try adjusting active filters." /></div>
+            <div class="admin-table-empty"><x-empty-state :title="filled($filters['search'] ?? null) || filled($filters['status'] ?? null) || filled($filters['consent'] ?? null) ? 'No matching feedback' : 'No feedback yet'" :message="filled($filters['search'] ?? null) || filled($filters['status'] ?? null) || filled($filters['consent'] ?? null) ? 'Try changing the search or filters.' : 'Customer feedback will appear here after submission.'" /></div>
         @else
             <table class="ui-table admin-data-table__table" data-data-table-grid data-server-sort data-row-number-start="{{ $feedback->firstItem() }}">
                 <thead><tr>

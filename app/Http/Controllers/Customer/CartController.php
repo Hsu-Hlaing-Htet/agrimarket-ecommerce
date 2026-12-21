@@ -66,7 +66,7 @@ class CartController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Product added to cart.',
+                'message' => __('Product added to cart.'),
                 'cart_count' => $request->user()->cartItems()->count(),
             ])->header('Cache-Control', 'private, no-store');
         }

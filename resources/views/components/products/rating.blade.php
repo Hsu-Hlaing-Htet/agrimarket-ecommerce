@@ -14,5 +14,5 @@
             </span>
         @endfor
     </span>
-    @if($count)<strong>{{ $average }}</strong><span>({{ $count }})</span>@else<span>No reviews yet</span>@endif
+    @if($count)<strong>{{ $average }}</strong><span>({{ $count }})</span>@else<span>{{ __('No reviews yet') }}</span>@endif
 </p>

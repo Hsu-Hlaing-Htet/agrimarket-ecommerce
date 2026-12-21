@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const hundredths = (value) => {
     if (!/^(?:0|[1-9][0-9]{0,9})(?:\.(?:00|25|50|75))?$/.test(value)) return null;
     const [whole, fraction = ''] = value.split('.');
@@ -15,9 +17,9 @@ const updatePreview = (form) => {
         ? current + (direction === 'OUT' ? -amount : amount)
         : null;
     if (next === null) {
-        preview.textContent = 'New stock: —';
+        preview.textContent = t('New stock: —');
     } else if (next < 0 || next > 999999999975) {
-        preview.textContent = 'New stock: outside the allowed range';
+        preview.textContent = t('New stock: outside the allowed range');
     } else {
         preview.textContent = `New stock: ${formatStock(next)} kg`;
     }
@@ -47,7 +49,7 @@ document.addEventListener('click', (event) => {
     const status = form.querySelector('[data-inventory-status]');
     status.classList.toggle('admin-status-badge--active', inStock);
     status.classList.toggle('admin-status-badge--inactive', !inStock);
-    form.querySelector('[data-inventory-status-label]').textContent = inStock ? 'In Stock' : 'Out of Stock';
+    form.querySelector('[data-inventory-status-label]').textContent = t(inStock ? 'In Stock' : 'Out of Stock');
     form.querySelector('[name="direction"][value="IN"]').checked = true;
     form.querySelector('[name="quantity_kg"]').value = '';
     updatePreview(form);

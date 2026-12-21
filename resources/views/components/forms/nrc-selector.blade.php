@@ -78,7 +78,7 @@
             maxlength="6"
             pattern="[0-9]{6}"
             placeholder="000000"
-            aria-label="Six-digit NRC number"
+            aria-label="{{ __('Six-digit NRC number') }}"
             aria-describedby="{{ $descriptionIds }}"
             @if ($required) required @endif
             @if ($errorMessage) aria-invalid="true" @endif
@@ -92,7 +92,7 @@
         value="{{ $initialValue }}"
         data-nrc-value
     >
-    <span class="sr-only" id="{{ $hintId }}">Choose the numeric state code, township code and NRC type, then enter six digits. Leading zeros are preserved.</span>
+    <span class="sr-only" id="{{ $hintId }}">{{ __('Choose the numeric state code, township code and NRC type, then enter six digits. Leading zeros are preserved.') }}</span>
     @if ($errorMessage)
         <span class="field-error" id="{{ $errorId }}" data-server-field-error>{{ $errorMessage }}</span>
     @endif

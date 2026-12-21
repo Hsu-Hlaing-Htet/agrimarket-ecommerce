@@ -58,7 +58,7 @@ class AssignmentController extends Controller
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
-            'status' => ['nullable', Rule::in(['PENDING','CONFIRMED','PACKING','READY_FOR_PICKUP','ASSIGNED','PICKED_UP','IN_TRANSIT','DELIVERED','REJECTED','CANCELLED','DELIVERY_FAILED','COMPLETED','FAILED','EXPIRED'])],
+            'status' => ['nullable', Rule::in($history ? ['COMPLETED','FAILED','REJECTED','EXPIRED'] : ['PENDING'])],
             'sort' => ['nullable', Rule::in(['order','farmer','customer','status','date'])],
             'direction' => ['nullable', Rule::in(['asc','desc'])],
             'per_page' => ['nullable', 'integer', Rule::in([15,30,50])],

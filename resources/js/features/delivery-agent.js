@@ -1,5 +1,6 @@
 import { updateAssignmentCountdown } from './assignment-countdown.js';
 import { restoreAuthentication } from './async-auth.js';
+import { t } from './i18n.js';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || event.defaultPrevented || event.target.closest('a,button,input,form,[data-no-row-dialog],[data-column-resizer]')) return;
@@ -52,13 +53,13 @@ document.querySelector('[data-agent-availability-form]')?.addEventListener('subm
         if (restoreAuthentication(response)) return;
         if (!response.ok) {
             const result = await response.json().catch(() => ({}));
-            throw new Error(result.errors?.is_online?.[0] || result.message || 'Availability could not be updated.');
+            throw new Error(result.errors?.is_online?.[0] || t(result.message || 'Availability could not be updated.'));
         }
         const result = await response.json();
         toggle.setAttribute('aria-checked', result.is_online ? 'true' : 'false');
         form.querySelector('[name="is_online"]').value = result.is_online ? '0' : '1';
         const label = form.querySelector('[data-agent-availability-label]');
-        if (label) label.textContent = result.is_online ? 'Online' : 'Offline';
+        if (label) label.textContent = t(result.is_online ? 'Online' : 'Offline');
         const dot = form.querySelector('.agent-availability-section__status .agent-presence-avatar__dot');
         if (dot) dot.className = `agent-presence-avatar__dot ${result.is_online ? 'is-online' : 'is-offline'}`;
         const avatarDot = document.querySelector('.agent-presence-avatar > .agent-presence-avatar__dot');
@@ -84,7 +85,7 @@ document.querySelector('[data-agent-availability-form]')?.addEventListener('subm
         error.hidden = false;
     } finally {
         delete toggle.dataset.processing;
-        toggle.disabled = form.querySelector('[data-agent-availability-label]')?.textContent === 'Busy';
+        toggle.disabled = form.querySelector('[data-agent-availability-label]')?.textContent === t('Busy');
     }
 });
 
@@ -116,11 +117,11 @@ if (workspace) {
                 return;
             }
             if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
-                throw new Error('Delivery action could not be completed. Please try again.');
+                throw new Error(t('Delivery action could not be completed. Please try again.'));
             }
             const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
             const next = doc.querySelector('[data-agent-workspace]');
-            if (!next) throw new Error('Delivery status could not be confirmed. Please refresh the page.');
+            if (!next) throw new Error(t('Delivery status could not be confirmed. Please refresh the page.'));
             const validation = next.querySelector('.delivery-errors, .field-error');
             if (validation) throw new Error(validation.querySelector('li')?.textContent?.trim() || validation.textContent.trim());
             workspace.replaceChildren(...Array.from(next.childNodes));
@@ -134,7 +135,7 @@ if (workspace) {
             message.className = 'field-error';
             message.dataset.agentActionError = '';
             message.setAttribute('role', 'alert');
-            message.textContent = failure.message || 'Delivery action could not be completed.';
+            message.textContent = t(failure.message || 'Delivery action could not be completed.');
             form.prepend(message);
         } finally {
             actionPending = false;

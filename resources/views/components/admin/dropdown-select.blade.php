@@ -21,13 +21,14 @@
 ])
 
 @php($selectedValue = (string) $value)
-@php($selectedLabel = $placeholder)
+@php($selectedLabel = __($placeholder))
+@php($optionLabel = fn ($option) => (string) ($option['value'] ?? '') === '' || preg_match('/^[A-Z_]+$/', (string) ($option['value'] ?? '')) || in_array((string) ($option['value'] ?? ''), ['visible', 'hidden', 'pending', 'approved', 'rejected', 'expired', 'active', 'inactive'], true) ? __($option['label']) : $option['label'])
 @php($triggerDescription = trim(($describedBy ?? '').($required ? ' '.$id.'-dropdown-error' : '')))
 @php($selectedAvatar = null)
 @php($selectedInitials = '')
 @foreach ($options as $option)
     @if ((string) $option['value'] === $selectedValue)
-        @php($selectedLabel = $option['label'])
+        @php($selectedLabel = $optionLabel($option))
         @php($selectedAvatar = $option['avatar_url'] ?? null)
         @php($selectedInitials = $option['initials'] ?? '')
     @endif
@@ -56,7 +57,7 @@
         class="admin-dropdown-select__trigger {{ $triggerClass }}"
         id="{{ $id }}"
         type="button"
-        aria-label="{{ $label }}: {{ $selectedLabel }}"
+        aria-label="{{ __($label) }}: {{ $selectedLabel }}"
         aria-haspopup="listbox"
         aria-expanded="false"
         aria-controls="{{ $searchable ? $id.'-options' : $id.'-listbox' }}"
@@ -65,9 +66,9 @@
         @if ($invalid) data-server-invalid="true" @endif
         @if ($triggerDescription !== '') aria-describedby="{{ $triggerDescription }}" @endif
         data-dropdown-trigger
-        data-dropdown-label="{{ $label }}"
-        data-dropdown-placeholder="{{ $placeholder }}"
-        @if ($title) title="{{ $title }}" @endif
+        data-dropdown-label="{{ __($label) }}"
+        data-dropdown-placeholder="{{ __($placeholder) }}"
+        @if ($title) title="{{ __($title) }}" @endif
         @disabled($disabled)
     >
         @if ($optionAvatar)
@@ -97,16 +98,16 @@
         class="admin-dropdown-select__panel {{ $searchable ? 'admin-dropdown-select__panel--searchable' : '' }}"
         id="{{ $id }}-listbox"
         role="{{ $searchable ? 'presentation' : 'listbox' }}"
-        @if (! $searchable) aria-label="{{ $label }}" @endif
+        @if (! $searchable) aria-label="{{ __($label) }}" @endif
         data-dropdown-panel
         data-state="closed"
         data-placement="bottom"
         hidden
     >
         @if ($searchable)
-            <label class="admin-dropdown-select__search" for="{{ $id }}-search"><x-admin.icon name="search" size="16" /><input id="{{ $id }}-search" type="search" placeholder="{{ $searchPlaceholder }}" autocomplete="off" data-dropdown-search aria-label="{{ $searchPlaceholder }}"></label>
+            <label class="admin-dropdown-select__search" for="{{ $id }}-search"><x-admin.icon name="search" size="16" /><input id="{{ $id }}-search" type="search" placeholder="{{ __($searchPlaceholder) }}" autocomplete="off" data-dropdown-search aria-label="{{ __($searchPlaceholder) }}"></label>
             <p class="admin-dropdown-select__search-status" role="status" aria-live="polite" data-dropdown-search-status hidden></p>
-            <div class="admin-dropdown-select__options" id="{{ $id }}-options" role="listbox" aria-label="{{ $label }}" data-dropdown-options>
+            <div class="admin-dropdown-select__options" id="{{ $id }}-options" role="listbox" aria-label="{{ __($label) }}" data-dropdown-options>
         @endif
         @foreach ($options as $option)
             @php($selected = (string) $option['value'] === $selectedValue)
@@ -125,7 +126,7 @@
                         <span data-dropdown-option-initials>{{ $option['initials'] ?? '' }}</span>
                     </span>
                 @endif
-                <span data-dropdown-option-label>{{ $option['label'] }}</span>
+                <span data-dropdown-option-label>{{ $optionLabel($option) }}</span>
                 <x-admin.icon name="check" size="15" />
             </div>
         @endforeach
@@ -135,7 +136,7 @@
     </div>
     @if ($required)
         <span class="field-error" id="{{ $id }}-dropdown-error" hidden data-dropdown-error>
-            Choose {{ strtolower($label) }}.
+            {{ __('Choose :label.', ['label' => __($label)]) }}
         </span>
     @endif
 </div>

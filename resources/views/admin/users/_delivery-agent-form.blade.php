@@ -11,7 +11,7 @@
     @endif
 
     <div class="form-field">
-        <label for="first_name">First name <span class="required-mark">*</span></label>
+        <label for="first_name">{{ __('First name') }} <span class="required-mark">*</span></label>
         <input
             id="first_name"
             name="first_name"
@@ -28,7 +28,7 @@
     </div>
 
     <div class="form-field">
-        <label for="last_name">Last name <span class="field-hint">Optional</span></label>
+        <label for="last_name">{{ __('Last name') }} <span class="field-hint">{{ __('Optional') }}</span></label>
         <input
             id="last_name"
             name="last_name"
@@ -44,7 +44,7 @@
     </div>
 
     <div class="form-field">
-        <label for="email">Email <span class="required-mark">*</span></label>
+        <label for="email">{{ __('Email') }} <span class="required-mark">*</span></label>
         <input
             id="email"
             name="email"
@@ -55,13 +55,11 @@
             required
             @if ($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif
         >
-        @if ($errors->has('email'))
-            <span class="field-error" id="email-error">{{ $errors->first('email') }}</span>
-        @endif
+        <x-forms.field-error name="email" id="email-error" />
     </div>
 
     <div class="form-field">
-        <label for="phone">Phone <span class="required-mark">*</span></label>
+        <label for="phone">{{ __('Phone') }} <span class="required-mark">*</span></label>
         <input
             id="phone"
             name="phone"
@@ -94,7 +92,7 @@
     />
 
     <div class="form-field agent-address">
-        <label for="address">Address <span class="field-hint">Optional</span></label>
+        <label for="address">{{ __('Address') }} <span class="field-hint">{{ __('Optional') }}</span></label>
         <textarea id="address" name="address" autocomplete="street-address" rows="3" maxlength="2000"
             @error('address') aria-invalid="true" aria-describedby="address-error" @enderror>{{ old('address', $agent->address) }}</textarea>
         @error('address') <span class="field-error" id="address-error">{{ $message }}</span> @enderror
@@ -104,6 +102,6 @@
         <x-button type="submit">
             <span>{{ $agent->exists ? 'Save changes' : 'Create' }}</span>
         </x-button>
-        <x-button variant="quiet" :href="route('admin.delivery-agents.index')">Cancel</x-button>
+        <x-button variant="quiet" :href="route('admin.delivery-agents.index')">{{ __('Cancel') }}</x-button>
     </div>
 </form>

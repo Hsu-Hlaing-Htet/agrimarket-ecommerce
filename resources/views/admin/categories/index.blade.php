@@ -6,9 +6,9 @@
 @endphp
 
 @section('content')
-    <x-admin.page-heading title="Categories" description="Manage product categories on AgriMarket.">
+    <x-admin.page-heading title="{{ __('Categories') }}" description="{{ __('Manage product categories on AgriMarket.') }}">
         <x-button type="button" data-dialog-open="category-create-modal">
-            <span class="admin-button-icon" aria-hidden="true">+</span> Add
+            <span class="admin-button-icon" aria-hidden="true">+</span> {{ __('Add') }}
         </x-button>
     </x-admin.page-heading>
     <section class="admin-card" aria-labelledby="category-table-title">
@@ -19,14 +19,14 @@
             :selectable="false"
         >
             <x-slot:toolbar>
-                <form class="admin-table-toolbar" method="GET" action="{{ route('admin.categories.index') }}" aria-label="Search and filter categories" data-table-filter-form>
+                <form class="admin-table-toolbar" method="GET" action="{{ route('admin.categories.index') }}" aria-label="{{ __('Search and filter categories') }}" data-table-filter-form>
                     <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'name' }}" data-default-value="name" data-table-sort-field>
                     <input type="hidden" name="direction" value="{{ $filters['direction'] ?? 'asc' }}" data-default-value="asc" data-table-direction-field>
                     <div class="admin-table-toolbar__search">
-                        <label class="sr-only" for="category-search">Search categories</label>
+                        <label class="sr-only" for="category-search">{{ __('Search categories') }}</label>
                         <div class="admin-search-field">
                             <x-admin.icon name="search" size="18" />
-                            <input id="category-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search categories" maxlength="120" data-table-search>
+                            <input id="category-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search categories') }}" maxlength="120" data-table-search>
                         </div>
                     </div>
 
@@ -43,15 +43,15 @@
                             ]"
                         />
 
-                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters">
+                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}">
                             <x-admin.icon name="filter" size="18" />
                         </x-button>
 
                         <x-button
                             variant="quiet"
                             class="admin-toolbar-icon"
-                            title="Reset filters"
-                            aria-label="Reset filters"
+                            title="{{ __('Reset filters') }}"
+                            aria-label="{{ __('Reset filters') }}"
                             :href="route('admin.categories.index')"
                             data-table-clear-filters
                         ><x-admin.icon name="refresh" size="18" /></x-button>
@@ -67,7 +67,7 @@
                         :message="(int) $summary->total_count === 0 ? 'Add an approved crop category to begin organizing marketplace products.' : 'Try a different search or status filter.'"
                     >
                         @if ((int) $summary->total_count === 0)
-                            <x-button type="button" data-dialog-open="category-create-modal">Add the first category</x-button>
+                            <x-button type="button" data-dialog-open="category-create-modal">{{ __('Add the first category') }}</x-button>
                         @endif
                     </x-empty-state>
                 </div>
@@ -107,8 +107,8 @@
                                 <td data-sort-value="{{ $updatedAt->getTimestamp() }}"><time datetime="{{ $updatedAt->toAtomString() }}">{{ $updatedAt->format('d M Y') }}</time></td>
                                 <td>
                                     <div class="admin-category-row-actions">
-                                        <button class="admin-table-action" type="button" data-dialog-open="category-edit-{{ $category->id }}" aria-label="Edit {{ $category->name }}" title="Edit category">
-                                            <x-admin.icon name="edit" size="16" /><span class="sr-only">Edit</span>
+                                        <button class="admin-table-action" type="button" data-dialog-open="category-edit-{{ $category->id }}" aria-label="{{ __('Edit :name', ['name' => $category->name]) }}" title="{{ __('Edit category') }}">
+                                            <x-admin.icon name="edit" size="16" /><span class="sr-only">{{ __('Edit') }}</span>
                                         </button>
                                     </div>
                                 </td>
@@ -119,8 +119,8 @@
             @endif
         <x-modal
             id="category-create-modal"
-            title="Add Category"
-            description="Create a crop category for the marketplace."
+            title="{{ __('Add Category') }}"
+            description="{{ __('Create a crop category for the marketplace.') }}"
             :open-on-load="$createModalHasErrors"
         >
             @include('admin.categories._form', [
@@ -139,39 +139,39 @@
 
             <x-modal
                 id="category-details-{{ $category->id }}"
-                title="Category Details"
-                description="Review this category and its current status."
+                title="{{ __('Category Details') }}"
+                description="{{ __('Review this category and its current status.') }}"
             >
                 <dl class="admin-category-details">
                     <div>
-                        <dt>Category name</dt>
+                        <dt>{{ __('Category name') }}</dt>
                         <dd>{{ $category->name }}</dd>
                     </div>
                     <div>
-                        <dt>Status</dt>
+                        <dt>{{ __('Status') }}</dt>
                         <dd><x-admin.status-badge :status="$category->status" /></dd>
                     </div>
                     <div class="admin-category-details__description">
-                        <dt>Description</dt>
+                        <dt>{{ __('Description') }}</dt>
                         <dd>{{ $category->description ?: 'No description provided.' }}</dd>
                     </div>
                     <div>
-                        <dt>Created</dt>
+                        <dt>{{ __('Created') }}</dt>
                         <dd><time datetime="{{ $createdAt->toAtomString() }}">{{ $createdAt->format('d M Y, H:i') }}</time></dd>
                     </div>
                     <div>
-                        <dt>Last updated</dt>
+                        <dt>{{ __('Last updated') }}</dt>
                         <dd><time datetime="{{ $categoryUpdatedAt->toAtomString() }}">{{ $categoryUpdatedAt->format('d M Y, H:i') }}</time></dd>
                     </div>
                 </dl>
                 <div class="admin-category-modal-actions">
-                    <x-button type="button" variant="quiet" data-dialog-close>Close</x-button>
+                    <x-button type="button" variant="quiet" data-dialog-close>{{ __('Close') }}</x-button>
                 </div>
             </x-modal>
 
             <x-modal
                 id="category-edit-{{ $category->id }}"
-                title="Edit Category"
+                title="{{ __('Edit Category') }}"
                 :description="'Update '.$category->name.' and its availability.'"
                 :open-on-load="$editModalHasErrors"
             >

@@ -17,7 +17,7 @@
     <x-admin.page-heading :title="$managementTitle" :description="$pageDescription">
         @if ($canProvisionDeliveryAgents)
             <x-button :href="route('admin.delivery-agents.create')">
-                <span class="admin-button-icon" aria-hidden="true">+</span> Create
+                <span class="admin-button-icon" aria-hidden="true">+</span> {{ __('Create') }}
             </x-button>
         @endif
     </x-admin.page-heading>
@@ -28,14 +28,14 @@
             :selectable="false"
         >
             <x-slot:toolbar>
-                <form class="admin-table-toolbar" method="GET" action="{{ route($managementRoute.'.index') }}" aria-label="Search and filter users" data-table-filter-form>
+                <form class="admin-table-toolbar" method="GET" action="{{ route($managementRoute.'.index') }}" aria-label="{{ __('Search and filter users') }}" data-table-filter-form>
                     <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'name' }}" data-default-value="name" data-table-sort-field>
                     <input type="hidden" name="direction" value="{{ $filters['direction'] ?? 'asc' }}" data-default-value="asc" data-table-direction-field>
                     <div class="admin-table-toolbar__search">
-                        <label class="sr-only" for="user-search">Search users</label>
+                        <label class="sr-only" for="user-search">{{ __('Search users') }}</label>
                         <div class="admin-search-field">
                             <x-admin.icon name="search" size="18" />
-                            <input id="user-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search name, email, or phone" maxlength="120" data-table-search>
+                            <input id="user-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Search name, email, or phone') }}" maxlength="120" data-table-search>
                         </div>
                     </div>
 
@@ -52,14 +52,14 @@
                                 ...($roleSpecificRole === 'DELIVERY_AGENT' ? [] : [['value' => 'BANNED', 'label' => 'Banned']]),
                             ]"
                         />
-                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="Apply filters" aria-label="Apply filters">
+                        <x-button type="submit" variant="quiet" class="admin-toolbar-icon" title="{{ __('Apply filters') }}" aria-label="{{ __('Apply filters') }}">
                             <x-admin.icon name="filter" size="18" />
                         </x-button>
                         <x-button
                             variant="quiet"
                             class="admin-toolbar-icon"
-                            title="Reset filters"
-                            aria-label="Reset filters"
+                            title="{{ __('Reset filters') }}"
+                            aria-label="{{ __('Reset filters') }}"
                             :href="route($managementRoute.'.index')"
                             data-table-clear-filters
                         ><x-admin.icon name="refresh" size="18" /></x-button>
@@ -81,7 +81,7 @@
                             : 'Use the pagination controls to review other accounts.'"
                     >
                         @if ($users->total() === 0 && $canProvisionDeliveryAgents)
-                            <x-button :href="route('admin.delivery-agents.create')">Add a Delivery Agent</x-button>
+                            <x-button :href="route('admin.delivery-agents.create')">{{ __('Add a Delivery Agent') }}</x-button>
                         @endif
                     </x-empty-state>
                 </div>
@@ -127,7 +127,7 @@
                                 <td>
                                     <div class="admin-user-row-actions" data-no-row-dialog>
                                         @if ($canProvisionDeliveryAgents && $user->role === \App\Models\User::ROLE_DELIVERY_AGENT)
-                                            <a class="admin-table-action" href="{{ route('admin.delivery-agents.edit', $user) }}" aria-label="Edit {{ $fullName }}" title="Edit delivery agent">
+                                            <a class="admin-table-action" href="{{ route('admin.delivery-agents.edit', $user) }}" aria-label="{{ __('Edit :name', ['name' => $fullName]) }}" title="{{ __('Edit delivery agent') }}">
                                                 <x-admin.icon name="edit" size="18" />
                                             </a>
                                         @endif

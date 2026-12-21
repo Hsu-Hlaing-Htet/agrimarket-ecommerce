@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\User;
 use App\Support\MyanmarNrc;
+use App\Support\EmailUniqueness;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -79,5 +80,10 @@ class SaveDeliveryAgentRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:2000'],
             'township' => ['prohibited'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['email.unique' => EmailUniqueness::MESSAGE];
     }
 }

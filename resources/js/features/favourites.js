@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { restoreAuthentication } from './async-auth.js';
 
 document.addEventListener('submit', async (event) => {
@@ -14,7 +15,7 @@ document.addEventListener('submit', async (event) => {
     error.hidden = true;
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
-    status.textContent = 'Updating Favorites…';
+    status.textContent = t('Updating Favorites…');
 
     try {
         const response = await fetch(wasSaved ? form.dataset.deleteUrl : form.dataset.storeUrl, {
@@ -31,14 +32,14 @@ document.addEventListener('submit', async (event) => {
             window.location.assign(response.url);
             return;
         }
-        if (!response.ok) throw new Error('Favorites could not be updated. Please try again.');
+        if (!response.ok) throw new Error(t('Favorites could not be updated. Please try again.'));
         const {saved} = await response.json();
 
         document.querySelectorAll('[data-favourite-toggle]').forEach((other) => {
             if (other.dataset.storeUrl !== form.dataset.storeUrl) return;
             const control = other.querySelector('button');
             control.setAttribute('aria-pressed', String(saved));
-            control.setAttribute('aria-label', `${saved ? 'Remove from' : 'Add to'} Favorites: ${control.dataset.productName}`);
+            control.setAttribute('aria-label', t(saved ? 'Remove from Favorites: :name' : 'Add to Favorites: :name', { name: control.dataset.productName }));
             control.title = saved ? 'Remove from Favorites' : 'Add to Favorites';
             other.action = saved ? other.dataset.deleteUrl : other.dataset.storeUrl;
             other.querySelector('input[name="_method"]')?.remove();
@@ -49,7 +50,7 @@ document.addEventListener('submit', async (event) => {
                 method.value = 'DELETE';
                 other.append(method);
             }
-            other.querySelector('[role="status"]').textContent = saved ? 'Saved to Favorites' : 'Removed from Favorites';
+            other.querySelector('[role="status"]').textContent = t(saved ? 'Saved to Favorites' : 'Removed from Favorites');
         });
 
         if (!saved && form.closest('[data-favourites-list]')) {
@@ -57,7 +58,7 @@ document.addEventListener('submit', async (event) => {
             if (count) {
                 const next = Math.max(0, Number(count.dataset.count) - 1);
                 count.dataset.count = String(next);
-                count.textContent = `${next.toLocaleString()} saved ${next === 1 ? 'product' : 'products'}`;
+                count.textContent = t(':count saved products', { count: next.toLocaleString() });
                 count.hidden = next === 0;
             }
             const list = form.closest('[data-favourites-list]');
@@ -71,9 +72,9 @@ document.addEventListener('submit', async (event) => {
             }
             form.dispatchEvent(new Event('listing:refresh', { bubbles: true }));
         }
-        status.textContent = saved ? 'Saved to Favorites' : 'Removed from Favorites';
+        status.textContent = t(saved ? 'Saved to Favorites' : 'Removed from Favorites');
     } catch (reason) {
-        error.textContent = reason.message || 'Favorites could not be updated. Please try again.';
+        error.textContent = reason.message || t('Favorites could not be updated. Please try again.');
         error.hidden = false;
         status.textContent = error.textContent;
     } finally {

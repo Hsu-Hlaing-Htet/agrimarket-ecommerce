@@ -2,6 +2,9 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @switch($name)
+        @case('globe')
+            <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.5-4.5 5.5-4.5 9s1.5 6.5 4.5 9M12 3c3 2.5 4.5 5.5 4.5 9s-1.5 6.5-4.5 9"/>
+            @break
         @case('arrow-right')
             <path d="M4 12h16m-6-6 6 6-6 6"/>
             @break

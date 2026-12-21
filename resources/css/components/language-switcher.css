@@ -1,0 +1,10 @@
+.language-switcher { position: relative; flex: 0 0 auto; color: var(--text); }
+.language-switcher summary { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 5px; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px; color: inherit; font-size: 12px; font-weight: 600; list-style: none; cursor: pointer; white-space: nowrap; }
+.language-switcher summary::-webkit-details-marker { display: none; }
+.language-switcher summary:hover, .language-switcher[open] summary { border-color: var(--border); background: var(--surface-muted); }
+.language-switcher summary:focus-visible, .language-switcher button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.language-switcher__menu { position: absolute; z-index: 100; top: calc(100% + 8px); right: 0; min-width: 150px; padding: 5px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 30px rgb(0 0 0 / 10%); }
+.language-switcher__menu form { margin: 0; }
+.language-switcher__menu button { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.language-switcher__menu button:hover, .language-switcher__menu button[aria-current] { background: var(--surface-muted); color: var(--action); }
+@media (max-width: 480px) { .language-switcher__current { display: none; } .language-switcher summary { padding-inline: 6px; } }

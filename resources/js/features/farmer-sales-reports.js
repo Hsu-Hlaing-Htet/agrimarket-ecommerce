@@ -1,6 +1,7 @@
 import { initializeChronoSelects, validateChronoSelects } from '../admin/chrono-select.js';
 import { initializeAdminDashboard } from '../admin/dashboard.js';
 import { initializeAdminDataTables } from '../admin/data-table.js';
+import { t } from './i18n.js';
 import { initializeAdminDropdowns } from '../admin/dropdown-select.js';
 let pending = null;
 const load = async (url, push = true) => {
@@ -14,10 +15,10 @@ const load = async (url, push = true) => {
         const response = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal, credentials: 'same-origin' });
         if (!response.ok) {
             const result = await response.json().catch(() => ({}));
-            throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'The report could not be updated.');
+            throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || t('The report could not be updated.'));
         }
         const next = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-sales-report]');
-        if (!next || !root.isConnected) throw new Error('The report could not be updated.');
+        if (!next || !root.isConnected) throw new Error(t('The report could not be updated.'));
         // Keep the current chart and sparklines when their actual inputs have not changed.
         next.querySelectorAll('[data-dashboard-line], [data-sparkline]').forEach((element, index) => {
             const old = root.querySelectorAll('[data-dashboard-line], [data-sparkline]')[index];
@@ -58,7 +59,7 @@ document.addEventListener('submit', event => {
     event.preventDefault(); event.stopImmediatePropagation();
     if (!validateChronoSelects(form)) {
         const error = form.closest('[data-sales-report]').querySelector('[data-sales-error]');
-        error.textContent = 'Select valid start and end dates. The end date must be on or after the start date and not in the future.'; error.hidden = false; return;
+        error.textContent = t('Select valid start and end dates. The end date must be on or after the start date and not in the future.'); error.hidden = false; return;
     }
     load(formUrl(form));
 }, true);

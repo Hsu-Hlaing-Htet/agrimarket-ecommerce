@@ -10,7 +10,7 @@ class EnsureFarmerCanSell
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->canSell(), 403, 'An active account, approved KYC and selling permission are required.');
+        abort_unless($request->user()?->canSell(), 403, 'An active account, verified email, approved KYC and selling permission are required.');
         return $next($request);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\CustomerFarmerVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -82,8 +83,20 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasRole(self::ROLE_FARMER)
             && $this->isActive()
+            && $this->hasVerifiedEmail()
             && $this->selling_enabled
             && $this->latestKycSubmission()->where('status', 'APPROVED')->exists();
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if ($this->hasRole(self::ROLE_CUSTOMER) || $this->hasRole(self::ROLE_FARMER)) {
+            $this->notify(new CustomerFarmerVerifyEmail);
+
+            return;
+        }
+
+        parent::sendEmailVerificationNotification();
     }
 
     protected $fillable = [
