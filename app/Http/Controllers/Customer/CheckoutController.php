@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\CheckoutService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -62,7 +63,8 @@ class CheckoutController extends Controller
         return view('customer.checkout.create', [
             'farmer' => $farmer,
             'quote' => $quote,
-            'token' => (string) Str::uuid(),
+            'token' => Str::isUuid((string) $request->old('checkout_token'))
+                ? (string) $request->old('checkout_token') : (string) Str::uuid(),
         ]);
     }
 
@@ -75,7 +77,14 @@ class CheckoutController extends Controller
             'quote_signature' => ['required', 'string', 'size:64', 'regex:/\A[a-f0-9]{64}\z/'],
             'payment_method' => ['required', 'in:COD,MOCK_ONLINE'],
         ]);
-        $order = $checkout->place($request->user(), $farmer, $data['checkout_token'], $data['quote_signature'], $data['payment_method']);
+        try {
+            $order = $checkout->place($request->user(), $farmer, $data['checkout_token'], $data['quote_signature'], $data['payment_method']);
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()->withInput($request->except('quote_signature'))
+                ->withErrors(['payment_method' => 'Checkout result could not be confirmed. Check Orders before retrying.']);
+        }
         $response = redirect()->route('customer.orders.show', $order)
             ->with('success', 'Order placed. Waiting for farmer acceptance.');
         return $order->wasRecentlyCreated ? $response->with('order_placed_id', $order->id) : $response;

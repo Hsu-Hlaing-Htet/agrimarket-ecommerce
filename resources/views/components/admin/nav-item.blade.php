@@ -5,11 +5,12 @@
     'active' => false,
     'disabled' => false,
     'accessibleLabel' => null,
+    'badge' => null,
 ])
 
 @php
     $isDisabled = $disabled || ! $href;
-    $accessibleLabel ??= $isDisabled ? __($label).' — '.__('Unavailable') : __($label);
+    $accessibleLabel ??= $isDisabled ? __($label).' — '.__('Unavailable') : __($label).($badge > 0 ? ', '.$badge.' '.__('unread') : '');
     $classes = ['admin-nav-item'];
 
     if ($active) {
@@ -28,5 +29,6 @@
 @else
     <a class="{{ implode(' ', $classes) }}" href="{{ $href }}" aria-label="{{ $accessibleLabel }}" @if ($active) aria-current="page" @endif data-sidebar-tooltip="{{ __($label) }}">
         <x-admin.icon :name="$icon" /><span class="admin-nav-item__label">{{ __($label) }}</span>
+        @if ($badge !== null && $badge > 0)<span class="admin-nav-item__badge" aria-label="{{ $badge }} {{ __('unread') }}">{{ $badge > 99 ? '99+' : $badge }}</span>@endif
     </a>
 @endif

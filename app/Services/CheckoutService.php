@@ -42,6 +42,10 @@ class CheckoutService
             $existing = Order::where('checkout_token', $token)->first();
             if ($existing) {
                 abort_unless($existing->customer_id === $customer->id && $existing->farmer_id === $farmer->id, 404);
+                if ($existing->payment_method !== $method || ! $existing->payment
+                    || ($method === 'MOCK_ONLINE' && $existing->payment->status !== 'PAID')) {
+                    throw ValidationException::withMessages(['payment_method' => 'This checkout has already changed. Review your cart and start a new checkout.']);
+                }
                 return $existing;
             }
             $lockedFarmer = User::whereKey($farmer->id)->lockForUpdate()->firstOrFail();
@@ -95,7 +99,6 @@ class CheckoutService
                 'pickup_address' => $lockedFarmer->address,
                 'pickup_township' => $lockedFarmer->township,
             ]);
-            app(OrderStatusService::class)->recordCreation($order, $lockedCustomer);
             foreach ($quote['lines'] as $line) {
                 $order->items()->create([
                     'product_id' => $line['product']->id,
@@ -105,7 +108,16 @@ class CheckoutService
                     'subtotal_mmk' => $line['subtotal'],
                 ]);
             }
-            $order->payment()->create(['method' => $method, 'status' => 'PENDING', 'amount_mmk' => $quote['total']]);
+            $payment = $order->payment()->create([
+                'method' => $method,
+                'status' => $method === 'MOCK_ONLINE' ? 'PAID' : 'PENDING',
+                'amount_mmk' => $quote['total'],
+                'reference' => $method === 'MOCK_ONLINE' ? 'MOCK-'.$order->id.'-'.substr(hash('sha256', $token), 0, 12) : null,
+                'paid_at' => $method === 'MOCK_ONLINE' ? now() : null,
+            ]);
+            // Farmer review begins only after the simulated online payment is recorded.
+            app(OrderStatusService::class)->recordCreation($order, $lockedCustomer);
+            if ($method === 'MOCK_ONLINE') app(MarketplaceNotifications::class)->payment($payment);
             CartItem::whereIn('id', $items->pluck('id'))->delete();
 
             return $order;

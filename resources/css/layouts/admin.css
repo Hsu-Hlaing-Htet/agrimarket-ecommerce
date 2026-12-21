@@ -242,6 +242,21 @@
     text-overflow: ellipsis;
 }
 
+.admin-nav-item__badge {
+    display: grid;
+    min-width: 19px;
+    height: 19px;
+    padding-inline: 4px;
+    margin-left: auto;
+    place-items: center;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
 .admin-workspace {
     min-height: 100vh;
     margin-left: var(--admin-sidebar-width);

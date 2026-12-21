@@ -44,6 +44,7 @@
         @if($payment->status === 'REFUNDED' || $payment->refunded_at)
             <section class="admin-user-section">
                 <h2>{{ __('Refund Information') }}</h2>
+                @if($payment->method === 'MOCK_ONLINE')<p>{{ __('This refund is simulated; no real payment provider was charged or refunded.') }}</p>@endif
                 <dl class="admin-user-details">
                     @if($payment->status === 'REFUNDED')
                         <div><dt>{{ __('Full Refund') }}</dt><dd>{{ number_format((int) $payment->amount_mmk) }} MMK</dd></div>

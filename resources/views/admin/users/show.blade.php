@@ -1,7 +1,9 @@
 @extends('layouts.admin', ['pageTitle' => 'Account Details', 'breadcrumbs' => ['Admin', $listTitle, 'Account Details']])
 
 @section('content')
-    @php($role = str($user->role)->lower()->replace('_', ' ')->title())
+    @php
+        $role = str($user->role)->lower()->replace('_', ' ')->title();
+    @endphp
     <div class="admin-user-detail-page">
     <x-back-button :href="route($managementRoute.'.index', $list)" />
     <x-admin.page-heading title="{{ __('Account Details') }}">
