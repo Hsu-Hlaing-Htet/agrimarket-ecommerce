@@ -28,6 +28,9 @@ class OrderController extends Controller
         $perPage = (int) ($filters['per_page'] ?? 15);
         $hasFilters = filled($filters['search'] ?? null) || filled($filters['status'] ?? null);
         $query = Order::query()->where('farmer_id', $request->user()->id)
+            ->where(fn ($orders) => $orders->where('payment_method', 'COD')
+                ->orWhere('status', '!=', 'PENDING')
+                ->orWhereHas('payment', fn ($payment) => $payment->where('status', 'PAID')))
             ->with(['customer', 'payment', 'items'])
             ->withCount('items')
             ->when($filters['search'] ?? null, function ($query, $term): void {
@@ -57,6 +60,9 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): View
     {
         abort_unless($order->farmer_id === $request->user()->id, 404);
+        if ($order->status === 'PENDING' && $order->payment_method === 'MOCK_ONLINE') {
+            abort_unless($order->payment()->where('status', 'PAID')->exists(), 404);
+        }
         return view('farmer.orders.show', ['order' => $order->load('items.product.images', 'payment', 'customer', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
     }
 
@@ -65,8 +71,8 @@ class OrderController extends Controller
         abort_unless(in_array($action, ['accept', 'reject', 'ready'], true), 404);
         $service->transition($request->user(), $order, $action);
         return redirect()->route('farmer.orders.show', $order)->with('success', match ($action) {
-            'accept' => $order->payment_method === 'MOCK_ONLINE' ? 'Order accepted, simulated online payment completed, and preparation started.' : 'Order accepted. Cash on Delivery (COD) is pending and preparation started.',
-            'reject' => 'Order rejected. Reservation released.',
+            'accept' => $order->payment_method === 'MOCK_ONLINE' ? 'Order accepted. The simulated online payment was completed at checkout, and preparation started.' : 'Order accepted. Cash on Delivery (COD) is pending and preparation started.',
+            'reject' => $order->payment_method === 'MOCK_ONLINE' ? 'Order rejected. The simulated online payment was fully refunded.' : 'Order rejected. Reservation released.',
             'ready' => 'Order is ready for pickup.',
         });
     }

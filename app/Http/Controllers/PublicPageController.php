@@ -9,6 +9,8 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\CustomerFeedback;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 
 class PublicPageController extends Controller
 {
@@ -119,9 +121,15 @@ class PublicPageController extends Controller
         return view('public.how-it-works');
     }
 
-    public function contact(): View
+    public function contact(Request $request): View
     {
-        return view('public.contact');
+        if (! $request->session()->has('contact_submission_token')) {
+            $request->session()->put('contact_submission_token', (string) Str::uuid());
+        }
+
+        return view('public.contact', [
+            'submissionToken' => $request->session()->get('contact_submission_token'),
+        ]);
     }
 
     public function faq(): View

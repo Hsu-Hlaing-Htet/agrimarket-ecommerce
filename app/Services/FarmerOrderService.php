@@ -22,11 +22,31 @@ class FarmerOrderService
 
             if ($action === 'reject') {
                 $this->requireStatus($lockedOrder, 'PENDING');
-                app(OrderStatusService::class)->transition($lockedOrder, 'REJECTED', $farmer);
-                $payment->status = 'CANCELLED';
+                if ($lockedOrder->payment_method === 'MOCK_ONLINE') {
+                    if ($payment->method !== 'MOCK_ONLINE' || $payment->status !== 'PAID' || ! $payment->paid_at || ! str_starts_with((string) $payment->reference, 'MOCK-')
+                        || bccomp((string) $payment->amount_mmk, (string) $lockedOrder->total_mmk, 0) !== 0) {
+                        throw ValidationException::withMessages(['payment' => 'Online payment must be confirmed before this order can be rejected.']);
+                    }
+                    $payment->status = 'REFUNDED';
+                    $payment->refunded_at = now();
+                } else {
+                    if ($payment->method !== 'COD' || $payment->status !== 'PENDING' || $payment->paid_at) {
+                        throw ValidationException::withMessages(['payment' => 'COD payment is not awaiting collection.']);
+                    }
+                    $payment->status = 'CANCELLED';
+                }
                 $payment->save();
+                app(OrderStatusService::class)->transition($lockedOrder, 'REJECTED', $farmer);
             } elseif ($action === 'accept') {
                 $this->requireStatus($lockedOrder, 'PENDING');
+                if ($lockedOrder->payment_method === 'MOCK_ONLINE') {
+                    if ($payment->method !== 'MOCK_ONLINE' || $payment->status !== 'PAID' || ! $payment->paid_at || ! str_starts_with((string) $payment->reference, 'MOCK-')
+                        || bccomp((string) $payment->amount_mmk, (string) $lockedOrder->total_mmk, 0) !== 0) {
+                        throw ValidationException::withMessages(['payment' => 'Only a successfully paid online order can be accepted.']);
+                    }
+                } elseif ($payment->method !== 'COD' || $payment->status !== 'PENDING') {
+                    throw ValidationException::withMessages(['payment' => 'COD payment is not awaiting collection.']);
+                }
                 $categories = Category::whereIn('id', $products->pluck('category_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
                 foreach ($items as $item) {
                     $product = $products->get($item->product_id);
@@ -43,16 +63,8 @@ class FarmerOrderService
                     $product->save();
                 }
                 $lockedOrder->stock_deducted_at = now();
-                if ($lockedOrder->payment_method === 'MOCK_ONLINE') {
-                    $payment->status = 'PAID';
-                    $payment->paid_at = now();
-                    $payment->reference ??= 'MOCK-'.strtoupper(bin2hex(random_bytes(6)));
-                } else {
-                    $payment->status = 'PENDING';
-                }
-                $payment->save();
                 app(OrderStatusService::class)->transition($lockedOrder, 'CONFIRMED', $farmer, $lockedOrder->stock_deducted_at);
-                // Acceptance/payment is recorded before preparation begins;
+                // Acceptance is recorded before preparation begins;
                 // the farmer UI has no separate Prepare action.
                 app(OrderStatusService::class)->transition($lockedOrder, 'PACKING', $farmer);
             } elseif ($action === 'preparing') {

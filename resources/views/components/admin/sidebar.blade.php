@@ -49,7 +49,8 @@
         <x-admin.nav-group id="analytics" label="Analytics" :active="request()->routeIs('admin.reports.*')">
             <x-admin.nav-item label="Reports" icon="chart" :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')" />
         </x-admin.nav-group>
-        <x-admin.nav-group id="support" label="Support" :active="request()->routeIs('admin.feedback.*')">
+        <x-admin.nav-group id="support" label="Support" :active="request()->routeIs('admin.feedback.*', 'admin.contact-inquiries.*')">
+            <x-admin.nav-item label="Contact Inquiries" icon="mail" :href="route('admin.contact-inquiries.index')" :active="request()->routeIs('admin.contact-inquiries.*')" :badge="\Illuminate\Support\Facades\Schema::hasTable('contact_messages') ? \App\Models\ContactMessage::whereNull('read_at')->count() : 0" />
             <x-admin.nav-item label="Customer Feedback" icon="star" :href="route('admin.feedback.index')" :active="request()->routeIs('admin.feedback.*')" />
         </x-admin.nav-group>
         @endif

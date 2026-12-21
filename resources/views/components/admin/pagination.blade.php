@@ -20,7 +20,7 @@
             />
         @endif
         @if ($paginator->hasPages())
-            <nav class="admin-pagination" data-table-pagination aria-label="{{ __('Pagination') }}">
+            <nav class="admin-pagination" data-table-pagination aria-label="{{ __('Page navigation') }}">
                 @if ($paginator->onFirstPage())
                     <span class="admin-pagination__button" aria-disabled="true" aria-label="{{ __('Previous page') }}"><x-admin.icon name="chevron-left" size="16" /></span>
                 @else

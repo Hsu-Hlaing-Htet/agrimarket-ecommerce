@@ -20,6 +20,8 @@ Route::get('/products/{slug}', [PublicPageController::class, 'productDetails'])-
 Route::get('/about', [PublicPageController::class, 'about'])->name('about');
 Route::get('/how-it-works', [PublicPageController::class, 'howItWorks'])->name('how-it-works');
 Route::get('/contact', [PublicPageController::class, 'contact'])->name('contact');
+Route::post('/contact', [\App\Http\Controllers\ContactMessageController::class, 'store'])
+    ->middleware('throttle:5,1')->name('contact.store');
 Route::get('/faq', [PublicPageController::class, 'faq'])->name('faq');
 Route::get('/privacy', [PublicPageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PublicPageController::class, 'terms'])->name('terms');
@@ -114,6 +116,8 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     });
 
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('contact-inquiries', [\App\Http\Controllers\Admin\ContactInquiryController::class, 'index'])->name('contact-inquiries.index');
+        Route::get('contact-inquiries/{contactMessage}', [\App\Http\Controllers\Admin\ContactInquiryController::class, 'show'])->name('contact-inquiries.show');
         Route::get('customer-feedback', [\App\Http\Controllers\Admin\FeedbackController::class, 'index'])->name('feedback.index');
         Route::get('customer-feedback/{feedback}', [\App\Http\Controllers\Admin\FeedbackController::class, 'show'])->name('feedback.show');
         Route::patch('customer-feedback/{feedback}', [\App\Http\Controllers\Admin\FeedbackController::class, 'moderate'])->middleware('throttle:30,1')->name('feedback.moderate');

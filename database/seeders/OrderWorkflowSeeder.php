@@ -160,10 +160,10 @@ class OrderWorkflowSeeder extends Seeder
                 default => 'CANCELLED',
             };
             $paymentStatus = match ($scenario) {
-                'rejected', 'cancelled' => 'CANCELLED',
+                'rejected', 'cancelled' => $method === 'MOCK_ONLINE' ? 'REFUNDED' : 'CANCELLED',
                 'mock_failed' => 'FAILED', 'refunded' => 'REFUNDED',
                 'delivered' => 'PAID',
-                default => $method === 'MOCK_ONLINE' && $deducted ? 'PAID' : 'PENDING',
+                default => $method === 'MOCK_ONLINE' ? 'PAID' : 'PENDING',
             };
             $changed = match ($scenario) {
                 'pending' => $placed,
@@ -207,7 +207,7 @@ class OrderWorkflowSeeder extends Seeder
             }
 
             $paidAt = in_array($paymentStatus, ['PAID', 'REFUNDED'], true)
-                ? ($method === 'COD' ? $deliveryTime : $accepted) : null;
+                ? ($method === 'COD' ? $deliveryTime : $placed) : null;
             $payment = $order->payment()->create([
                 'method' => $method, 'status' => $paymentStatus, 'amount_mmk' => $order->total_mmk,
                 'reference' => $paidAt && $method === 'MOCK_ONLINE' ? 'MOCK-DEMO-'.sprintf('%04d', $i + 1) : null,
@@ -290,7 +290,7 @@ class OrderWorkflowSeeder extends Seeder
     {
         $tokens = array_map(fn (int $i) => $this->token($i), range(0, 359));
         $orders = Order::query()->whereIn('checkout_token', $tokens)
-            ->with(['customer', 'farmer', 'items.product', 'payment', 'deliveryAssignments.agent'])->get();
+            ->with(['customer', 'farmer', 'items.product', 'payment', 'deliveryAssignments.agent', 'statusHistories'])->get();
         if ($orders->count() !== 360) throw new RuntimeException('Demo order count is incomplete.');
         foreach ($orders as $order) {
             $itemTotal = '0';
@@ -327,8 +327,7 @@ class OrderWorkflowSeeder extends Seeder
                 $order->items->contains(fn ($item) => $item->product?->farmer_id !== $order->farmer_id)) {
                 throw new RuntimeException("Demo order {$order->id} failed amount or ownership validation.");
             }
-            $expectedStockDeduction = ! in_array($order->status, ['PENDING', 'REJECTED'], true)
-                && ! in_array($order->payment->status, ['FAILED', 'CANCELLED'], true);
+            $expectedStockDeduction = $order->statusHistories->contains('to_status', 'CONFIRMED');
             if (($order->stock_deducted_at !== null) !== $expectedStockDeduction) {
                 throw new RuntimeException("Demo order {$order->id} has inconsistent stock deduction state.");
             }

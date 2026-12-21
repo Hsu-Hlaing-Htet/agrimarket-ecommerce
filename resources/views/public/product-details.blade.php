@@ -7,7 +7,11 @@
             @php
                 $photo = \App\Support\LandingProductImages::resolve($product)['main'];
             @endphp
-            <x-products.image-unavailable class="market-product-card__placeholder" @if($photo) hidden @endif data-product-image-fallback />
+            @if($photo)
+                <x-products.image-unavailable class="market-product-card__placeholder" hidden data-product-image-fallback />
+            @else
+                <x-products.image-unavailable class="market-product-card__placeholder" data-product-image-fallback />
+            @endif
             @if($photo)<img src="{{ $photo }}" alt="{{ $product->name }}" width="640" height="480" data-product-image>@endif
         </div>
         <section class="public-product-detail__information">
