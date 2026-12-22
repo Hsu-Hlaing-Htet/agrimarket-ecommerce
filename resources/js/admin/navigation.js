@@ -8,6 +8,7 @@ import { initializeAdminDataTables } from './data-table.js';
 import { initializeAdminDropdowns } from './dropdown-select.js';
 import { initializeChronoSelects } from './chrono-select.js';
 import { initializeNrcSelectors } from './nrc-selector.js';
+import { placeServerErrors } from '../features/inline-validation.js';
 
 const pageKey = (url) => {
     const target = new URL(url, window.location.href);
@@ -77,6 +78,7 @@ export const initializeAdminNavigation = () => {
             document.dispatchEvent(new Event('admin:navigate'));
             main.replaceWith(nextMain);
             main = nextMain;
+            placeServerErrors(main);
             document.title = responseDocument.title;
             synchronizeSidebar(nextSidebar);
             renderedPage = pageKey(responseUrl);

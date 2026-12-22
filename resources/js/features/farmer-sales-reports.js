@@ -12,12 +12,13 @@ const load = async (url, push = true) => {
     root.setAttribute('aria-busy', 'true');
     const error = root.querySelector('[data-sales-error]'); error.hidden = true;
     try {
-        const response = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal, credentials: 'same-origin' });
+        const response = await fetch(url, { headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal, credentials: 'same-origin' });
         if (!response.ok) {
-            const result = await response.json().catch(() => ({}));
-            throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || t('The report could not be updated.'));
+            throw new Error(`${t('The report could not be updated.')} (HTTP ${response.status})`);
         }
+        if (!response.headers.get('content-type')?.includes('text/html')) throw new Error(t('The report could not be updated.'));
         const next = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-sales-report]');
+        if (!next && response.redirected) { window.location.assign(response.url); return; }
         if (!next || !root.isConnected) throw new Error(t('The report could not be updated.'));
         // Keep the current chart and sparklines when their actual inputs have not changed.
         next.querySelectorAll('[data-dashboard-line], [data-sparkline]').forEach((element, index) => {
@@ -84,5 +85,9 @@ document.addEventListener('change', event => {
     const kind = section.dataset.salesSection;
     const url = new URL(window.location.href); url.searchParams.set(kind+'_per_page',input.value); url.searchParams.delete(section.dataset.salesPage || (kind==='product'?'products_page':'transactions_page')); load(url);
 }, true);
-window.addEventListener('popstate', () => { if (document.querySelector('[data-sales-report]')) load(new URL(window.location.href),false); });
+window.addEventListener('popstate', () => {
+    const report = document.querySelector('[data-sales-report]');
+    const action = report?.querySelector('[data-sales-period]')?.action;
+    if (action && new URL(action).pathname === window.location.pathname) load(new URL(window.location.href), false);
+});
 document.addEventListener('admin:navigate', () => pending?.abort());

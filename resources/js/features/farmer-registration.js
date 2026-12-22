@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const initialized = new WeakSet();
 export const initializeFarmerRegistration = () => {
     document.querySelectorAll('[data-farmer-fields]').forEach((root) => {
@@ -19,14 +21,9 @@ export const initializeFarmerRegistration = () => {
         syncProducts();
         form.querySelectorAll('[data-farm-kyc] input[type=file]').forEach((input) => input.addEventListener('change', () => {
             const file = input.files[0];
-            const allowed = input.name === 'nrc_document'
-                ? ['application/pdf']
-                : ['image/jpeg', 'image/png', 'image/webp'];
             input.setCustomValidity(file?.size > 5 * 1024 * 1024
-                ? 'Maximum file size is 5 MB.'
-                : file?.type && !allowed.includes(file.type)
-                    ? 'Choose a supported file type.'
-                    : '');
+                ? t('Maximum file size is 5 MB.')
+                : '');
         }));
     });
 };
