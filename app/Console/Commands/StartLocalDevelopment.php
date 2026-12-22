@@ -40,6 +40,9 @@ class StartLocalDevelopment extends Command
 
         try {
             $phpScanDirectory = $this->prepareRuntime();
+            if (! is_file(base_path('node_modules/vite/bin/vite.js'))) {
+                throw new RuntimeException('Vite is not installed. Run npm ci in this project before composer run dev.');
+            }
         } catch (RuntimeException $error) {
             fclose($lock);
             $this->error($error->getMessage());
@@ -117,14 +120,14 @@ class StartLocalDevelopment extends Command
         }
     }
 
-    private function prepareRuntime(): string
+    public function prepareRuntime(): string
     {
         foreach ([
             base_path('bootstrap/cache'),
             storage_path('app/private'), storage_path('app/public'),
             storage_path('framework/cache/data'), storage_path('framework/cache/locks'),
             storage_path('framework/sessions'), storage_path('framework/views'),
-            storage_path('framework/php'), storage_path('framework/tmp/uploads'),
+            storage_path('framework/php'), storage_path('framework/uploads-tmp'),
             storage_path('logs'),
         ] as $directory) {
             if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
@@ -135,13 +138,13 @@ class StartLocalDevelopment extends Command
             }
         }
 
-        $uploadDirectory = realpath(storage_path('framework/tmp/uploads'));
+        $uploadDirectory = realpath(storage_path('framework/uploads-tmp'));
         if ($uploadDirectory === false) {
-            throw new RuntimeException('Cannot resolve the project upload temporary directory. Check storage/framework/tmp permissions.');
+            throw new RuntimeException('Cannot resolve the project upload temporary directory. Check storage/framework/uploads-tmp permissions.');
         }
         $probe = tempnam($uploadDirectory, 'upload-check-');
         if ($probe === false) {
-            throw new RuntimeException('PHP cannot write to the project upload temporary directory. Check storage/framework/tmp permissions.');
+            throw new RuntimeException('PHP cannot write to the project upload temporary directory. Check storage/framework/uploads-tmp permissions.');
         }
         unlink($probe);
 
@@ -186,8 +189,18 @@ class StartLocalDevelopment extends Command
 
         // Laravel's serve command passes PHP_INI_SCAN_DIR to the PHP -S child that handles browser requests.
         $originalScan = getenv('PHP_INI_SCAN_DIR');
-        $scan = ($originalScan === false ? '' : $originalScan).PATH_SEPARATOR.$iniDirectory;
-        $check = new Process([PHP_BINARY, '-r', 'echo json_encode([ini_get("upload_tmp_dir"), ini_get("upload_max_filesize"), ini_get("post_max_size"), ini_get("max_file_uploads"), get_loaded_extensions()]);'], base_path(), ['PHP_INI_SCAN_DIR' => $scan], timeout: 10);
+        $scanDirectories = $originalScan === false ? [''] : explode(PATH_SEPARATOR, $originalScan);
+        if (! in_array($this->normalizePath($iniDirectory), array_map($this->normalizePath(...), $scanDirectories), true)) {
+            $scanDirectories[] = $iniDirectory;
+        }
+        $scan = implode(PATH_SEPARATOR, $scanDirectories);
+        $checkCode = '$dir = ini_get("upload_tmp_dir"); $file = @tempnam($dir, "upload-check-");'
+            .' $wrote = $file !== false && @file_put_contents($file, "ok") === 2;'
+            .' $actual = $file !== false ? realpath(dirname($file)) : false; $expected = realpath($dir);'
+            .' $createdInDirectory = $actual !== false && $expected !== false && (PHP_OS_FAMILY === "Windows" ? strcasecmp($actual, $expected) === 0 : $actual === $expected);'
+            .' if ($file !== false) @unlink($file);'
+            .' echo json_encode([$dir, ini_get("upload_max_filesize"), ini_get("post_max_size"), ini_get("max_file_uploads"), get_loaded_extensions(), $wrote && $createdInDirectory]);';
+        $check = new Process([PHP_BINARY, '-r', $checkCode], base_path(), ['PHP_INI_SCAN_DIR' => $scan], timeout: 10);
         $check->run();
         $effective = json_decode($check->getOutput(), true);
         if (! $check->isSuccessful() || ! is_array($effective)
@@ -197,6 +210,9 @@ class StartLocalDevelopment extends Command
             || (int) ($effective[3] ?? 0) < 2) {
             throw new RuntimeException('PHP did not load the project-local upload settings. Check the active PHP CLI installation and PHP_INI_SCAN_DIR.');
         }
+        if (($effective[5] ?? false) !== true) {
+            throw new RuntimeException('PHP cannot create a temporary upload file in storage/framework/uploads-tmp. Check directory permissions for the PHP process.');
+        }
 
         $loadedExtensions = array_map('strtolower', is_array($effective[4] ?? null) ? $effective[4] : []);
         foreach (['pdo_mysql', 'fileinfo', 'gd', 'exif', 'mbstring'] as $extension) {
@@ -204,10 +220,6 @@ class StartLocalDevelopment extends Command
                 throw new RuntimeException("PHP extension {$extension} is required. Enable it in the PHP installation used by Composer.");
             }
         }
-        if (! is_file(base_path('node_modules/vite/bin/vite.js'))) {
-            throw new RuntimeException('Vite is not installed. Run npm ci in this project before composer run dev.');
-        }
-
         return $scan;
     }
 
