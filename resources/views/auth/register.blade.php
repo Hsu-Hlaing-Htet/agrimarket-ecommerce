@@ -18,9 +18,15 @@
             <x-form-errors />
 
             @php
-                // Passwords are not flashed back after validation. Always start at
-                // Personal Information so they can be entered again securely.
-                $errorStep = $errors->any() && old('role') ? 'personal' : 'choice';
+                $errorStep = 'choice';
+                if ($errors->any() && old('role')) {
+                    $errorStep = 'personal';
+                    foreach ($errors->keys() as $field) {
+                        if ($field === 'farm' || str_starts_with($field, 'farm.')) $errorStep = 'farm';
+                        elseif (in_array($field, ['nrc_number', 'nrc_document', 'farm_photo'], true)) $errorStep = 'kyc';
+                        break;
+                    }
+                }
             @endphp
             <form method="POST" action="{{ route('register') }}" class="form-stack" enctype="multipart/form-data" data-register-flow data-error-step="{{ $errorStep }}" novalidate>
                 @csrf

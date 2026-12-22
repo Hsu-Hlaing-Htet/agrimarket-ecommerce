@@ -7,6 +7,9 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
 use App\Support\MyanmarNrc;
 use App\Support\EmailUniqueness;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 
 class RegisterRequest extends FormRequest
 {
@@ -62,17 +65,51 @@ class RegisterRequest extends FormRequest
         return [
             'email.unique' => __(EmailUniqueness::MESSAGE),
             'nrc_document.required' => __('Select one PDF containing both sides of your NRC.'),
-            'nrc_document.uploaded' => __('The NRC PDF could not be uploaded. Select it again and check the 5 MB limit.'),
+            'nrc_document.uploaded' => $this->uploadFailureMessage('nrc_document', __('NRC PDF')),
             'nrc_document.file' => __('Select a valid NRC PDF file.'),
             'nrc_document.mimes' => __('The NRC document must be a PDF.'),
             'nrc_document.extensions' => __('The NRC document must have a .pdf extension.'),
             'nrc_document.max' => __('The NRC PDF must be 5 MB or smaller.'),
-            'farm_photo.uploaded' => __('The farm photo could not be uploaded. Select it again and check the 5 MB limit.'),
+            'farm_photo.uploaded' => $this->uploadFailureMessage('farm_photo', __('Farm photo')),
             'farm_photo.image' => __('Select a valid JPG, PNG, or WebP farm photo.'),
             'farm_photo.mimes' => __('The farm photo must be JPG, PNG, or WebP.'),
             'farm_photo.extensions' => __('The farm photo must have a JPG, PNG, or WebP extension.'),
             'farm_photo.max' => __('The farm photo must be 5 MB or smaller.'),
             'farm_photo.dimensions' => __('The farm photo must be no larger than 6000 × 6000 pixels.'),
         ];
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($this->input('role') === 'FARMER') {
+            foreach (['nrc_document', 'farm_photo'] as $field) {
+                $error = $this->uploadError($field);
+                if ($error !== null && $error !== UPLOAD_ERR_OK) {
+                    Log::warning('Farmer registration file upload failed', [
+                        'field' => $field,
+                        'php_upload_error' => $error,
+                    ]);
+                }
+            }
+        }
+
+        parent::failedValidation($validator);
+    }
+
+    private function uploadFailureMessage(string $field, string $label): string
+    {
+        return match ($this->uploadError($field)) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => __(':file exceeded the server upload limit. Select it again.', ['file' => $label]),
+            UPLOAD_ERR_PARTIAL => __(':file was only partially uploaded. Select it again and retry.', ['file' => $label]),
+            UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION => __('The server could not receive :file. Please try again later.', ['file' => $label]),
+            default => __(':file could not be uploaded. Select it again and retry.', ['file' => $label]),
+        };
+    }
+
+    private function uploadError(string $field): ?int
+    {
+        $file = $this->file($field);
+
+        return $file instanceof UploadedFile ? $file->getError() : null;
     }
 }

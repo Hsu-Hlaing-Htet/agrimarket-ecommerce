@@ -1,6 +1,7 @@
 import { restoreAuthentication } from '../features/async-auth.js';
 import { refreshAdminDataTable } from './data-table-ajax.js';
 import { t } from '../features/i18n.js';
+import { safeFailureMessage } from '../features/inline-validation.js';
 
 document.addEventListener('submit', async (event) => {
     const form = event.target;
@@ -33,8 +34,7 @@ document.addEventListener('submit', async (event) => {
         const data = response.headers.get('content-type')?.includes('application/json')
             ? await response.json() : {};
         if (!response.ok) {
-            const fieldError = Object.values(data.errors ?? {}).flat()[0];
-            throw new Error(fieldError || data.message || `Feedback could not be updated (${response.status}).`);
+            throw new Error(safeFailureMessage(response, data, 'Feedback could not be updated.'));
         }
 
         const badge = scope?.querySelector('[data-feedback-visibility-badge]');

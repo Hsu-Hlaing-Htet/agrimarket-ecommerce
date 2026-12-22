@@ -20,34 +20,34 @@ class ContactInquirySeeder extends Seeder
         }
 
         $names = [
-            'အောင်အောင်', 'စုစု', 'သီရိဝင်း', 'ကျော်မင်း', 'မေမြတ်နိုး', 'ထက်ထက်',
-            'နန္ဒာဦး', 'ဝေဖြိုး', 'ခင်သဇင်', 'ဇင်မာလှိုင်', 'အောင်ထွန်း', 'မိုးမိုး',
-            'သက်ထား', 'ပြည့်ဖြိုး', 'အိအိခိုင်', 'မင်းမင်း', 'နှင်းနွယ်', 'ယုယု',
-            'ခိုင်ဝင်း', 'နိုင်လင်း', 'မြတ်နိုး', 'ဆုမြတ်', 'ဇော်ဇော်', 'ယမင်း',
-            'ဖူးပွင့်', 'နေမျိုး', 'လှလှ', 'အေးချမ်း', 'ထွန်းထွန်း', 'ပိုးအိ',
+            'Aung Aung', 'Su Su', 'Thiri Win', 'Kyaw Min', 'May Myat Noe', 'Htet Htet',
+            'Nandar Oo', 'Wai Phyo', 'Khin Thazin', 'Zin Mar Hlaing', 'Aung Htun', 'Moe Moe',
+            'Thet Htar', 'Pyae Phyo', 'Ei Ei Khaing', 'Min Min', 'Hnin Nwe', 'Yu Yu',
+            'Khine Win', 'Naing Lin', 'Myat Noe', 'Su Myat', 'Zaw Zaw', 'Yamin',
+            'Phyu Pwint', 'Nay Myo', 'Hla Hla', 'Aye Chan', 'Tun Tun', 'Poe Ei',
         ];
 
         $inquiries = [
             ['Tomato availability', 'Are fresh tomatoes available this week from farmers near Hlaing?'],
             ['Farmer registration', 'I grow vegetables near Yangon. Which details are needed to register as a farmer?'],
             ['KYC document review', 'I submitted my farmer verification documents. How can I check the current review status?'],
-            ['Online payment question', 'My order shows a pending payment. When will the online payment status update?'],
+            ['Online payment confirmation', 'I selected Online Payment at checkout. Where can I confirm that the simulated payment was recorded?'],
             ['Delivery delay', 'My vegetable order has been in transit longer than expected. Where can I check its status?'],
             ['Account assistance', 'I cannot access my customer account after changing my email address.'],
             ['Rice stock', 'Is rice currently available in kilogram quantities from local farmers?'],
             ['Separate farmer checkout', 'I have products from two farmers in my cart. Will each farmer have a separate checkout?'],
             ['Cash on delivery', 'Can I pay for my order in cash when the delivery arrives?'],
             ['Product information', 'Where can I read more about the origin of a listed sesame product?'],
-            ['ခရမ်းချဉ်သီး ရရှိနိုင်မှု', 'လှိုင်မြို့နယ်အတွက် လတ်ဆတ်တဲ့ ခရမ်းချဉ်သီးတွေ ဒီအပတ်မှာ ဝယ်ယူလို့ ရနိုင်ပါသလား။'],
-            ['တောင်သူအကောင့်ဖွင့်ခြင်း', 'တောင်သူအဖြစ် စာရင်းသွင်းလိုပါတယ်။ လယ်ယာအချက်အလက်တွေ ဘာတွေ လိုအပ်ပါသလဲ။'],
-            ['KYC စစ်ဆေးမှု', 'KYC စာရွက်စာတမ်းတွေ တင်ထားပြီးပါပြီ။ စစ်ဆေးနေတဲ့ အခြေအနေကို ဘယ်မှာ ကြည့်နိုင်မလဲ။'],
-            ['ငွေပေးချေမှုအခြေအနေ', 'အွန်လိုင်းငွေပေးချေမှု အခြေအနေ မပြောင်းသေးလို့ စစ်ဆေးပေးနိုင်ပါသလား။'],
-            ['ပို့ဆောင်မှု နောက်ကျခြင်း', 'မှာထားတဲ့ ဟင်းသီးဟင်းရွက်တွေ ပို့ဆောင်နေဆဲဖြစ်ပါတယ်။ လက်ရှိအခြေအနေကို သိချင်ပါတယ်။'],
-            ['အကောင့်ဝင်ရန် အကူအညီ', 'အီးမေးလ် ပြောင်းပြီးနောက် အကောင့်ဝင်လို့ မရတော့ပါ။ ဘယ်လို ဆက်လုပ်ရမလဲ။'],
-            ['ပဲမျိုးစုံအကြောင်း', 'မတ်ပဲနဲ့ ပဲစင်းငုံကို တောင်သူတစ်ဦးတည်းဆီက ဝယ်ယူလို့ ရနိုင်ပါသလား။'],
-            ['အမှာစာအသေးစိတ်', 'အမှာစာတင်ပြီးနောက် ပို့ဆောင်ခနဲ့ စုစုပေါင်းငွေကို ဘယ်မှာ ပြန်ကြည့်နိုင်မလဲ။'],
-            ['ငွေသားဖြင့် ပေးချေခြင်း', 'ပစ္စည်းရောက်မှ ငွေသားနဲ့ ပေးချေလိုပါတယ်။ ရွေးချယ်နိုင်သေးပါသလား။'],
-            ['ဆက်သွယ်ရန် မေးခွန်း', 'AgriMarket မှာ ရောင်းချနေတဲ့ ဒေသထွက် သီးနှံတွေကို ပိုမိုသိချင်ပါတယ်။'],
+            ['Tomatoes in Hlaing', 'I live in Hlaing and would like to buy tomatoes this weekend. How can I see which farmers currently have stock?'],
+            ['Farmer sign-up requirements', 'My family grows cabbage and carrots. What farm information should I prepare before registering?'],
+            ['Checking a KYC submission', 'I uploaded my NRC document and farm photo yesterday. Where can I see whether my application is still under review?'],
+            ['Payment status after checkout', 'I completed a simulated online payment during checkout, but I am unsure where to view the payment status on my order.'],
+            ['Vegetable delivery delay', 'My vegetable order is still marked In Transit. Is there a place to check the latest delivery progress?'],
+            ['Sign-in help after email change', 'I changed my email address and now cannot sign in. Do I need to verify the new address first?'],
+            ['Buying different pulses', 'Can I buy mung beans and pigeon peas together if both products are listed by the same farmer?'],
+            ['Finding my order total', 'Where can I review the product subtotal and delivery fee after placing an order?'],
+            ['Cash on Delivery option', 'I would prefer to pay cash after receiving my crops. Can I choose Cash on Delivery at checkout?'],
+            ['Local crop selection', 'Which locally grown fruits and vegetables are currently listed on AgriMarket?'],
             ['Mango season', 'Are local mangoes listed at the moment, or should I check again later?'],
             ['Farm profile update', 'I need to update my farm details. Will this affect my current verification status?'],
             ['Verification status', 'My KYC review is still pending. Where will the decision be shown?'],
@@ -63,9 +63,13 @@ class ContactInquirySeeder extends Seeder
         $daysAgo = [0, 0, 1, 1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 27, 28, 29];
         $now = now();
         $rows = [];
+        $emailCounts = [];
 
         foreach ($inquiries as $index => [$subject, $message]) {
             $number = $index + 1;
+            $emailName = preg_replace('/[^a-z]/', '', strtolower($names[$index]));
+            $emailCounts[$emailName] = ($emailCounts[$emailName] ?? 0) + 1;
+            $email = $emailName.($emailCounts[$emailName] > 1 ? $emailCounts[$emailName] : '').'@gmail.com';
             $submittedAt = $now->copy()->subDays($daysAgo[$index])
                 ->subHours(1 + ($index * 7) % 18)->subMinutes(($index * 13) % 60);
             $readAt = $number % 5 < 3
@@ -75,8 +79,8 @@ class ContactInquirySeeder extends Seeder
             $rows[] = [
                 'user_id' => null,
                 'name' => $names[$index],
-                'email' => sprintf('visitor%02d@example.test', $number),
-                'phone' => sprintf('+959000%06d', $number),
+                'email' => $email,
+                'phone' => sprintf('+95 9 000 000 %03d', $number),
                 'subject' => $subject,
                 'message' => $message,
                 'submission_token' => Uuid::uuid5(Uuid::NAMESPACE_URL, 'urn:agrimarket:demo:contact-inquiry:v1:'.$number)->toString(),
@@ -88,10 +92,22 @@ class ContactInquirySeeder extends Seeder
 
         DB::transaction(function () use ($rows): void {
             foreach ($rows as $row) {
-                ContactMessage::unguarded(fn () => ContactMessage::firstOrCreate(
+                $inquiry = ContactMessage::unguarded(fn () => ContactMessage::firstOrCreate(
                     ['submission_token' => $row['submission_token']],
                     $row,
                 ));
+                if (! $inquiry->wasRecentlyCreated) {
+                    if ($inquiry->user_id !== null) {
+                        throw new RuntimeException('A reserved demo inquiry token is linked to a user. No inquiry was changed.');
+                    }
+                    DB::table('contact_messages')->where('id', $inquiry->id)->update([
+                        'name' => $row['name'],
+                        'email' => $row['email'],
+                        'phone' => $row['phone'],
+                        'subject' => $row['subject'],
+                        'message' => $row['message'],
+                    ]);
+                }
             }
         });
     }

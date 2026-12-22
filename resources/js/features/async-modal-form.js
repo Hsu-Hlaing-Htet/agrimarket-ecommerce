@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 import { visitAdminPage } from '../admin/navigation.js';
 import { restoreAuthentication } from './async-auth.js';
+import { placeServerErrors } from './inline-validation.js';
 
 document.addEventListener('submit', async event => {
     const form = event.target;
@@ -39,9 +40,10 @@ document.addEventListener('submit', async event => {
         if (validationError) {
             if (returnedDialog) {
                 dialog.replaceChildren(...[...returnedDialog.childNodes].map(node => node.cloneNode(true)));
+                placeServerErrors(dialog);
                 dialog.querySelector('[aria-invalid="true"]')?.focus({ preventScroll: true });
             }
-            window.AgriMarketToasts?.show({ variant: 'error', message: validationError.textContent.trim() });
+            if (!returnedDialog) window.AgriMarketToasts?.show({ variant: 'error', message: t('Please correct the highlighted fields.') });
             return;
         }
 

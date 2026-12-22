@@ -27,10 +27,7 @@
                     <x-forms.password-input id="password" name="password" autocomplete="current-password" required :aria-invalid="($errors->has('password') || $errors->has('auth')) ? 'true' : null" :aria-describedby="$errors->has('password') ? 'login-password-error' : ($errors->has('auth') ? 'login-auth-error' : null)" />
                     @error('password') <span class="field-error" id="login-password-error" role="alert" data-server-field-error>{{ $message }}</span> @enderror
                     @error('auth')
-                        <span class="field-error flex items-start gap-2" id="login-auth-error" role="alert" data-server-field-error>
-                            <span class="mt-0.5 shrink-0 [&_svg]:h-4 [&_svg]:w-4"><x-toast-icon variant="warning" /></span>
-                            <span>{{ $message }}</span>
-                        </span>
+                        <span class="field-error" id="login-auth-error" role="alert" data-server-field-error>{{ $message }}</span>
                     @enderror
                 </div>
                 <label class="check-row" for="remember">

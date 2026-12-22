@@ -1,6 +1,7 @@
 import { refreshAdminDataTable } from '../admin/data-table-ajax.js';
 import { restoreAuthentication } from './async-auth.js';
 import { t } from './i18n.js';
+import { safeFailureMessage } from './inline-validation.js';
 
 document.addEventListener('submit', async event => {
     const form = event.target;
@@ -25,7 +26,7 @@ document.addEventListener('submit', async event => {
             return;
         }
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || t('Product status could not be updated.'));
+        if (!response.ok) throw new Error(safeFailureMessage(response, result, 'Product status could not be updated.'));
         window.AgriMarketToasts?.show({ variant: 'success', message: t(result.message || 'Product status updated.') });
         if (!await refreshAdminDataTable(form.closest('[data-data-table]'))) {
             window.AgriMarketToasts?.show({ variant: 'error', message: t('Status saved, but the table could not refresh.') });

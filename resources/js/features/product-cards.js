@@ -1,5 +1,6 @@
 import { restoreAuthentication } from './async-auth.js';
 import { t } from './i18n.js';
+import { safeFailureMessage } from './inline-validation.js';
 
 const pendingProducts = new Set();
 let additions = Promise.resolve();
@@ -32,8 +33,8 @@ const addProduct = async form => {
         if (restoreAuthentication(response)) return;
         const result = await response.json().catch(() => null);
         if (!response.ok || response.redirected) {
-            const message = Object.values(result?.errors || {}).flat()[0] || result?.message
-                || (response.status === 419 ? t('Your session expired. Refresh the page and sign in again.') : t('The product could not be added. Please try again.'));
+            const message = response.status === 419 ? t('Your session expired. Refresh the page and sign in again.')
+                : safeFailureMessage(response, result, 'The product could not be added. Please try again.');
             throw new Error(message);
         }
         if (!result || !Number.isInteger(result.cart_count)) throw new Error(t('The cart response could not be confirmed. Check your cart before trying again.'));

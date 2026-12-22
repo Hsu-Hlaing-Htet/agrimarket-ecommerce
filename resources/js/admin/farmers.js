@@ -1,6 +1,7 @@
 import { visitAdminPage } from './navigation.js';
 import { restoreAuthentication } from '../features/async-auth.js';
 import { t } from '../features/i18n.js';
+import { showFormValidationErrors } from '../features/inline-validation.js';
 const notify = (variant, message) => window.AgriMarketToasts?.show({ variant, message });
 let pendingCountRequest = false;
 
@@ -71,12 +72,19 @@ document.addEventListener('submit', async (event) => {
         const response = await fetch(form.getAttribute('action'), { method:'POST', body:new FormData(form), credentials:'same-origin', headers:{ Accept:'application/json', 'X-Requested-With':'XMLHttpRequest' } });
         if (restoreAuthentication(response)) return;
         const data = await response.json();
-        if (!response.ok) throw new Error(Object.values(data.errors ?? {}).flat().join(' ') || data.message || t('The action could not be completed.'));
+        if (!response.ok) {
+            if (response.status >= 500) throw new Error(t('The action could not be completed.'));
+            const unmatched = showFormValidationErrors(form, data.errors);
+            const failure = new Error(unmatched[0] || t('The action could not be completed.'));
+            failure.fieldErrors = Object.keys(data.errors ?? {}).length > 0 && unmatched.length === 0;
+            throw failure;
+        }
         syncPendingCount(data.pending_count);
         form.closest('dialog')?.close();
         await visitAdminPage(new URL(window.location.href), 'refresh');
         notify('success', data.message);
     } catch (error) {
+        if (error.fieldErrors) return;
         const message = error.message || t('Unable to connect. Please try again.');
         errorBox.textContent = message;
         errorBox.hidden = false;

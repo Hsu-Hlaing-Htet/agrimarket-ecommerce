@@ -185,6 +185,16 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
             render();
             return;
         }
+        for (let index = 0; index < stages.length - 1; index += 1) {
+            stage = index;
+            render();
+            if (!validateCurrentStep()) {
+                event.preventDefault();
+                return;
+            }
+        }
+        stage = stages.length - 1;
+        render();
         // Previous steps were checked before reaching Review. Re-enable their
         // controls for submission; Laravel remains the final validator.
         form.querySelectorAll('[data-register-step] input, [data-register-step] textarea, [data-register-step] select')

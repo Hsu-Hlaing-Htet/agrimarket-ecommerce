@@ -1,6 +1,7 @@
 import { updateAssignmentCountdown } from './assignment-countdown.js';
 import { restoreAuthentication } from './async-auth.js';
 import { t } from './i18n.js';
+import { safeFailureMessage } from './inline-validation.js';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || event.defaultPrevented || event.target.closest('a,button,input,form,[data-no-row-dialog],[data-column-resizer]')) return;
@@ -53,7 +54,7 @@ document.querySelector('[data-agent-availability-form]')?.addEventListener('subm
         if (restoreAuthentication(response)) return;
         if (!response.ok) {
             const result = await response.json().catch(() => ({}));
-            throw new Error(result.errors?.is_online?.[0] || t(result.message || 'Availability could not be updated.'));
+            throw new Error(safeFailureMessage(response, result, 'Availability could not be updated.'));
         }
         const result = await response.json();
         toggle.setAttribute('aria-checked', result.is_online ? 'true' : 'false');
