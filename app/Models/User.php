@@ -141,6 +141,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return trim($this->first_name.' '.($this->last_name ?? ''));
     }
 
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        $path = $this->profile_photo_path;
+
+        return $path && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($path)
+            : null;
+    }
+
     // Keep a session generation across Laravel's normal remember-cookie rotations.
     public function accessGeneration(): string
     {

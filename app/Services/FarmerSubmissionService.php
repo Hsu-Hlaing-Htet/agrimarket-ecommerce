@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\KycSubmission;
 use App\Support\MyanmarNrc;
+use App\Support\KycDocumentPaths;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -28,18 +29,19 @@ class FarmerSubmissionService
                 $canonicalNrc = MyanmarNrc::canonicalize($data['nrc_number']);
                 $user->nrc = $canonicalNrc;
                 $user->nrc_fingerprint = MyanmarNrc::fingerprint($canonicalNrc);
-                $document = $data['nrc_document']->store('farmer-kyc/'.$user->id, 'local');
-                if (! $document) {
+                KycDocumentPaths::ensureDirectories((int) $user->id);
+                $document = KycDocumentPaths::newPath($user, 'nrc', $data['nrc_document']);
+                $paths[] = $document;
+                if (! Storage::disk('local')->putFileAs(dirname($document), $data['nrc_document'], basename($document))) {
                     throw ValidationException::withMessages(['nrc_document' => 'The NRC PDF could not be stored. Select the file again and retry.']);
                 }
-                $paths[] = $document;
                 $photo = null;
                 if (! empty($data['farm_photo'])) {
-                    $photo = $data['farm_photo']->store('farmer-kyc/'.$user->id, 'local');
-                    if (! $photo) {
+                    $photo = KycDocumentPaths::newPath($user, 'photo', $data['farm_photo']);
+                    $paths[] = $photo;
+                    if (! Storage::disk('local')->putFileAs(dirname($photo), $data['farm_photo'], basename($photo))) {
                         throw ValidationException::withMessages(['farm_photo' => 'The farm photo could not be stored. Select the file again and retry.']);
                     }
-                    $paths[] = $photo;
                 }
                 $farm = array_replace(['village_ward' => null, 'ownership_type' => null, 'description' => null], $data['farm']);
                 $user->farmerProfile()->updateOrCreate([], $farm);

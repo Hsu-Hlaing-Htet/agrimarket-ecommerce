@@ -41,6 +41,7 @@ class UpdateProfileRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($this->user()->id),
             ],
             'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s().-]{6,30}$/'],
+            'profile_photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'address' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:2000'],
             'state_region' => [$isMarketplaceUser ? 'nullable' : 'prohibited', Rule::in(array_keys($locations))],
             'township' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in($region

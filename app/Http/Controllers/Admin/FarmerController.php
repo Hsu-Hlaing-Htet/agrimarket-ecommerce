@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\KycSubmission;
 use App\Services\FarmerReviewService;
 use App\Support\TableCsvExporter;
+use App\Support\KycDocumentPaths;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -86,12 +87,10 @@ class FarmerController extends Controller
         $list = $request->validate(['tab' => ['nullable', Rule::in(['verified', 'new'])], 'search' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'string', 'max:20'], 'sort' => ['nullable', Rule::in(['name', 'email', 'phone', 'farm', 'status', 'date'])], 'direction' => ['nullable', Rule::in(['asc', 'desc'])], 'page' => ['nullable', 'integer', 'min:1']]);
         $submission = $farmer->latestKycSubmission;
         $disk = Storage::disk('local');
-        $nrcAvailable = $submission?->document_path
-            && str_starts_with($submission->document_path, 'farmer-kyc/'.$farmer->id.'/')
+        $nrcAvailable = KycDocumentPaths::belongsToFarmer($submission?->document_path, (int) $farmer->id, 'nrc')
             && $disk->exists($submission->document_path)
             && $disk->mimeType($submission->document_path) === 'application/pdf';
-        $photoAvailable = $submission?->farm_photo_path
-            && str_starts_with($submission->farm_photo_path, 'farmer-kyc/'.$farmer->id.'/')
+        $photoAvailable = KycDocumentPaths::belongsToFarmer($submission?->farm_photo_path, (int) $farmer->id, 'photo')
             && $disk->exists($submission->farm_photo_path)
             && in_array($disk->mimeType($submission->farm_photo_path), ['image/jpeg', 'image/png', 'image/webp'], true);
         $nrcPageCount = null;
@@ -142,9 +141,9 @@ class FarmerController extends Controller
         abort_unless($farmer->hasRole(User::ROLE_FARMER) && $submission->farmer_id === $farmer->id, 404);
         abort_unless(in_array($kind, ['nrc', 'photo'], true), 404);
         $path = $kind === 'nrc' ? $submission->document_path : $submission->farm_photo_path;
-        abort_unless($path && str_starts_with($path, 'farmer-kyc/'.$farmer->id.'/') && Storage::disk('local')->exists($path), 404);
+        abort_unless(KycDocumentPaths::belongsToFarmer($path, (int) $farmer->id, $kind) && Storage::disk('local')->exists($path), 404);
         $mime = Storage::disk('local')->mimeType($path);
-        abort_unless(in_array($mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true), 415);
+        abort_unless(in_array($mime, $kind === 'nrc' ? ['application/pdf'] : ['image/jpeg', 'image/png', 'image/webp'], true), 415);
         return response()->file(Storage::disk('local')->path($path), [
             'Content-Type' => $mime, 'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff', 'Referrer-Policy' => 'no-referrer',

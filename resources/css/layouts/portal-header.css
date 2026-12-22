@@ -111,7 +111,10 @@
     color: var(--action);
     font-size: 13px;
     font-weight: 700;
+    overflow: hidden;
 }
+
+.portal-profile-menu__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .portal-profile-menu__identity {
     display: grid;

@@ -35,10 +35,11 @@
             <dl class="account-details"><div><dt>{{ __('Password') }}</dt><dd>••••••••</dd></div><div><dt>{{ __('Email Verification') }}</dt><dd>{{ $user->hasVerifiedEmail() ? 'Verified' : 'Verification needed' }} @unless($user->hasVerifiedEmail())<a href="{{ route('verification.notice') }}">{{ __('Review verification') }}</a>@endunless</dd></div></dl>
         </section>
     </div>
-    <form method="POST" action="{{ route('account.update') }}" data-profile-form @unless($editing) hidden @endunless>
+    <form method="POST" action="{{ route('account.update') }}" enctype="multipart/form-data" data-profile-form @unless($editing) hidden @endunless>
         @csrf @method('PUT')
         <x-form-errors />
         <div class="customer-profile__identity"><x-portal.avatar :user="$user" /><div><strong>{{ $user->full_name }}</strong><span>{{ $user->email }}</span></div></div>
+        <div class="form-field"><label for="profile_photo">{{ __('Profile Photo') }}</label><input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" @error('profile_photo') aria-invalid="true" aria-describedby="profile-photo-error" @enderror><x-forms.field-error name="profile_photo" id="profile-photo-error" /><small>{{ __('JPG, PNG, or WebP. Maximum 2 MB.') }}</small></div>
         <section class="customer-profile__section" aria-labelledby="personal-edit-heading">
             <h2 id="personal-edit-heading" @if($user->hasRole('DELIVERY_AGENT', 'FARMER')) class="admin-section-heading" @endif>{{ __('Personal Information') }}</h2>
             <div class="form-grid">

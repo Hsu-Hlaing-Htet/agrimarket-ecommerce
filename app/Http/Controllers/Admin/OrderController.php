@@ -61,6 +61,7 @@ class OrderController extends Controller
             'value' => (string) $selectedAgent->id,
             'label' => $selectedAgent->full_name,
             'initials' => $this->initials($selectedAgent),
+            'avatar_url' => $selectedAgent->profile_photo_url,
         ]] : [];
 
         return view('admin.orders.show', compact('order','selectedAgent','agentOptions'));
@@ -78,13 +79,13 @@ class OrderController extends Controller
                     ->orWhere('last_name', 'like', $like)
                     ->orWhereRaw("CONCAT(first_name, ' ', COALESCE(last_name, '')) LIKE ?", [$like]);
             });
-        })->limit(30)->get(['id','first_name','last_name']);
+        })->limit(30)->get(['id','first_name','last_name','profile_photo_path']);
 
         return response()->json(['options' => $agents->map(fn (User $agent) => [
             'value' => (string) $agent->id,
             'label' => $agent->full_name,
             'initials' => $this->initials($agent),
-            'avatar_url' => null,
+            'avatar_url' => $agent->profile_photo_url,
         ])])->header('Cache-Control', 'private, no-store');
     }
 
