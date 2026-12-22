@@ -116,6 +116,10 @@ php artisan storage:link
 
 The storage link serves public product images. KYC files stay private. On Windows, allow symlink creation if the storage-link command reports a permissions error.
 
+New Farmer KYC uploads use the private `local` disk under `storage/app/private/kyc/farmer-{id}/`, with separate `nrc-documents/`, `farm-documents/`, and `farm-photos/` folders. Files are named `{farmer-name-slug}_{id}_{document-type}_{uuid}.{extension}`; database records keep relative paths. The existing registration uploads an NRC PDF and optional farm photo; the farm documents folder is reserved for any already approved document workflow. Existing KYC files keep their original names and paths and remain accessible to authorized users. Never put these private files under `public/` or commit them.
+
+If an upload fails, check the **web server's PHP configuration**, not only CLI PHP: `upload_max_filesize` must allow 5 MB per file, `post_max_size` must exceed the combined size of both registration documents plus form overhead (at least 12 MB), and `max_file_uploads` must allow at least two files. PHP upload error code 6 means `upload_tmp_dir` is missing or unavailable; configure a writable temporary directory for the running PHP service and restart that service after changing its configuration. Keep the Laravel 5 MB per-file validation rules in place.
+
 ### Optional local product photos
 
 Seed photo folders are in `database/seeders/assets/products/{product-type}/`. Each folder contains a `.gitkeep` file and corresponds to a crop type used by `ProductSeeder`. Add your own crop-matched photos as `1.jpg` (or `.jpeg`, `.png`, `.webp`), then optionally `2` and `3` with one of those extensions. Use one file per number; `1` is the primary image, while `2` and `3` are gallery images. Each image must be at most 2 MB. For example, put `1.webp`, `2.jpg`, and `3.png` in `database/seeders/assets/products/tomato/`.

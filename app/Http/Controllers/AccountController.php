@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Support\EmailUniqueness;
 use App\Support\EmailVerificationDelivery;
+use App\Support\KycDocumentPaths;
+use App\Services\ProfilePhotoStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -38,16 +40,24 @@ class AccountController extends Controller
         ]);
     }
 
-    public function update(UpdateProfileRequest $request): RedirectResponse
+    public function update(UpdateProfileRequest $request, ProfilePhotoStorage $profilePhotos): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validated();
         $emailChanged = $user->email !== $data['email'];
         $passwordChanged = ! empty($data['password']);
+        $newPhotoPath = null;
+        $oldPhotoPath = null;
 
         try {
-            DB::transaction(function () use ($user, $data, $emailChanged, $passwordChanged): void {
+            DB::transaction(function () use ($user, $data, $emailChanged, $passwordChanged, $profilePhotos, &$newPhotoPath, &$oldPhotoPath): void {
+                $user = \App\Models\User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                $oldPhotoPath = $user->profile_photo_path;
                 $user->fill(collect($data)->only(['first_name', 'last_name', 'gender', 'email', 'phone', 'address', 'township', 'state_region'])->all());
+                if (! empty($data['profile_photo'])) {
+                    $newPhotoPath = $profilePhotos->store($user, $data['profile_photo']);
+                }
+                if ($newPhotoPath) $user->profile_photo_path = $newPhotoPath;
                 if ($emailChanged) $user->email_verified_at = null;
                 if ($passwordChanged) {
                     $user->password = $data['password'];
@@ -55,13 +65,16 @@ class AccountController extends Controller
                 }
                 $user->save();
             });
-        } catch (QueryException $exception) {
-            if (EmailUniqueness::isConflict($exception)) {
+        } catch (\Throwable $exception) {
+            if ($newPhotoPath) Storage::disk('public')->delete($newPhotoPath);
+            if ($exception instanceof QueryException && EmailUniqueness::isConflict($exception)) {
                 throw ValidationException::withMessages(['email' => EmailUniqueness::MESSAGE]);
             }
 
             throw $exception;
         }
+        if ($newPhotoPath) $profilePhotos->deleteReplaced($user, $oldPhotoPath);
+        $user->refresh();
 
         if ($passwordChanged) {
             $request->session()->put('access_generation', $user->accessGeneration());
@@ -95,7 +108,7 @@ class AccountController extends Controller
         abort_unless($user->hasRole('FARMER') && $submission->farmer_id === $user->id, 404);
         abort_unless(in_array($kind, ['nrc', 'photo'], true), 404);
         $path = $kind === 'nrc' ? $submission->document_path : $submission->farm_photo_path;
-        abort_unless($path && str_starts_with($path, 'farmer-kyc/'.$user->id.'/')
+        abort_unless(KycDocumentPaths::belongsToFarmer($path, (int) $user->id, $kind)
             && Storage::disk('local')->exists($path), 404);
         $mime = Storage::disk('local')->mimeType($path);
         abort_unless(in_array($mime, $kind === 'nrc' ? ['application/pdf'] : ['image/jpeg', 'image/png', 'image/webp'], true), 415);
