@@ -120,7 +120,7 @@ class StartLocalDevelopment extends Command
     private function prepareRuntime(): string
     {
         foreach ([
-            bootstrap_path('cache'),
+            base_path('bootstrap/cache'),
             storage_path('app/private'), storage_path('app/public'),
             storage_path('framework/cache/data'), storage_path('framework/cache/locks'),
             storage_path('framework/sessions'), storage_path('framework/views'),
