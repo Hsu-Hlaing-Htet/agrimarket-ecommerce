@@ -8,7 +8,7 @@ The application uses PHP 8.3+, Laravel 13, MySQL 8.0.16+, Blade, Tailwind CSS 4,
 
 Install Git, PHP 8.3+ with Laravel's required extensions plus `pdo_mysql`, `fileinfo`, `gd`, `exif`, and `mbstring`, Composer 2, MySQL 8.0.16+, and Node.js 20.19+ or 22.12+ with npm. Node.js 22.12+ is recommended. The combined development command needs PHP CLI PCNTL on macOS/Linux or the standard Windows console handler on native Windows. Use the committed `composer.lock` and `package-lock.json`.
 
-**Windows:** Install the supported versions of Git, PHP, Composer, MySQL, and Node.js. Use PowerShell. The development command now supports native Windows PHP with its console Ctrl+C handler. WSL is also supported if you prefer it.
+**Windows 11:** Install the supported versions of Git, PHP, Composer, MySQL, and Node.js. Run the commands in PowerShell or CMD with native Windows PHP; WSL, Git Bash, Docker, and a global `upload_tmp_dir` change are not required. Ensure `php`, `composer`, `node`, and `npm` are available on your terminal PATH.
 
 If startup reports a missing PHP extension, identify the PHP configuration used by your terminal, enable that extension there, and reopen the terminal:
 
@@ -72,6 +72,12 @@ On **Windows PowerShell**, use:
 Copy-Item .env.example .env
 ```
 
+On **Windows CMD**, use:
+
+```bat
+copy .env.example .env
+```
+
 Generate a local application key:
 
 ```sh
@@ -116,7 +122,7 @@ After checking that `.env` points to your **local** database and `MAIL_MAILER=lo
 php artisan migrate --seed
 ```
 
-`composer run dev` creates writable project-local runtime directories and the public storage link if missing. That link serves public product and profile images; KYC files stay private. If link creation fails on Windows, enable Developer Mode or allow directory junction creation, then run the following command and restart `composer run dev`:
+Both `composer run dev` and `php artisan serve` create writable project-local runtime directories and the public storage link if missing. That link serves public product and profile images; KYC files stay private. If link creation fails on Windows, enable Developer Mode or allow directory junction creation, then run the following command and restart the server:
 
 ```sh
 php artisan storage:link
@@ -124,7 +130,7 @@ php artisan storage:link
 
 New Farmer KYC uploads use the private `local` disk under `storage/app/private/kyc/farmer-{id}/`, with separate `nrc-documents/`, `farm-documents/`, and `farm-photos/` folders. Files are named `{farmer-name-slug}_{id}_{document-type}_{uuid}.{extension}`; database records keep relative paths. The existing registration uploads an NRC PDF and optional farm photo; the farm documents folder is reserved for any already approved document workflow. Existing KYC files keep their original names and paths and remain accessible to authorized users. Never put these private files under `public/` or commit them.
 
-For the Composer-managed server, startup creates `storage/framework/tmp/uploads/` and a generated PHP INI file under `storage/framework/php/`. The PHP process handling browser requests receives this project-local `upload_tmp_dir`. Startup also ensures PHP accepts 5 MB per file, at least 12 MB per request for both Farmer documents plus form overhead, and at least two uploaded files; Laravel's 5 MB document validation remains in place. Runtime files and private KYC uploads are excluded from Git. PHP upload error code 6 means the **web-serving PHP process** has no usable upload temporary directory; confirm which server handled the request.
+`php artisan serve` uses `storage/framework/uploads-tmp/` as its project-local upload temporary directory. The folder contains only a tracked `.gitignore` placeholder; uploaded temporary files stay out of Git. Startup checks that PHP can actually create a temporary file there, then passes the resolved directory directly to the PHP web-server process. It also checks a 5 MB per-file PHP limit, at least 12 MB per request for both Farmer documents plus form overhead, and at least two uploaded files. Laravel's existing file validation remains in place. PHP upload error code 6 or an “unable to create a temporary file” warning means the PHP process handling the HTTP request cannot use its configured directory.
 
 ### Optional local product photos
 
@@ -152,7 +158,7 @@ composer run dev
 
 Open `http://127.0.0.1:8000`. The template uses `QUEUE_CONNECTION=sync`, so jobs normally run immediately.
 
-If the combined command is unavailable, use **two terminals** from the project directory. This fallback uses your PHP installation's own upload temporary directory settings; use `composer run dev` for automatic project-local upload setup. Terminal 1 starts the backend:
+For the **two-terminal setup on Windows PowerShell/CMD or macOS Terminal**, start Laravel in terminal 1. It creates and checks the project-local upload directory automatically:
 
 ```sh
 php artisan serve
@@ -163,6 +169,28 @@ Terminal 2 starts the frontend:
 ```sh
 npm run dev
 ```
+
+If Laravel reports that it cannot create or write `storage/framework/uploads-tmp/`, manually create that directory in your project checkout, ensure your user can write there, then restart `php artisan serve`.
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force .\storage\framework\uploads-tmp
+```
+
+Windows CMD:
+
+```bat
+if not exist storage\framework\uploads-tmp mkdir storage\framework\uploads-tmp
+```
+
+macOS Terminal:
+
+```sh
+mkdir -p storage/framework/uploads-tmp
+```
+
+If PHP still cannot load the project-local upload settings, inspect the PHP installation used by the terminal and the checkout's directory permissions; the startup error will identify the failing prerequisite. No global `php.ini` change is needed for `php artisan serve`. Herd `.test` domains use a separate PHP runtime and do not use these Artisan settings.
 
 If you intentionally configure `QUEUE_CONNECTION=database`, also start the default queue worker in a third terminal:
 
