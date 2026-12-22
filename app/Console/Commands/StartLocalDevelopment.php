@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Symfony\Component\Process\Process;
+use RuntimeException;
 
 class StartLocalDevelopment extends Command
 {
@@ -22,6 +23,10 @@ class StartLocalDevelopment extends Command
             return self::FAILURE;
         }
 
+        if (! is_dir(storage_path('framework/cache')) && ! mkdir(storage_path('framework/cache'), 0775, true)) {
+            $this->error('Cannot create storage/framework/cache. Check project directory permissions.');
+            return self::FAILURE;
+        }
         $lock = fopen(storage_path('framework/cache/dev-services.lock'), 'c');
         if ($lock === false) {
             $this->error('Could not open the local development lock.');
@@ -30,6 +35,14 @@ class StartLocalDevelopment extends Command
         if (! flock($lock, LOCK_EX | LOCK_NB)) {
             fclose($lock);
             $this->error('The local development services are already starting or running in this checkout.');
+            return self::FAILURE;
+        }
+
+        try {
+            $phpScanDirectory = $this->prepareRuntime();
+        } catch (RuntimeException $error) {
+            fclose($lock);
+            $this->error($error->getMessage());
             return self::FAILURE;
         }
 
@@ -66,7 +79,8 @@ class StartLocalDevelopment extends Command
             foreach ($commands as $name => $command) {
                 if ($stopping) return self::SUCCESS;
 
-                $process = new Process($command, base_path(), timeout: null);
+                $environment = $name === 'Laravel' ? ['PHP_INI_SCAN_DIR' => $phpScanDirectory] : [];
+                $process = new Process($command, base_path(), $environment, timeout: null);
                 if ($windows) $process->setOptions(['create_process_group' => true]);
                 $processes[$name] = $process;
                 $process->start(static function (string $type, string $output) use ($name): void {
@@ -101,6 +115,114 @@ class StartLocalDevelopment extends Command
                 fclose($lock);
             }
         }
+    }
+
+    private function prepareRuntime(): string
+    {
+        foreach ([
+            bootstrap_path('cache'),
+            storage_path('app/private'), storage_path('app/public'),
+            storage_path('framework/cache/data'), storage_path('framework/cache/locks'),
+            storage_path('framework/sessions'), storage_path('framework/views'),
+            storage_path('framework/php'), storage_path('framework/tmp/uploads'),
+            storage_path('logs'),
+        ] as $directory) {
+            if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+                throw new RuntimeException("Cannot create {$directory}. Check project directory permissions.");
+            }
+            if (! is_writable($directory)) {
+                throw new RuntimeException("Directory {$directory} is not writable by PHP.");
+            }
+        }
+
+        $uploadDirectory = realpath(storage_path('framework/tmp/uploads'));
+        if ($uploadDirectory === false) {
+            throw new RuntimeException('Cannot resolve the project upload temporary directory. Check storage/framework/tmp permissions.');
+        }
+        $probe = tempnam($uploadDirectory, 'upload-check-');
+        if ($probe === false) {
+            throw new RuntimeException('PHP cannot write to the project upload temporary directory. Check storage/framework/tmp permissions.');
+        }
+        unlink($probe);
+
+        $link = public_path('storage');
+        $target = realpath(storage_path('app/public'));
+        if ($target === false) {
+            throw new RuntimeException('Cannot resolve storage/app/public. Check its permissions.');
+        }
+        if (! file_exists($link) && ! is_link($link)) {
+            try {
+                app('files')->link($target, $link);
+            } catch (\Throwable $error) {
+                throw new RuntimeException('Could not create public/storage. Run php artisan storage:link; on Windows enable Developer Mode or allow junction creation.', previous: $error);
+            }
+        }
+        $resolvedLink = realpath($link);
+        if ($resolvedLink === false || ($this->normalizePath($resolvedLink) !== $this->normalizePath($target))) {
+            throw new RuntimeException('public/storage does not point to storage/app/public. Correct that link without deleting existing uploaded files.');
+        }
+
+        $iniDirectory = realpath(storage_path('framework/php'));
+        if ($iniDirectory === false) {
+            throw new RuntimeException('Cannot resolve storage/framework/php. Check its permissions.');
+        }
+        if (str_contains($iniDirectory, PATH_SEPARATOR) || str_contains($uploadDirectory, '"') || str_contains($uploadDirectory, "\n")) {
+            throw new RuntimeException('The project path contains characters unsupported by PHP_INI_SCAN_DIR or PHP INI values. Move the checkout to a simpler path.');
+        }
+        $ini = 'upload_tmp_dir="'.str_replace('\\', '/', $uploadDirectory).'"'.PHP_EOL;
+        if ($this->iniBytes((string) ini_get('upload_max_filesize')) < 5 * 1024 * 1024) {
+            $ini .= 'upload_max_filesize=5M'.PHP_EOL;
+        }
+        if ($this->iniBytes((string) ini_get('post_max_size')) < 12 * 1024 * 1024) {
+            $ini .= 'post_max_size=12M'.PHP_EOL;
+        }
+        if ((int) ini_get('max_file_uploads') < 2) {
+            $ini .= 'max_file_uploads=2'.PHP_EOL;
+        }
+        $iniFile = $iniDirectory.DIRECTORY_SEPARATOR.'zz-agrimarket-uploads.ini';
+        if (file_put_contents($iniFile, $ini, LOCK_EX) === false) {
+            throw new RuntimeException('Cannot write the project-local PHP upload configuration in storage/framework/php.');
+        }
+
+        // Laravel's serve command passes PHP_INI_SCAN_DIR to the PHP -S child that handles browser requests.
+        $originalScan = getenv('PHP_INI_SCAN_DIR');
+        $scan = ($originalScan === false ? '' : $originalScan).PATH_SEPARATOR.$iniDirectory;
+        $check = new Process([PHP_BINARY, '-r', 'echo json_encode([ini_get("upload_tmp_dir"), ini_get("upload_max_filesize"), ini_get("post_max_size"), ini_get("max_file_uploads"), get_loaded_extensions()]);'], base_path(), ['PHP_INI_SCAN_DIR' => $scan], timeout: 10);
+        $check->run();
+        $effective = json_decode($check->getOutput(), true);
+        if (! $check->isSuccessful() || ! is_array($effective)
+            || $this->normalizePath((string) ($effective[0] ?? '')) !== $this->normalizePath($uploadDirectory)
+            || $this->iniBytes((string) ($effective[1] ?? '')) < 5 * 1024 * 1024
+            || $this->iniBytes((string) ($effective[2] ?? '')) < 12 * 1024 * 1024
+            || (int) ($effective[3] ?? 0) < 2) {
+            throw new RuntimeException('PHP did not load the project-local upload settings. Check the active PHP CLI installation and PHP_INI_SCAN_DIR.');
+        }
+
+        $loadedExtensions = array_map('strtolower', is_array($effective[4] ?? null) ? $effective[4] : []);
+        foreach (['pdo_mysql', 'fileinfo', 'gd', 'exif', 'mbstring'] as $extension) {
+            if (! in_array($extension, $loadedExtensions, true)) {
+                throw new RuntimeException("PHP extension {$extension} is required. Enable it in the PHP installation used by Composer.");
+            }
+        }
+        if (! is_file(base_path('node_modules/vite/bin/vite.js'))) {
+            throw new RuntimeException('Vite is not installed. Run npm ci in this project before composer run dev.');
+        }
+
+        return $scan;
+    }
+
+    private function iniBytes(string $value): int
+    {
+        $number = (float) $value;
+        return (int) ($number * match (strtolower(substr(trim($value), -1))) {
+            'g' => 1024 ** 3, 'm' => 1024 ** 2, 'k' => 1024, default => 1,
+        });
+    }
+
+    private function normalizePath(string $path): string
+    {
+        $path = str_replace('\\', '/', $path);
+        return PHP_OS_FAMILY === 'Windows' ? strtolower($path) : $path;
     }
 
     /** @param array<string, Process> $processes */

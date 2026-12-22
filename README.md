@@ -6,9 +6,15 @@ The application uses PHP 8.3+, Laravel 13, MySQL 8.0.16+, Blade, Tailwind CSS 4,
 
 ## Prerequisites
 
-Install Git, PHP 8.3+ with Laravel's required extensions and `pdo_mysql`, Composer 2, MySQL 8.0.16+, and Node.js 20.19+ or 22.12+ with npm. Node.js 22.12+ is recommended. The combined development command needs PHP CLI PCNTL on macOS/Linux or the standard Windows console handler on native Windows. Use the committed `composer.lock` and `package-lock.json`.
+Install Git, PHP 8.3+ with Laravel's required extensions plus `pdo_mysql`, `fileinfo`, `gd`, `exif`, and `mbstring`, Composer 2, MySQL 8.0.16+, and Node.js 20.19+ or 22.12+ with npm. Node.js 22.12+ is recommended. The combined development command needs PHP CLI PCNTL on macOS/Linux or the standard Windows console handler on native Windows. Use the committed `composer.lock` and `package-lock.json`.
 
 **Windows:** Install the supported versions of Git, PHP, Composer, MySQL, and Node.js. Use PowerShell. The development command now supports native Windows PHP with its console Ctrl+C handler. WSL is also supported if you prefer it.
+
+If startup reports a missing PHP extension, identify the PHP configuration used by your terminal, enable that extension there, and reopen the terminal:
+
+```sh
+php --ini
+```
 
 **macOS with Homebrew:**
 
@@ -110,15 +116,15 @@ After checking that `.env` points to your **local** database and `MAIL_MAILER=lo
 php artisan migrate --seed
 ```
 
+`composer run dev` creates writable project-local runtime directories and the public storage link if missing. That link serves public product and profile images; KYC files stay private. If link creation fails on Windows, enable Developer Mode or allow directory junction creation, then run the following command and restart `composer run dev`:
+
 ```sh
 php artisan storage:link
 ```
 
-The storage link serves public product images. KYC files stay private. On Windows, allow symlink creation if the storage-link command reports a permissions error.
-
 New Farmer KYC uploads use the private `local` disk under `storage/app/private/kyc/farmer-{id}/`, with separate `nrc-documents/`, `farm-documents/`, and `farm-photos/` folders. Files are named `{farmer-name-slug}_{id}_{document-type}_{uuid}.{extension}`; database records keep relative paths. The existing registration uploads an NRC PDF and optional farm photo; the farm documents folder is reserved for any already approved document workflow. Existing KYC files keep their original names and paths and remain accessible to authorized users. Never put these private files under `public/` or commit them.
 
-If an upload fails, check the **web server's PHP configuration**, not only CLI PHP: `upload_max_filesize` must allow 5 MB per file, `post_max_size` must exceed the combined size of both registration documents plus form overhead (at least 12 MB), and `max_file_uploads` must allow at least two files. PHP upload error code 6 means `upload_tmp_dir` is missing or unavailable; configure a writable temporary directory for the running PHP service and restart that service after changing its configuration. Keep the Laravel 5 MB per-file validation rules in place.
+For the Composer-managed server, startup creates `storage/framework/tmp/uploads/` and a generated PHP INI file under `storage/framework/php/`. The PHP process handling browser requests receives this project-local `upload_tmp_dir`. Startup also ensures PHP accepts 5 MB per file, at least 12 MB per request for both Farmer documents plus form overhead, and at least two uploaded files; Laravel's 5 MB document validation remains in place. Runtime files and private KYC uploads are excluded from Git. PHP upload error code 6 means the **web-serving PHP process** has no usable upload temporary directory; confirm which server handled the request.
 
 ### Optional local product photos
 
@@ -138,7 +144,7 @@ Some seeded accounts have restricted KYC or account states and cannot log in. Ne
 
 ## 4. Start locally
 
-One command starts the Laravel server, Vite, and the default queue worker on Windows, macOS, or Linux. Stop them with Ctrl+C:
+One command prepares local storage and PHP upload settings, then starts the Laravel server, Vite, and the default queue worker on Windows, macOS, or Linux. It reports missing extensions, tools, permissions, or link problems before starting. Stop all services with Ctrl+C:
 
 ```sh
 composer run dev
@@ -146,7 +152,7 @@ composer run dev
 
 Open `http://127.0.0.1:8000`. The template uses `QUEUE_CONNECTION=sync`, so jobs normally run immediately.
 
-If the combined command is unavailable, use **two terminals** from the project directory. Terminal 1 starts the backend:
+If the combined command is unavailable, use **two terminals** from the project directory. This fallback uses your PHP installation's own upload temporary directory settings; use `composer run dev` for automatic project-local upload setup. Terminal 1 starts the backend:
 
 ```sh
 php artisan serve
@@ -163,6 +169,8 @@ If you intentionally configure `QUEUE_CONNECTION=database`, also start the defau
 ```sh
 php artisan queue:work --queue=default
 ```
+
+Herd `.test` domains use Herd's separate PHP web runtime, not the PHP server launched by `composer run dev`. The project-local INI therefore does not affect Herd. For upload error code 6 on a `.test` domain, set a writable `upload_tmp_dir` in the PHP version serving that Herd site and restart Herd; inspect that **web runtime's** effective settings. No global PHP configuration is changed by AgriMarket. Other unavoidable local requirements are a running MySQL server, installed PHP extensions, and permission to create the public storage link.
 
 To compile assets without a running Vite server:
 
