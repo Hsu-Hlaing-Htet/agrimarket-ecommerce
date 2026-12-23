@@ -15,7 +15,7 @@ class DeliveryAgentSeeder extends Seeder
                     DemoAccounts::create(User::ROLE_DELIVERY_AGENT, $number, [
                         'account_status' => $number % 10 === 0 ? User::STATUS_SUSPENDED : User::STATUS_ACTIVE,
                         'is_online' => $number % 3 === 0,
-                        'email_verified_at' => $number % 11 === 0 ? null : now()->subDays(180 + $number),
+                        'email_verified_at' => $number % 11 === 0 ? null : now()->subDays(499 + $number),
                     ]);
                 }
             });

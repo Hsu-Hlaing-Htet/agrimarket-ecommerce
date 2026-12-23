@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             DeliveryAgentSeeder::class,
             ProductSeeder::class,
             OrderWorkflowSeeder::class,
+            ProductReviewSeeder::class,
         ]));
     }
 }

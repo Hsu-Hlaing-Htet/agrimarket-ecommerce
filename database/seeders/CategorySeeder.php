@@ -30,7 +30,10 @@ class CategorySeeder extends Seeder
             foreach (self::DESCRIPTIONS as $name => $description) {
                 $category = Category::query()->where('name', $name)->lockForUpdate()->first();
                 if (! $category) {
-                    Category::query()->create(['name' => $name, 'description' => $description, 'status' => Category::STATUS_ACTIVE]);
+                    $category = new Category(['name' => $name, 'description' => $description, 'status' => Category::STATUS_ACTIVE]);
+                    $category->created_at = now()->subDays(540);
+                    $category->updated_at = $category->created_at;
+                    $category->save();
                 } elseif (blank($category->description)) {
                     // Preserve any description or status that an administrator has edited.
                     $category->update(['description' => $description]);
@@ -62,7 +65,10 @@ class CategorySeeder extends Seeder
                 }
                 $legacy->update(['name' => $newName, 'description' => $description]);
             } elseif (! $current) {
-                Category::query()->create(['name' => $newName, 'description' => $description, 'status' => Category::STATUS_INACTIVE]);
+                $current = new Category(['name' => $newName, 'description' => $description, 'status' => Category::STATUS_INACTIVE]);
+                $current->created_at = now()->subDays(540);
+                $current->updated_at = $current->created_at;
+                $current->save();
             } elseif ($current->status !== Category::STATUS_INACTIVE || $current->description !== $description) {
                 throw new RuntimeException('Seasonal Vegetables already exists with different data. It was preserved.');
             }

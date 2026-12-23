@@ -27,7 +27,9 @@
         @foreach($rows as $row)<tr @unless($isProduct) class="admin-order-row" tabindex="0" role="link" data-admin-order-href="{{ route('farmer.orders.show',$row->id) }}" @endunless>
             <td data-table-row-number>{{ $rows->firstItem()+$loop->index }}</td>
             @if($isProduct)
-                @php($image = $images->get($row->id) ? \App\Support\LandingProductImages::resolve($images->get($row->id))['main'] : null)
+                @php
+    $image = $images->get($row->id) ? \App\Support\LandingProductImages::resolve($images->get($row->id))['main'] : null;
+@endphp
                 <th scope="row"><span class="admin-delivery-agent">@if($image)<img src="{{ $image }}" width="34" height="34" alt="" loading="lazy">@else<span class="farmer-dashboard-product-image farmer-dashboard-product-image--empty"><x-products.image-unavailable class="product-image-unavailable--compact" /></span>@endif<span>{{ $row->name }}</span></span></th><td>{{ $row->category }}</td><td>{{ rtrim(rtrim(number_format((float)$row->quantity,2,'.',''),'0'),'.') }} kg</td><td>{{ number_format($row->completed_orders) }}</td><td>{{ number_format((int)$row->sales) }}</td>
             @else
                 <th scope="row">#{{ $row->id }}</th><td>{{ $row->customer_name }}</td><td>{{ $row->method==='COD'?'Cash on Delivery (COD)':'Online Payment' }}</td><td>{{ number_format((int)$row->sales) }}</td><td><x-admin.status-badge :status="$row->status" /></td><td>@if($row->completed_at)<time datetime="{{ \Carbon\CarbonImmutable::parse($row->completed_at)->toAtomString() }}">{{ \Carbon\CarbonImmutable::parse($row->completed_at)->format('d M Y, H:i') }}</time>@else — @endif</td>
