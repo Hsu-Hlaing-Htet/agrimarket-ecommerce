@@ -136,7 +136,8 @@ class ProductSeeder extends Seeder
             throw new RuntimeException('Run the approved Product and Product Image migrations before ProductSeeder.');
         }
         $categories = Category::query()->whereIn('status', ['ACTIVE'])->get()->keyBy('name');
-        $farmers = User::query()->where('role', User::ROLE_FARMER)->get()->filter(fn (User $farmer) => $farmer->canSell())->values();
+        $farmers = collect(range(1, 16))->map(fn (int $number) => DemoAccounts::find(User::ROLE_FARMER, $number))
+            ->filter(fn (?User $farmer) => $farmer?->canSell())->values();
         if ($farmers->isEmpty()) throw new RuntimeException('Seed eligible active, KYC-approved demo farmers before ProductSeeder.');
         foreach (self::CATALOGUE as $category => $items) {
             if (! $categories->has($category)) throw new RuntimeException('Seed the active '.$category.' category first.');
@@ -173,7 +174,11 @@ class ProductSeeder extends Seeder
                         if (Product::withTrashed()->where('slug', $stableSlug)->exists()) {
                             throw new RuntimeException('A reserved demo product slug is already in use.');
                         }
-                        $stockValue = $slot % 10 === 2 ? 0 : $stock + (($farmer->id + $slot * 17) % max(1, $upperStock - $stock + 1));
+                        $stockValue = match ($slot % 10) {
+                            2 => 0,
+                            3 => 8,
+                            default => $stock + (($farmer->id + $slot * 17) % max(1, $upperStock - $stock + 1)),
+                        };
                         $product = new Product([
                             'slug' => $stableSlug, 'category_id' => $category->id,
                             'name' => $name, 'description' => $description,
@@ -182,6 +187,8 @@ class ProductSeeder extends Seeder
                             'status' => $slot % 5 === 0 ? 'INACTIVE' : 'ACTIVE',
                         ]);
                         $product->farmer_id = $farmer->id;
+                        $product->created_at = now()->subDays(430)->startOfDay()->addHours(10);
+                        $product->updated_at = $product->created_at;
                         $product->save();
                         $this->seedImages($product, $photoType, $newImagePaths);
                         $names[] = $name;

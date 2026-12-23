@@ -7,7 +7,9 @@ use App\Models\DeliveryFee;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\MarketplaceNotifications;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -16,18 +18,20 @@ class OrderWorkflowSeeder extends Seeder
 {
     private const TOWNSHIPS = ['Hlaing', 'Kamayut', 'Sanchaung', 'Bahan', 'Yankin', 'Mayangone', 'Insein', 'Tamwe', 'Thingangyun', 'South Okkalapa'];
 
-    // The four live tasks are deliberately singletons; the generated unique keys also enforce this.
+    // The five live tasks are deliberately singletons; the generated unique keys also enforce this.
     private const SCENARIOS = [
-        'pending' => 60, 'packing' => 55, 'ready' => 50, 'delivered' => 111,
+        'pending' => 60, 'packing' => 55, 'ready' => 50, 'delivered' => 98,
         'rejected' => 25, 'cancelled' => 20, 'mock_failed' => 15,
         'refunded' => 10, 'offer_rejected' => 5, 'offer_expired' => 5,
         'offer_pending' => 1, 'assigned' => 1, 'picked_up' => 1, 'in_transit' => 1,
+        'delivered_retry' => 5, 'delivered_reassigned' => 4,
+        'cancelled_after_return' => 3, 'failed_in_transit' => 1,
     ];
 
     public function run(): void
     {
         DemoAccounts::guard();
-        foreach (['orders', 'order_items', 'payments', 'delivery_assignments', 'delivery_fees', 'products', 'order_status_histories'] as $table) {
+        foreach (['orders', 'order_items', 'payments', 'delivery_assignments', 'delivery_attempts', 'delivery_fees', 'products', 'order_status_histories', 'notifications'] as $table) {
             if (! Schema::hasTable($table)) {
                 throw new RuntimeException("Run the approved migrations before OrderWorkflowSeeder: {$table} is missing.");
             }
@@ -35,20 +39,31 @@ class OrderWorkflowSeeder extends Seeder
 
         $customers = $this->demoUsers(User::ROLE_CUSTOMER, 250)
             ->filter(fn (User $user) => $user->isActive() && $user->email_verified_at && $user->address && in_array($user->township, self::TOWNSHIPS, true))->values();
-        $farmers = $this->demoUsers(User::ROLE_FARMER, 65)
-            ->filter(fn (User $user) => $user->canSell() && $user->farmerProfile && $user->address && $user->township)->values();
+        $farmerCohort = collect(range(1, 16))->map(fn (int $number) => [
+            'number' => $number,
+            'user' => DemoAccounts::find(User::ROLE_FARMER, $number),
+        ]);
+        $ineligibleFarmers = $farmerCohort->filter(fn (array $entry) => ! $entry['user']?->canSell()
+            || ! $entry['user']->farmerProfile || ! $entry['user']->address || ! $entry['user']->township);
+        if ($ineligibleFarmers->isNotEmpty()) {
+            throw new RuntimeException('Approved demo farmers are not eligible to sell: numbers '.$ineligibleFarmers->pluck('number')->implode(', '));
+        }
+        $farmers = $farmerCohort->pluck('user')->values();
         $products = Product::query()->purchasable()->whereIn('farmer_id', $farmers->pluck('id'))
             ->where('slug', 'like', '%-demo-farmer-%')->orderBy('id')->get()
             ->filter(fn (Product $product) => str_ends_with($product->slug, '-demo-farmer-'.$product->farmer_id))
             ->groupBy('farmer_id');
-        $farmers = $farmers->filter(fn (User $user) => ($products[$user->id] ?? collect())->count() >= 3)->values();
+        $missingProducts = $farmers->filter(fn (User $user) => ($products[$user->id] ?? collect())->count() < 3)->pluck('id');
+        if ($missingProducts->isNotEmpty()) {
+            throw new RuntimeException('Approved demo farmers need at least three purchasable demo products. Farmer IDs: '.$missingProducts->implode(', '));
+        }
         $agents = $this->demoUsers(User::ROLE_DELIVERY_AGENT, 15)
             ->filter(fn (User $user) => $user->isActive() && $user->is_online)->values();
         $admin = User::query()->where('email', DemoAccounts::email(User::ROLE_ADMIN, 1))
             ->where('role', User::ROLE_ADMIN)->first();
         $fee = DeliveryFee::query()->find(1)?->amount_mmk;
-        if ($customers->isEmpty() || $farmers->isEmpty() || $agents->count() < 4 || ! $admin?->isActive() || $fee === null) {
-            throw new RuntimeException('Eligible demo customers, farmers, four online agents, Admin, and delivery fee are required.');
+        if ($customers->isEmpty() || $farmers->isEmpty() || $agents->count() < 5 || ! $admin?->isActive() || $fee === null) {
+            throw new RuntimeException('Eligible demo customers, farmers, five online agents, Admin, and delivery fee are required.');
         }
 
         $plan = [];
@@ -57,55 +72,99 @@ class OrderWorkflowSeeder extends Seeder
         }
         if (count($plan) !== 360) throw new RuntimeException('Order workflow plan must contain 360 orders.');
 
+        // Allocate completed scenarios in a round robin over the actual eligible farmer IDs.
+        // The old arithmetic mapping skipped two of sixteen farmer indexes entirely.
+        $farmerIndexByOrder = [];
+        $recentByFarmer = [];
+        $completedCount = 0;
+        foreach (range(0, count($plan) - 1) as $index) {
+            $candidateScenario = $plan[($index * 73) % count($plan)];
+            $completed = in_array($candidateScenario, ['delivered', 'delivered_retry', 'delivered_reassigned'], true);
+            $farmerIndex = $completed ? $completedCount++ % $farmers->count() : $index % $farmers->count();
+            $farmerIndexByOrder[$index] = $farmerIndex;
+            if ($completed) $recentByFarmer[$farmers[$farmerIndex]->id] ??= $index;
+        }
+        if (count($recentByFarmer) !== $farmers->count()) {
+            throw new RuntimeException('Every eligible demo farmer needs a completed order in the workflow plan.');
+        }
+        $recentIndices = array_fill_keys(array_values($recentByFarmer), true);
+
         $indices = range(0, count($plan) - 1);
         $priority = fn (int $index) => match ($plan[($index * 73) % count($plan)]) {
             'offer_pending' => 2,
-            'assigned', 'picked_up', 'in_transit' => 1,
+            'assigned', 'picked_up', 'in_transit', 'failed_in_transit' => 1,
             default => 0,
         };
         usort($indices, fn (int $a, int $b) => ($priority($a) <=> $priority($b)) ?: ($a <=> $b));
-        foreach ($indices as $i) {
-            // A coprime stride distributes statuses throughout the historical series.
-            $scenario = $plan[($i * 73) % count($plan)];
-            $token = $this->token($i);
-            if (Order::query()->where('checkout_token', $token)->exists()) continue;
-            $this->createOrder($i, $scenario, $token, $customers, $farmers, $products, $agents, $admin, (string) $fee);
-        }
+        DB::transaction(function () use ($indices, $plan, $customers, $farmers, $farmerIndexByOrder, $products, $agents, $admin, $fee, $recentIndices): void {
+            foreach ($indices as $i) {
+                // A coprime stride distributes statuses throughout the historical series.
+                $scenario = $plan[($i * 73) % count($plan)];
+                $token = $this->token($i);
+                if (Order::query()->where('checkout_token', $token)->exists()) continue;
+                $this->createOrder($i, $scenario, $token, $customers, $farmers[$farmerIndexByOrder[$i]], $products, $agents, $admin, (string) $fee, isset($recentIndices[$i]));
+            }
 
-        $this->validateDemoOrders();
+            $this->validateDemoOrders($farmers->pluck('id')->all());
+        }, 3);
+        $this->seedNotifications();
     }
 
-    private function createOrder(int $i, string $scenario, string $token, $customers, $farmers, $products, $agents, User $admin, string $fee): void
+    private function createOrder(int $i, string $scenario, string $token, $customers, User $farmer, $products, $agents, User $admin, string $fee, bool $forceRecent): void
     {
-        DB::transaction(function () use ($i, $scenario, $token, $customers, $farmers, $products, $agents, $admin, $fee): void {
+        DB::transaction(function () use ($i, $scenario, $token, $customers, $farmer, $products, $agents, $admin, $fee, $forceRecent): void {
             if (Order::query()->where('checkout_token', $token)->exists()) return;
 
             $customer = $customers[($i * 37 + intdiv($i, 9)) % $customers->count()];
-            $farmer = $farmers[($i * 17 + intdiv($i, 7)) % $farmers->count()];
             $candidates = $products[$farmer->id]->values();
+            $candidateCount = $candidates->count();
+            $lockedProducts = Product::query()->purchasable()->whereIn('id', $candidates->pluck('id'))
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $reservations = DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->whereIn('order_items.product_id', $lockedProducts->keys())
+                ->where('orders.status', 'PENDING')->groupBy('order_items.product_id')
+                ->selectRaw('order_items.product_id, SUM(order_items.quantity_kg) AS reserved')
+                ->pluck('reserved', 'product_id');
+            $availableQuarters = [];
+            foreach ($lockedProducts as $product) {
+                $available = bcsub((string) $product->stock_kg, (string) ($reservations[$product->id] ?? '0'), 2);
+                if (bccomp($available, '0', 2) < 0) {
+                    throw new RuntimeException("Demo product {$product->id} is already over-reserved.");
+                }
+                $availableQuarters[$product->id] = (int) bcdiv($available, '0.25', 0);
+            }
+
             $chosen = [];
             $target = 1 + ($i * 7) % 3;
             foreach (range(0, $target - 1) as $j) {
-                $candidate = $candidates[($i * 11 + $j * 13) % $candidates->count()];
-                if (isset($chosen[$candidate->id])) continue;
-                $quarters = 1 + ($i + $j * 5) % 8;
-                $quantity = sprintf('%d.%02d', intdiv($quarters, 4), ($quarters % 4) * 25);
-                $chosen[$candidate->id] = [$quantity, $candidate];
+                $desiredQuarters = 1 + ($i + $j * 5) % 8;
+                $start = ($i * 11 + $j * 13) % $candidateCount;
+                // Prefer normal stock, then a full quantity, then an available 0.25 kg step.
+                // This keeps low-stock examples while using other crops when one is reserved.
+                foreach ([0, 1, 2] as $pass) {
+                    for ($offset = 0; $offset < $candidateCount; $offset++) {
+                        $candidate = $candidates[($start + $offset) % $candidateCount];
+                        $product = $lockedProducts->get($candidate->id);
+                        if (! $product || isset($chosen[$product->id])) continue;
+                        $freeQuarters = $availableQuarters[$product->id];
+                        if ($freeQuarters < 1 || ($pass < 2 && $freeQuarters < $desiredQuarters)
+                            || ($pass === 0 && $freeQuarters - $desiredQuarters < 40)) continue;
+                        $quarters = min($desiredQuarters, $freeQuarters);
+                        $quantity = sprintf('%d.%02d', intdiv($quarters, 4), ($quarters % 4) * 25);
+                        $chosen[$product->id] = [$quantity, $product];
+                        break 2;
+                    }
+                }
             }
             ksort($chosen);
             $items = [];
             $subtotal = 0;
-            foreach ($chosen as $productId => [$quantity]) {
-                $product = Product::query()->whereKey($productId)->lockForUpdate()->firstOrFail();
-                $reserved = (string) DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
-                    ->where('order_items.product_id', $productId)->where('orders.status', 'PENDING')
-                    ->selectRaw('COALESCE(SUM(order_items.quantity_kg), 0) AS reserved')->value('reserved');
-                if (bccomp(bcsub((string) $product->stock_kg, $reserved, 2), $quantity, 2) < 0) continue;
+            foreach ($chosen as [$quantity, $product]) {
                 $line = (int) bcadd(bcmul((string) $product->price_mmk_per_kg, $quantity, 2), '0.50', 0);
                 $items[] = [$product, $quantity, $line];
                 $subtotal += $line;
             }
-            if (! $items) throw new RuntimeException("Insufficient unreserved stock for demo order {$i}.");
+            if (! $items) throw new RuntimeException("Insufficient unreserved stock across farmer {$farmer->id}'s demo products for order {$i}.");
 
             // A seeded product or category may be newer than the farmer's approval.
             // Never place an order before every selected item was purchasable.
@@ -129,40 +188,44 @@ class OrderWorkflowSeeder extends Seeder
                 'packing' => 12, 'ready' => 57, 'refunded' => 52,
                 'offer_pending' => 76, 'offer_rejected' => 80, 'offer_expired' => 80,
                 'assigned' => 77, 'picked_up' => 100, 'in_transit' => 107, 'delivered' => 175,
+                'delivered_retry' => 175, 'delivered_reassigned' => 295,
+                'cancelled_after_return' => 220, 'failed_in_transit' => 120,
             ];
             $availableMinutes = max(0, $eligibleSince->diffInMinutes($clock, false));
             if ($availableMinutes < $minimumMinutes[$scenario]) {
                 $scenario = $availableMinutes >= 57 ? 'ready' : ($availableMinutes >= 12 ? 'packing' : 'pending');
             }
-            $live = in_array($scenario, ['offer_pending', 'assigned', 'picked_up', 'in_transit'], true);
+            $live = in_array($scenario, ['offer_pending', 'assigned', 'picked_up', 'in_transit', 'failed_in_transit'], true);
             $latestPlaced = $clock->copy()->subMinutes($minimumMinutes[$scenario]);
             $desiredPlaced = match (true) {
                 $live => $latestPlaced->copy(),
+                $forceRecent => $clock->copy()->subDays(1 + $i % 6)->subHours(2 + $i % 12),
                 $scenario === 'pending' => $clock->copy()->subHours(1 + ($i * 7) % 72),
                 $scenario === 'packing' => $clock->copy()->subHours(2 + ($i * 11) % 120),
                 $scenario === 'ready' => $clock->copy()->subHours(3 + ($i * 13) % 168),
-                default => $clock->copy()->subDays(1 + ($i * 47) % 175)->subHours(($i * 11) % 20)->subMinutes(($i * 13) % 60),
+                default => $clock->copy()->subDays(1 + ($i * 47) % 365)->subHours(($i * 11) % 20)->subMinutes(($i * 13) % 60),
             };
             $placed = $desiredPlaced->lessThan($eligibleSince) ? $eligibleSince->copy() : $desiredPlaced;
             if ($placed->greaterThan($latestPlaced)) $placed = $latestPlaced;
             $accepted = $placed->copy()->addMinutes(12);
             $ready = $accepted->copy()->addMinutes(45);
             $offerTime = $scenario === 'offer_pending' ? $clock->copy()->subMinute() : $ready->copy()->addMinutes(18);
-            $deliveryTime = $offerTime->copy()->addMinutes(100);
-            $method = in_array($scenario, ['mock_failed', 'refunded'], true) || $i % 3 === 0 ? 'MOCK_ONLINE' : 'COD';
+            $deliveryTime = $offerTime->copy()->addMinutes($scenario === 'delivered_reassigned' ? 220 : 100);
+            $method = in_array($scenario, ['mock_failed', 'refunded', 'cancelled_after_return'], true) || $i % 3 === 0 ? 'MOCK_ONLINE' : 'COD';
             $deducted = ! in_array($scenario, ['pending', 'rejected', 'cancelled', 'mock_failed'], true);
 
             $status = match ($scenario) {
                 'pending' => 'PENDING', 'packing' => 'PACKING',
                 'ready', 'offer_rejected', 'offer_expired', 'offer_pending' => 'READY_FOR_PICKUP',
                 'assigned' => 'ASSIGNED', 'picked_up' => 'PICKED_UP', 'in_transit' => 'IN_TRANSIT',
-                'delivered' => 'DELIVERED', 'rejected' => 'REJECTED',
+                'delivered', 'delivered_retry', 'delivered_reassigned' => 'DELIVERED', 'rejected' => 'REJECTED',
+                'failed_in_transit' => 'DELIVERY_FAILED',
                 default => 'CANCELLED',
             };
             $paymentStatus = match ($scenario) {
-                'rejected', 'cancelled' => $method === 'MOCK_ONLINE' ? 'REFUNDED' : 'CANCELLED',
-                'mock_failed' => 'FAILED', 'refunded' => 'REFUNDED',
-                'delivered' => 'PAID',
+                'rejected', 'cancelled' => 'CANCELLED',
+                'mock_failed' => 'FAILED', 'refunded', 'cancelled_after_return' => 'REFUNDED',
+                'delivered', 'delivered_retry', 'delivered_reassigned' => 'PAID',
                 default => $method === 'MOCK_ONLINE' ? 'PAID' : 'PENDING',
             };
             $changed = match ($scenario) {
@@ -174,7 +237,9 @@ class OrderWorkflowSeeder extends Seeder
                 'assigned' => $offerTime->copy()->addMinutes(2),
                 'picked_up' => $offerTime->copy()->addMinutes(25),
                 'in_transit' => $offerTime->copy()->addMinutes(32),
-                'delivered' => $deliveryTime,
+                'delivered', 'delivered_retry', 'delivered_reassigned' => $deliveryTime,
+                'cancelled_after_return' => $offerTime->copy()->addMinutes(145),
+                'failed_in_transit' => $offerTime->copy()->addMinutes(45),
                 default => $accepted->copy()->addMinutes(40),
             };
             $order = Order::query()->create([
@@ -188,7 +253,13 @@ class OrderWorkflowSeeder extends Seeder
                 'pickup_township' => $farmer->township,
             ]);
             $order->forceFill([
-                'cancellation_reason' => $scenario === 'refunded' ? 'Admin cancelled before delivery (synthetic demo).' : ($scenario === 'cancelled' ? 'Customer cancelled before confirmation (synthetic demo).' : null),
+                'cancellation_reason' => match ($scenario) {
+                    'refunded' => 'Admin cancelled before delivery.',
+                    'cancelled' => 'Customer cancelled before farmer acceptance.',
+                    'mock_failed' => 'Mock online payment failed during farmer acceptance.',
+                    'cancelled_after_return' => 'Admin cancelled after the farmer confirmed the returned goods.',
+                    default => null,
+                },
                 'stock_deducted_at' => $deducted ? $accepted : null,
                 'created_at' => $placed, 'updated_at' => $changed,
             ])->saveQuietly();
@@ -207,7 +278,7 @@ class OrderWorkflowSeeder extends Seeder
             }
 
             $paidAt = in_array($paymentStatus, ['PAID', 'REFUNDED'], true)
-                ? ($method === 'COD' ? $deliveryTime : $placed) : null;
+                ? ($method === 'COD' ? $deliveryTime : $accepted) : null;
             $payment = $order->payment()->create([
                 'method' => $method, 'status' => $paymentStatus, 'amount_mmk' => $order->total_mmk,
                 'reference' => $paidAt && $method === 'MOCK_ONLINE' ? 'MOCK-DEMO-'.sprintf('%04d', $i + 1) : null,
@@ -221,7 +292,7 @@ class OrderWorkflowSeeder extends Seeder
                 $agent = $active
                     ? $agents->first(fn (User $user) => ! DeliveryAssignment::query()->where('agent_id', $user->id)->whereIn('status', ['PENDING', 'ACCEPTED'])->exists())
                     : $agents[$i % $agents->count()];
-                if (! $agent) throw new RuntimeException('Four free online demo agents are required for active demo tasks.');
+                if (! $agent) throw new RuntimeException('Five free online demo agents are required for active demo tasks.');
                 $assignmentStatus = match ($scenario) {
                     'offer_pending' => 'PENDING', 'offer_rejected' => 'REJECTED',
                     'offer_expired' => 'EXPIRED', 'delivered' => 'COMPLETED', default => 'ACCEPTED',
@@ -231,15 +302,67 @@ class OrderWorkflowSeeder extends Seeder
                     'COMPLETED' => $deliveryTime,
                     default => null,
                 };
-                $assignment = $order->deliveryAssignments()->create([
+                $assignment = DeliveryAssignment::withoutEvents(fn () => $order->deliveryAssignments()->create([
                     'agent_id' => $agent->id, 'offered_by_admin_id' => $admin->id,
                     'status' => $assignmentStatus, 'offered_at' => $offerTime,
                     'expires_at' => $offerTime->copy()->addMinutes(5),
                     'accepted_at' => in_array($assignmentStatus, ['ACCEPTED', 'COMPLETED'], true) ? $offerTime->copy()->addMinutes(2) : null,
                     'ended_at' => $ended,
-                    'reason' => $assignmentStatus === 'REJECTED' ? 'Agent could not take this route (synthetic demo).' : null,
-                ]);
+                    'reason' => $assignmentStatus === 'REJECTED' ? 'Agent could not take this route.' : null,
+                ]));
                 $assignment->forceFill(['created_at' => $offerTime, 'updated_at' => $ended ?? $changed])->saveQuietly();
+            }
+
+            $recovery = in_array($scenario, ['delivered_retry', 'delivered_reassigned', 'cancelled_after_return', 'failed_in_transit'], true);
+            if ($recovery) {
+                $agent = $scenario === 'failed_in_transit'
+                    ? $agents->first(fn (User $user) => ! DeliveryAssignment::query()->where('agent_id', $user->id)->whereIn('status', ['PENDING', 'ACCEPTED'])->exists())
+                    : $agents[$i % $agents->count()];
+                if (! $agent) throw new RuntimeException('No free online demo agent is available for the failed delivery.');
+                $failedAt = $offerTime->copy()->addMinutes(45);
+                $returnedAt = $offerTime->copy()->addMinutes(65);
+                $resolvedAt = match ($scenario) {
+                    'delivered_retry' => $offerTime->copy()->addMinutes(55),
+                    'delivered_reassigned' => $offerTime->copy()->addMinutes(75),
+                    'cancelled_after_return' => $changed,
+                    default => null,
+                };
+                $firstEnded = in_array($scenario, ['delivered_reassigned', 'cancelled_after_return'], true) ? $resolvedAt
+                    : ($scenario === 'delivered_retry' ? $deliveryTime : null);
+                $firstAssignment = DeliveryAssignment::withoutEvents(fn () => $order->deliveryAssignments()->create([
+                    'agent_id' => $agent->id, 'offered_by_admin_id' => $admin->id,
+                    'status' => $scenario === 'delivered_reassigned' || $scenario === 'cancelled_after_return' ? 'FAILED' : ($scenario === 'delivered_retry' ? 'COMPLETED' : 'ACCEPTED'),
+                    'offered_at' => $offerTime, 'expires_at' => $offerTime->copy()->addMinutes(5),
+                    'accepted_at' => $offerTime->copy()->addMinutes(2), 'ended_at' => $firstEnded,
+                    'reason' => in_array($scenario, ['delivered_reassigned', 'cancelled_after_return'], true) ? 'Customer could not receive the crops on this attempt.' : null,
+                ]));
+                $firstAssignment->forceFill(['created_at' => $offerTime, 'updated_at' => $firstEnded ?? $failedAt])->saveQuietly();
+                $attempt = $order->deliveryAttempts()->create([
+                    'delivery_assignment_id' => $firstAssignment->id,
+                    'failed_by' => $agent->id, 'from_status' => 'IN_TRANSIT',
+                    'reason' => 'Customer could not receive the crops on this attempt.',
+                    'failed_at' => $failedAt,
+                    'return_confirmed_by' => in_array($scenario, ['delivered_reassigned', 'cancelled_after_return'], true) ? $farmer->id : null,
+                    'return_confirmed_at' => in_array($scenario, ['delivered_reassigned', 'cancelled_after_return'], true) ? $returnedAt : null,
+                    'resolved_by' => $resolvedAt ? $admin->id : null,
+                    'resolution' => match ($scenario) {
+                        'delivered_retry' => 'RETRY', 'delivered_reassigned' => 'REASSIGN',
+                        'cancelled_after_return' => 'CANCEL', default => null,
+                    },
+                    'resolved_at' => $resolvedAt,
+                ]);
+                $attempt->forceFill(['created_at' => $failedAt, 'updated_at' => $resolvedAt ?? $failedAt])->saveQuietly();
+                if ($scenario === 'delivered_reassigned') {
+                    $nextAgent = $agents[($i + 1) % $agents->count()];
+                    $secondAssignment = DeliveryAssignment::withoutEvents(fn () => $order->deliveryAssignments()->create([
+                        'agent_id' => $nextAgent->id, 'offered_by_admin_id' => $admin->id,
+                        'status' => 'COMPLETED', 'offered_at' => $resolvedAt,
+                        'expires_at' => $resolvedAt->copy()->addMinutes(5),
+                        'accepted_at' => $resolvedAt->copy()->addMinutes(2),
+                        'ended_at' => $deliveryTime,
+                    ]));
+                    $secondAssignment->forceFill(['created_at' => $resolvedAt, 'updated_at' => $deliveryTime])->saveQuietly();
+                }
             }
 
             // New demo orders have a complete synthetic, chronological workflow.
@@ -248,24 +371,35 @@ class OrderWorkflowSeeder extends Seeder
             if ($deducted) {
                 $events[] = ['CONFIRMED', $accepted, $farmer->id];
                 $events[] = ['PACKING', $accepted, null];
-                if (in_array($status, ['READY_FOR_PICKUP', 'ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
+                if ($recovery || in_array($status, ['READY_FOR_PICKUP', 'ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
                     $events[] = ['READY_FOR_PICKUP', $ready, $farmer->id];
                 }
-                if (in_array($status, ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
+                if ($recovery || in_array($status, ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
                     $events[] = ['ASSIGNED', $offerTime->copy()->addMinutes(2), $agent->id];
                 }
-                if (in_array($status, ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
+                if ($recovery || in_array($status, ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED'], true)) {
                     $events[] = ['PICKED_UP', $offerTime->copy()->addMinutes(25), $agent->id];
                 }
-                if (in_array($status, ['IN_TRANSIT', 'DELIVERED'], true)) {
+                if ($recovery || in_array($status, ['IN_TRANSIT', 'DELIVERED'], true)) {
                     $events[] = ['IN_TRANSIT', $offerTime->copy()->addMinutes(32), $agent->id];
                 }
-                if ($status === 'DELIVERED') $events[] = ['DELIVERED', $deliveryTime, $agent->id];
+                if ($recovery) {
+                    $events[] = ['DELIVERY_FAILED', $failedAt, $agent->id];
+                    if ($scenario === 'delivered_retry') {
+                        $events[] = ['IN_TRANSIT', $resolvedAt, $admin->id];
+                    } elseif ($scenario === 'delivered_reassigned') {
+                        $events[] = ['READY_FOR_PICKUP', $resolvedAt, $admin->id];
+                        $events[] = ['ASSIGNED', $resolvedAt->copy()->addMinutes(2), $nextAgent->id];
+                        $events[] = ['PICKED_UP', $resolvedAt->copy()->addMinutes(25), $nextAgent->id];
+                        $events[] = ['IN_TRANSIT', $resolvedAt->copy()->addMinutes(35), $nextAgent->id];
+                    }
+                }
+                if ($status === 'DELIVERED') $events[] = ['DELIVERED', $deliveryTime, $scenario === 'delivered_reassigned' ? $nextAgent->id : $agent->id];
             }
             if (in_array($status, ['REJECTED', 'CANCELLED'], true)) {
                 $actor = match ($scenario) {
                     'rejected' => $farmer->id, 'cancelled' => $customer->id,
-                    'refunded' => $admin->id, default => null,
+                    'refunded', 'cancelled_after_return' => $admin->id, default => null,
                 };
                 $events[] = [$status, $changed, $actor];
             }
@@ -286,12 +420,21 @@ class OrderWorkflowSeeder extends Seeder
         }, 3);
     }
 
-    private function validateDemoOrders(): void
+    private function validateDemoOrders(array $farmerIds): void
     {
         $tokens = array_map(fn (int $i) => $this->token($i), range(0, 359));
         $orders = Order::query()->whereIn('checkout_token', $tokens)
-            ->with(['customer', 'farmer', 'items.product', 'payment', 'deliveryAssignments.agent', 'statusHistories'])->get();
+            ->with(['customer', 'farmer', 'items.product', 'payment', 'deliveryAssignments.agent', 'deliveryAttempts', 'statusHistories'])->get();
         if ($orders->count() !== 360) throw new RuntimeException('Demo order count is incomplete.');
+        $completedFarmerIds = $orders->filter(fn (Order $order) => $order->status === 'DELIVERED'
+            && $order->payment?->status === 'PAID'
+            && $order->deliveryAssignments->contains('status', 'COMPLETED')
+            && $order->statusHistories->contains('to_status', 'DELIVERED')
+            && $order->items->isNotEmpty())->pluck('farmer_id')->unique()->all();
+        $missingCompletedFarmerIds = array_values(array_diff($farmerIds, $completedFarmerIds));
+        if ($missingCompletedFarmerIds) {
+            throw new RuntimeException('Approved demo farmers lack completed, paid and delivered sales: IDs '.implode(', ', $missingCompletedFarmerIds));
+        }
         foreach ($orders as $order) {
             $itemTotal = '0';
             $earliest = $order->customer->created_at->copy();
@@ -331,6 +474,16 @@ class OrderWorkflowSeeder extends Seeder
             if (($order->stock_deducted_at !== null) !== $expectedStockDeduction) {
                 throw new RuntimeException("Demo order {$order->id} has inconsistent stock deduction state.");
             }
+            foreach ($order->deliveryAttempts as $attempt) {
+                if ($attempt->order_id !== $order->id
+                    || ! $order->deliveryAssignments->contains('id', $attempt->delivery_assignment_id)
+                    || $attempt->failed_at->lessThan($order->created_at)
+                    || ($attempt->return_confirmed_at && $attempt->return_confirmed_at->lessThan($attempt->failed_at))
+                    || ($attempt->resolved_at && $attempt->resolved_at->lessThan($attempt->failed_at))
+                    || ($attempt->resolution === 'CANCEL' && ($order->status !== 'CANCELLED' || ! $attempt->return_confirmed_at))) {
+                    throw new RuntimeException("Demo order {$order->id} has an invalid delivery attempt.");
+                }
+            }
         }
 
         $active = DeliveryAssignment::query()->whereIn('order_id', $orders->pluck('id'))
@@ -353,7 +506,7 @@ class OrderWorkflowSeeder extends Seeder
         }
 
         if ($this->command) {
-            $this->command->info('Order workflow demo: '.$orders->count().' orders, '.$orders->sum(fn ($order) => $order->items->count()).' items, '.$orders->count().' payments, '.$orders->sum(fn ($order) => $order->deliveryAssignments->count()).' assignment records.');
+            $this->command->info('Order workflow demo: '.$orders->count().' orders, '.$orders->sum(fn ($order) => $order->items->count()).' items, '.$orders->count().' payments, '.$orders->sum(fn ($order) => $order->deliveryAssignments->count()).' assignments, '.$orders->sum(fn ($order) => $order->deliveryAttempts->count()).' delivery attempts.');
             foreach (['orders' => $orders->countBy('status'), 'payments' => $orders->map(fn ($order) => $order->payment)->countBy('status'), 'assignments' => $orders->flatMap(fn ($order) => $order->deliveryAssignments)->countBy('status')] as $name => $distribution) {
                 $this->command->info(ucfirst($name).' statuses: '.$distribution->map(fn ($count, $status) => $status.'='.$count)->implode(', '));
             }
@@ -361,6 +514,36 @@ class OrderWorkflowSeeder extends Seeder
                 $example = $orders->firstWhere('status', $status);
                 if ($example) {
                     $this->command->info($status.' example: order #'.$example->id.'; customer='.$example->customer?->email.'; farmer='.$example->farmer?->email.'; agent='.($example->deliveryAssignments->first()?->agent?->email ?? 'none'));
+                }
+            }
+        }
+    }
+
+    private function seedNotifications(): void
+    {
+        $tokens = array_map(fn (int $i) => $this->token($i), range(0, 359));
+        $orders = Order::query()->whereIn('checkout_token', $tokens)
+            ->with(['statusHistories', 'payment', 'deliveryAssignments', 'deliveryAttempts'])->get();
+        $notifier = app(MarketplaceNotifications::class);
+        foreach ($orders as $order) {
+            foreach ($order->statusHistories as $history) {
+                Carbon::withTestNow($history->created_at, fn () => $notifier->orderStatus($order, $history));
+            }
+            $payment = $order->payment;
+            if ($payment && in_array($payment->status, ['PAID', 'FAILED', 'CANCELLED', 'REFUNDED'], true)) {
+                Carbon::withTestNow($payment->refunded_at ?? $payment->paid_at ?? $payment->updated_at,
+                    fn () => $notifier->payment($payment));
+            }
+            foreach ($order->deliveryAssignments as $assignment) {
+                if (in_array($assignment->status, ['PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED'], true)) {
+                    Carbon::withTestNow($assignment->ended_at ?? $assignment->accepted_at ?? $assignment->offered_at,
+                        fn () => $notifier->assignment($assignment));
+                }
+            }
+            foreach ($order->deliveryAttempts as $attempt) {
+                if ($attempt->return_confirmed_at) {
+                    Carbon::withTestNow($attempt->return_confirmed_at,
+                        fn () => $notifier->deliveryReturnConfirmed($attempt));
                 }
             }
         }

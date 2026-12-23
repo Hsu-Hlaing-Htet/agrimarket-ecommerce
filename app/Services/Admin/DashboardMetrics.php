@@ -54,13 +54,13 @@ class DashboardMetrics
             $productTrend[] = $productRows->filter(fn ($product) => $product->created_at <= $bucketEnd && (! $product->deleted_at || $product->deleted_at > $bucketEnd))->count();
         }
         $topFarmers = $sales($start, $end)->join('users as u', 'u.id', '=', 'o.farmer_id')
-            ->selectRaw('u.id, u.first_name, u.last_name, COUNT(DISTINCT o.id) as completed_orders, SUM(o.subtotal_mmk) as sales_mmk')
-            ->groupBy('u.id', 'u.first_name', 'u.last_name')->orderByDesc('sales_mmk')->limit(5)->get();
+            ->selectRaw('u.id, u.first_name, u.last_name, u.profile_photo_path, COUNT(DISTINCT o.id) as completed_orders, SUM(o.subtotal_mmk) as sales_mmk')
+            ->groupBy('u.id', 'u.first_name', 'u.last_name', 'u.profile_photo_path')->orderByDesc('sales_mmk')->limit(5)->get();
         $recentOrders = $orders($start, $end)->latest()->limit(6)->get();
         $agents = User::query()->where('role', User::ROLE_DELIVERY_AGENT)->where('account_status', User::STATUS_ACTIVE)
             ->where(function ($q) { $q->where('is_online', true)->orWhereHas('deliveryAssignments', fn ($a) => $a->where('status', 'ACCEPTED')->whereNull('ended_at')); })
             ->withExists(['deliveryAssignments as is_busy' => fn ($q) => $q->where('status', 'ACCEPTED')->whereNull('ended_at')])
-            ->orderBy('first_name')->get(['id', 'first_name', 'last_name', 'is_online']);
+            ->orderBy('first_name')->get(['id', 'first_name', 'last_name', 'profile_photo_path', 'is_online']);
         $activity = collect();
         foreach (User::whereIn('role', [User::ROLE_CUSTOMER, User::ROLE_FARMER])->whereBetween('created_at', [$start, $end])->latest()->limit(5)->get(['id', 'role', 'first_name', 'last_name', 'created_at']) as $user) {
             $activity->push(['label' => $user->role === User::ROLE_FARMER ? 'New farmer registration' : 'New customer registration', 'detail' => $user->full_name, 'at' => $user->created_at]);

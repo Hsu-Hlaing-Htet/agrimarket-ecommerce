@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\MarketplaceNotifications;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -16,7 +18,7 @@ class ProductReviewSeeder extends Seeder
 
     public function run(): void
     {
-        // Running this class explicitly is the demo opt-in; the shared guard also blocks production and outbound mail.
+        // Direct runs are local-only; review events are suppressed and only in-app notifications are seeded.
         DemoAccounts::guard();
         foreach (['orders', 'order_items', 'order_status_histories', 'reviews'] as $table) {
             if (! Schema::hasTable($table)) {
@@ -60,13 +62,15 @@ class ProductReviewSeeder extends Seeder
         $existing = 0;
         $ratingCounts = array_fill_keys(range(1, 5), 0);
         $sequence = 0;
-        DB::transaction(function () use ($selected, &$created, &$existing, &$ratingCounts, &$sequence): void {
+        $notificationReviewIds = [];
+        DB::transaction(function () use ($selected, &$created, &$existing, &$ratingCounts, &$sequence, &$notificationReviewIds): void {
             foreach ($selected as $entries) {
                 $previousRating = null;
                 foreach ($entries->sortBy(fn ($entry) => $entry['item']->id)->take(5) as $entry) {
                     $item = $entry['item'];
                     if ($item->review) {
                         $existing++;
+                        $notificationReviewIds[] = $item->review->id;
                         continue;
                     }
 
@@ -78,7 +82,7 @@ class ProductReviewSeeder extends Seeder
                         ->addMinutes(30 + (($item->id * 17) % 4320));
                     if ($reviewedAt->isFuture()) $reviewedAt = now();
 
-                    $review = Review::unguarded(fn () => Review::query()->createOrFirst(
+                    $review = Review::withoutEvents(fn () => Review::unguarded(fn () => Review::query()->createOrFirst(
                         ['order_item_id' => $item->id],
                         [
                             'customer_id' => $entry['customer_id'],
@@ -88,7 +92,8 @@ class ProductReviewSeeder extends Seeder
                             'created_at' => $reviewedAt,
                             'updated_at' => $reviewedAt,
                         ],
-                    ));
+                    )));
+                    $notificationReviewIds[] = $review->id;
                     if ($review->wasRecentlyCreated) {
                         $created++;
                         $ratingCounts[$rating]++;
@@ -98,6 +103,10 @@ class ProductReviewSeeder extends Seeder
                 }
             }
         });
+
+        $notifier = app(MarketplaceNotifications::class);
+        Review::query()->whereIn('id', $notificationReviewIds)->with('orderItem.order')->get()
+            ->each(fn (Review $review) => Carbon::withTestNow($review->created_at, fn () => $notifier->review($review)));
 
         $this->command?->info('Product reviews: '.$created.' created, '.$existing.' existing preserved; '
             .$selected->count().' products selected from '.$byProduct->count().' eligible products.');

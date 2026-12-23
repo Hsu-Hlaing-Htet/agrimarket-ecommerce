@@ -68,9 +68,9 @@ class UserFactory extends Factory
             'account_status' => User::STATUS_ACTIVE,
             'selling_enabled' => null,
             'is_online' => null,
-            'email_verified_at' => now()->subDays(180 + $number),
-            'created_at' => now()->subDays(181 + $number),
-            'updated_at' => now()->subDays(180 + $number),
+            'email_verified_at' => now()->subDays(499 + $number),
+            'created_at' => now()->subDays(500 + $number),
+            'updated_at' => now()->subDays(499 + $number),
             'remember_token' => null,
         ]);
     }

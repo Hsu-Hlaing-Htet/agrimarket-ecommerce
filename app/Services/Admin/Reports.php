@@ -39,8 +39,8 @@ class Reports
                 'columns'=>['number'=>['Order Number','order'],'customer'=>['Customer','text'],'farmer'=>['Farmer','text'],'method'=>['Payment Method','method'],'amount'=>['Amount (MMK)','money'],'status'=>['Status','status'],'date'=>['Payment Date','date'],'refunded_at'=>['Refunded At','date']],
                 'search'=>['o.customer_name','o.farmer_name','p.reference'],'number'=>'o.id','status'=>'p.status','options'=>['PENDING','PAID','FAILED','CANCELLED','REFUNDED'],'key'=>'p.id','default'=>'date','link'=>'payment']],
             'deliveries'=>['agents'=>['title'=>'Delivery Agent Performance','query'=>DB::table('delivery_assignments as a')->join('users as u','u.id','=','a.agent_id')
-                ->whereBetween('a.offered_at',[$start,$end])->selectRaw("u.id, u.first_name, {$name} as agent, COUNT(*) as assignments, COUNT(DISTINCT CASE WHEN a.status = 'COMPLETED' THEN a.order_id END) as completed, SUM(a.status = 'REJECTED') as rejected, SUM(a.status = 'EXPIRED') as expired")
-                ->groupBy('u.id','u.first_name','u.last_name'),
+                ->whereBetween('a.offered_at',[$start,$end])->selectRaw("u.id, u.first_name, u.profile_photo_path, {$name} as agent, COUNT(*) as assignments, COUNT(DISTINCT CASE WHEN a.status = 'COMPLETED' THEN a.order_id END) as completed, SUM(a.status = 'REJECTED') as rejected, SUM(a.status = 'EXPIRED') as expired")
+                ->groupBy('u.id','u.first_name','u.last_name','u.profile_photo_path'),
                 'columns'=>['agent'=>['Delivery Agent','avatar'],'assignments'=>['Total Assignments','number'],'completed'=>['Completed Deliveries','number'],'rejected'=>['Rejected Assignments','number'],'expired'=>['Expired Assignments','number']],
                 'search'=>['u.first_name','u.last_name'],'name_search'=>$name,'key'=>'u.id','default'=>'completed','link'=>'agent']],
             'users'=>['users'=>['title'=>'User Registrations','query'=>DB::table('users as u')->whereIn('u.role',[User::ROLE_CUSTOMER,User::ROLE_FARMER,User::ROLE_DELIVERY_AGENT])

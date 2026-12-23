@@ -270,6 +270,8 @@ After running the local seeder, use any of these active accounts:
 
 These credentials are for local development only.
 
+Fresh local seeding creates 20 farmer accounts (16 approved and four pending), plus products and a 360-order workflow with payment, delivery recovery, reviews, and in-app notifications. Re-running seeders preserves existing accounts, orders, uploads, and historical transactions; older local databases may retain the previous larger farmer cohort. Demo seeders never run in production.
+
 ## Production deployment
 
 Use a separate production MySQL database containing real records only. Serve `public/` over HTTPS. Keep production environment settings and the stable `APP_KEY` private. Set `APP_ENV=production`, `APP_DEBUG=false`, an HTTPS `APP_URL`, production database credentials, and a suitable mail transport. Make `storage/` and `bootstrap/cache/` writable, while keeping private uploads inaccessible from the web.
