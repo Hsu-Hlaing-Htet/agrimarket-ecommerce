@@ -26,7 +26,7 @@ class OrderReviewController extends Controller
     private function save(Request $request, Order $order, OrderItem $item, bool $editing): RedirectResponse
     {
         abort_unless($order->customer_id === $request->user()->id && $item->order_id === $order->id, 404);
-        abort_unless($order->status === 'DELIVERED', 403);
+        abort_unless($order->status === 'DELIVERED' && $order->payment()->where('status', 'PAID')->exists(), 403);
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['required', 'string', 'min:3', 'max:5000'],
@@ -35,7 +35,8 @@ class OrderReviewController extends Controller
         DB::transaction(function () use ($request, $order, $item, $data, $editing): void {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             abort_unless($lockedOrder->customer_id === $request->user()->id, 404);
-            abort_unless($lockedOrder->status === 'DELIVERED', 403);
+            $payment = $lockedOrder->payment()->lockForUpdate()->first();
+            abort_unless($lockedOrder->status === 'DELIVERED' && $payment?->status === 'PAID', 403);
             $lockedItem = OrderItem::query()->where('order_id', $lockedOrder->id)->findOrFail($item->id);
             $review = Review::query()->where('order_item_id', $lockedItem->id)->lockForUpdate()->first();
 

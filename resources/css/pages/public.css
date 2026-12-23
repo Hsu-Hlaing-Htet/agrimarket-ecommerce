@@ -380,6 +380,10 @@
 .product-rating__star-fill svg { display:block; max-width:none; fill:currentColor; }
 .product-rating strong { color:var(--text); font-weight:700; }
 .order-reviews__item { padding:14px 0; border-top:1px solid var(--border); }
+.order-reviews--inline { min-width:0; margin-top:20px; padding:20px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
+.order-reviews--inline>h2 { display:flex; align-items:center; gap:10px; margin:0 0 14px; font-size:17px; }
+.order-reviews--inline>h2 svg { color:var(--action); }
+.order-reviews__item>strong { display:block; overflow-wrap:anywhere; }
 .order-reviews__saved { display:grid; gap:6px; margin-top:8px; }
 .order-reviews__saved p { margin:0; color:var(--text-muted); white-space:pre-wrap; overflow-wrap:anywhere; }
 .order-reviews__details summary { display:inline-flex; align-items:center; gap:8px; margin-top:10px; padding:5px 0; list-style:none; color:var(--action); font-weight:650; cursor:pointer; }
@@ -388,10 +392,11 @@
 .order-reviews__details summary svg { transition:transform 160ms ease; }
 .order-reviews__details[open] summary svg { transform:rotate(180deg); }
 .order-reviews__details summary:focus-visible { outline:2px solid var(--focus); outline-offset:3px; border-radius:3px; }
-.order-reviews__details form { display:grid; gap:16px; margin-top:16px; }
-.order-reviews__details .form-field textarea { width:100%; min-height:110px; resize:vertical; }
+.order-reviews__form { display:grid; gap:16px; margin-top:16px; }
+.order-reviews__form .form-field textarea { width:100%; min-height:110px; resize:vertical; }
 .order-reviews__actions { display:flex; justify-content:flex-end; }
 @media(prefers-reduced-motion:reduce) { .order-reviews__details summary svg { transition:none; } }
+@media(max-width:600px) { .order-reviews--inline { padding:14px; } }
 .market-product-card__category { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--action); font-size: 11px; font-weight: 650; }
 .market-product-card__farmer { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 12px; }
 .market-product-card__content h2 { display: -webkit-box; min-height: 2.8em; margin: 0 0 4px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-size: 16px; font-weight: 650; line-height: 1.4; }

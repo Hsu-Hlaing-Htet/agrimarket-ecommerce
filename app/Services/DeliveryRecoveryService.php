@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class DeliveryRecoveryService
 {
+    public const MAX_FAILED_ATTEMPTS = 3;
+
     public function fail(User $agent, DeliveryAssignment $assignment, string $reason): void
     {
         if (trim($reason) === '') throw ValidationException::withMessages(['reason' => __('Enter a reason for delivery failure.')]);
@@ -21,6 +23,9 @@ class DeliveryRecoveryService
             abort_unless($agent->hasRole(User::ROLE_DELIVERY_AGENT) && $agent->isActive() && $locked->agent_id === $agent->id, 404);
             if ($locked->status !== 'ACCEPTED' || ! in_array($order->status, ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'], true)) {
                 throw ValidationException::withMessages(['assignment' => __('This delivery can no longer be reported as failed.')]);
+            }
+            if ($this->failedAttemptCount($order) >= self::MAX_FAILED_ATTEMPTS) {
+                throw ValidationException::withMessages(['assignment' => __('This delivery has reached the maximum number of failed attempts.')]);
             }
             $failedAt = now();
             $order->deliveryAttempts()->create([
@@ -58,6 +63,7 @@ class DeliveryRecoveryService
         DB::transaction(function () use ($admin, $order): void {
             $locked = $this->lockedAdminOrder($admin, $order);
             $attempt = $this->unresolvedAttempt($locked);
+            $this->assertCanRecover($locked);
             if ($attempt->return_confirmed_at) {
                 throw ValidationException::withMessages(['order' => __('Returned goods must be reassigned or cancelled.')]);
             }
@@ -78,6 +84,7 @@ class DeliveryRecoveryService
         DB::transaction(function () use ($admin, $order, $newAgentId): void {
             $locked = $this->lockedAdminOrder($admin, $order);
             $attempt = $this->unresolvedAttempt($locked);
+            $this->assertCanRecover($locked);
             $assignment = $this->activeAssignment($locked, $attempt);
             $this->assertPaymentState($locked);
             if ($this->hadCustody($attempt) && ! $attempt->return_confirmed_at) {
@@ -102,6 +109,9 @@ class DeliveryRecoveryService
         DB::transaction(function () use ($admin, $order, $reason): void {
             $locked = $this->lockedAdminOrder($admin, $order);
             $attempt = $this->unresolvedAttempt($locked);
+            if ($this->failedAttemptCount($locked) < self::MAX_FAILED_ATTEMPTS) {
+                throw ValidationException::withMessages(['order' => __('Resolve the remaining delivery attempts before finalizing this failure.')]);
+            }
             $assignment = $this->activeAssignment($locked, $attempt);
             if ($this->hadCustody($attempt) && ! $attempt->return_confirmed_at) {
                 throw ValidationException::withMessages(['order' => __('The farmer must confirm the returned goods before cancellation.')]);
@@ -148,6 +158,18 @@ class DeliveryRecoveryService
     private function hadCustody(DeliveryAttempt $attempt): bool
     {
         return in_array($attempt->from_status, ['PICKED_UP', 'IN_TRANSIT'], true);
+    }
+
+    private function failedAttemptCount(Order $order): int
+    {
+        return $order->deliveryAttempts()->count();
+    }
+
+    private function assertCanRecover(Order $order): void
+    {
+        if ($this->failedAttemptCount($order) >= self::MAX_FAILED_ATTEMPTS) {
+            throw ValidationException::withMessages(['order' => __('Three failed delivery attempts have been recorded. Retry and reassignment are no longer available.')]);
+        }
     }
 
     private function assertPaymentState(Order $order): void

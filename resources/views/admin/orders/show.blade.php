@@ -7,20 +7,24 @@
     $failedAttempt = $order->status === 'DELIVERY_FAILED' ? $order->deliveryAttempts->firstWhere('resolved_at', null) : null;
     $canResolveFailure = $failedAttempt && $currentAssignment?->status === 'ACCEPTED';
     $returnRequired = $failedAttempt && in_array($failedAttempt->from_status, ['PICKED_UP', 'IN_TRANSIT'], true);
-    $canCancelFailure = $canResolveFailure && (!$returnRequired || $failedAttempt->return_confirmed_at);
+    $failureAtLimit = $canResolveFailure && $order->deliveryAttempts->count() >= \App\Services\DeliveryRecoveryService::MAX_FAILED_ATTEMPTS;
+    $failurePaid = $failureAtLimit && $order->payment_method === 'MOCK_ONLINE' && $order->payment?->status === 'PAID';
+    $failureUnpaidCod = $failureAtLimit && $order->payment_method === 'COD' && $order->payment?->status === 'PENDING';
+    $failureAction = $failurePaid ? __('Refund') : __('Finalize Failure');
+    $canCancelFailure = ($failurePaid || $failureUnpaidCod) && (!$returnRequired || $failedAttempt->return_confirmed_at);
     $canCancel = ($order->status === 'DELIVERY_FAILED' && $canCancelFailure)
         || (!$isDelivery && in_array($order->status, ['PENDING','CONFIRMED','PACKING','READY_FOR_PICKUP'], true)
             && (!$currentAssignment || ($currentAssignment->status === 'PENDING' && $currentAssignment->expires_at->isPast())));
 @endphp
 <div class="order-detail-page page-shell">
-    <header class="admin-page-heading order-detail__heading"><div class="order-detail__title-wrap"><x-back-button :href="route($isDelivery ? 'admin.deliveries.index' : 'admin.orders.index', request()->only(['search','status','sort','direction','per_page','page']))" /><h1>{{ $isDelivery ? 'Delivery Details' : 'Order Details' }}</h1></div><div class="order-detail__heading-actions">@if($canCancel)<x-button type="button" variant="quiet" data-dialog-open="cancel-admin-order">{{ __('Cancel Order') }}</x-button>@endif<x-admin.status-badge :status="$detailStatus" :label="($detailStatus === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $detailStatus))))" /></div></header>
+    <header class="admin-page-heading order-detail__heading"><div class="order-detail__title-wrap"><x-back-button :href="route($isDelivery ? 'admin.deliveries.index' : 'admin.orders.index', request()->only(['search','status','sort','direction','per_page','page']))" /><h1>{{ $isDelivery ? 'Delivery Details' : 'Order Details' }}</h1></div><div class="order-detail__heading-actions">@if($canCancel)<x-button type="button" variant="quiet" data-dialog-open="cancel-admin-order">{{ $failureAtLimit ? $failureAction : __('Cancel Order') }}</x-button>@elseif($failurePaid || $failureUnpaidCod)<x-button type="button" variant="quiet" disabled title="{{ __('Farmer return confirmation is required before finalizing this failure.') }}">{{ $failureAction }}</x-button>@endif<x-admin.status-badge :status="$detailStatus" :label="($detailStatus === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $detailStatus))))" /></div></header>
     @error('order')<p class="field-error" role="alert">{{ $message }}</p>@enderror
     @error('payment')<p class="field-error" role="alert">{{ $message }}</p>@enderror
     @if($canCancel)
-        <x-modal id="cancel-admin-order" title="{{ __('Cancel Order') }}" description="{{ __('A paid online order will receive a full simulated refund. Stock deducted after farmer acceptance is not automatically restored.') }}" :open-on-load="$errors->has('reason')">
+        <x-modal id="cancel-admin-order" title="{{ $failureAtLimit ? $failureAction : __('Cancel Order') }}" description="{{ $failureAtLimit && $failureUnpaidCod ? __('No cash payment was collected. This failure will be finalized without a refund. Stock is not automatically restored.') : __('A paid online order will receive a full simulated refund. Stock deducted after farmer acceptance is not automatically restored.') }}" :open-on-load="$errors->has('reason')">
             <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="form-stack">@csrf @method('PATCH')
                 <div class="form-field"><label for="admin-cancellation-reason">{{ __('Cancellation Reason') }} <span class="required-mark">*</span></label><textarea id="admin-cancellation-reason" name="reason" rows="3" maxlength="1000" required @error('reason') aria-invalid="true" @enderror>{{ old('reason') }}</textarea>@error('reason')<p class="field-error">{{ $message }}</p>@enderror</div>
-                <div class="form-actions"><x-button type="button" variant="quiet" data-dialog-close>{{ __('Keep Order') }}</x-button><x-button type="submit">{{ __('Confirm Cancellation') }}</x-button></div>
+                <div class="form-actions"><x-button type="button" variant="quiet" data-dialog-close>{{ __('Keep Order') }}</x-button><x-button type="submit">{{ $failureAtLimit ? $failureAction : __('Confirm Cancellation') }}</x-button></div>
             </form>
         </x-modal>
     @endif
@@ -75,9 +79,10 @@
             @endif
             @if($canResolveFailure)
                 <section class="admin-order-assignment"><h2>{{ __('Delivery Recovery') }}</h2>
-                    @if($returnRequired && !$failedAttempt->return_confirmed_at)<p>{{ __('Farmer return confirmation is required before reassignment or cancellation. The paid online payment remains paid.') }}</p>@endif
-                    @if(!$failedAttempt->return_confirmed_at)<form method="POST" action="{{ route('admin.orders.delivery-recovery', ['order' => $order, 'action' => 'retry']) }}">@csrf @method('PATCH')<x-button type="submit" variant="quiet">{{ __('Retry Same Agent') }}</x-button></form>@endif
-                    @if(!$returnRequired || $failedAttempt->return_confirmed_at)
+                    @if($returnRequired && !$failedAttempt->return_confirmed_at)<p>{{ __('Farmer return confirmation is required before reassignment or finalizing this failure.') }}</p>@endif
+                    @if($failureAtLimit)<p>{{ __('Three failed delivery attempts have been recorded. Retry and reassignment are no longer available.') }}</p>@endif
+                    @if(!$failureAtLimit && !$failedAttempt->return_confirmed_at)<form method="POST" action="{{ route('admin.orders.delivery-recovery', ['order' => $order, 'action' => 'retry']) }}">@csrf @method('PATCH')<x-button type="submit" variant="quiet">{{ __('Retry Same Agent') }}</x-button></form>@endif
+                    @if(!$failureAtLimit && (!$returnRequired || $failedAttempt->return_confirmed_at))
                         <form method="POST" action="{{ route('admin.orders.delivery-recovery', ['order' => $order, 'action' => 'reassign']) }}" class="form-stack">@csrf @method('PATCH')
                             <div class="admin-order-assignment__controls"><x-admin.dropdown-select id="reassign-agent" name="agent_id" label="{{ __('New delivery agent') }}" :value="$selectedAgent?->id ?? ''" :options="$agentOptions" placeholder="{{ __('Search delivery agents') }}" :async-url="route('admin.orders.eligible-agents', $order)" :searchable="true" :option-avatar="true" :required="true" :invalid="$errors->has('agent_id')" /><x-button type="submit">{{ __('Reassign') }}</x-button></div>
                             @error('agent_id')<p class="field-error">{{ $message }}</p>@enderror

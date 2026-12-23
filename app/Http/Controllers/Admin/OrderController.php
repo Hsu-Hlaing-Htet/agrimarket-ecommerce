@@ -72,6 +72,9 @@ class OrderController extends Controller
     public function eligibleAgents(Request $request, Order $order)
     {
         abort_unless(in_array($order->status, ['READY_FOR_PICKUP', 'DELIVERY_FAILED'], true), 409);
+        if ($order->status === 'DELIVERY_FAILED') {
+            abort_if($order->deliveryAttempts()->count() >= DeliveryRecoveryService::MAX_FAILED_ATTEMPTS, 409);
+        }
         $filters = $request->validate(['search' => ['nullable','string','max:100']]);
         $term = trim($filters['search'] ?? '');
         $agents = $this->eligibleAgentsQuery()->when($term !== '', function ($query) use ($term): void {
@@ -117,15 +120,17 @@ class OrderController extends Controller
     public function cancel(Request $request, Order $order, OrderCancellationService $cancellations): RedirectResponse
     {
         $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
-        if ($order->status === 'DELIVERY_FAILED') {
+        $failedDelivery = $order->status === 'DELIVERY_FAILED';
+        if ($failedDelivery) {
             app(DeliveryRecoveryService::class)->cancel($request->user(), $order, $data['reason']);
         } else {
             $cancellations->cancel($request->user(), $order, $data['reason']);
         }
 
-        return redirect()->route('admin.orders.show', $order)->with('success', __($order->payment_method === 'MOCK_ONLINE'
+        $message = $order->payment_method === 'MOCK_ONLINE'
             ? 'Order cancelled. The simulated online payment was fully refunded.'
-            : 'Order cancelled. No cash payment was collected.'));
+            : ($failedDelivery ? 'Delivery failure finalized. No cash payment was collected.' : 'Order cancelled. No cash payment was collected.');
+        return redirect()->route('admin.orders.show', $order)->with('success', __($message));
     }
 
     public function recoverDelivery(Request $request, Order $order, string $action, DeliveryRecoveryService $recovery): RedirectResponse
