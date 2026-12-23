@@ -8,6 +8,7 @@ import { initializeAdminDataTables } from './data-table.js';
 import { initializeAdminDropdowns } from './dropdown-select.js';
 import { initializeChronoSelects } from './chrono-select.js';
 import { initializeDateWheelPickers } from '../features/date-wheel-picker.js';
+import { initializeRegisteredAddresses } from '../features/registered-address.js';
 import { initializeNrcSelectors } from './nrc-selector.js';
 import { placeServerErrors } from '../features/inline-validation.js';
 
@@ -89,6 +90,7 @@ export const initializeAdminNavigation = () => {
             }
 
             initializeAdminDropdowns();
+            initializeRegisteredAddresses();
             initializeAdminDataTables(main);
             initializeAdminDashboard(main);
             initializeAdminDataTableAjax();

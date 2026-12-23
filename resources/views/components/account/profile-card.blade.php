@@ -49,7 +49,7 @@
                 <x-forms.gender-select :value="old('gender', $user->gender)" />
                 <div class="form-field"><label for="email">{{ __('Email') }}</label><input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" maxlength="254" autocomplete="email" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror><x-forms.field-error name="email" id="email-error" /></div>
                 <div class="form-field"><label for="phone">{{ __('Phone Number') }}</label><input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" maxlength="32" autocomplete="tel" required></div>
-                @if($marketplaceUser)<x-forms.registered-address class="customer-profile__wide" :region="old('state_region', $user->state_region ?? '')" :township="old('township', $user->township)" :address="old('address', $user->address)" :required-region="(bool) $user->state_region" />@endif
+                @if($marketplaceUser)<x-forms.registered-address class="customer-profile__wide" :region="old('state_region', $user->state_region ?? '')" :township="old('township', $user->township)" :address="old('address', $user->address)" />@endif
             </div>
         </section>
         @include('account._role-sections', ['sectionId' => 'edit'])
