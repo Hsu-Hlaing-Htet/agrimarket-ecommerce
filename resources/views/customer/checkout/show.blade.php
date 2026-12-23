@@ -45,41 +45,6 @@
             </div>
                 <div class="order-detail__totals"><div><span>{{ __('Subtotal') }}</span><strong>{{ number_format((int) $order->subtotal_mmk) }} MMK</strong></div><div><span>{{ __('Delivery fee') }}</span><strong>{{ number_format((int) $order->delivery_fee_mmk) }} MMK</strong></div><div class="order-detail__grand-total"><span>{{ __('Total Amount') }}</span><strong>{{ number_format((int) $order->total_mmk) }} MMK</strong></div></div>
             </section>
-            @if($order->status === 'DELIVERED')
-                <section class="order-receipt__section order-reviews" aria-labelledby="order-reviews-title">
-                    <h2 id="order-reviews-title"><x-admin.icon name="star" size="21" />{{ __('Product Reviews') }}</h2>
-                    @foreach($order->items as $item)
-                        @php
-                            $review = $item->review;
-                            $reviewingThisItem = (string) old('review_item_id') === (string) $item->id;
-                        @endphp
-                        <div class="order-reviews__item">
-                            <strong>{{ $item->product_name }}</strong>
-                            @if($review)<div class="order-reviews__saved"><x-feedback.rating :value="$review->rating" /><p>{{ $review->comment }}</p></div>@endif
-                            <details class="order-reviews__details" @if($reviewingThisItem) open @endif>
-                                <summary><span>{{ $review ? 'Edit Review' : 'Write a Review' }}</span><x-admin.icon name="chevron-down" size="16" /></summary>
-                                <form method="POST" action="{{ $review ? route('customer.orders.reviews.update', [$order, $item]) : route('customer.orders.reviews.store', [$order, $item]) }}">
-                                    @csrf
-                                    @if($review) @method('PUT') @endif
-                                    <input type="hidden" name="review_item_id" value="{{ $item->id }}">
-                                    <x-feedback.rating-input legend="{{ __('Your rating') }}" :aria-label="'Rate '.$item->product_name" :value="$reviewingThisItem ? old('rating') : $review?->rating" :error="$reviewingThisItem ? $errors->first('rating') : null" />
-                                    <div class="form-field">
-                                        <label for="review-comment-{{ $item->id }}">{{ __('Your review') }}</label>
-                                        <textarea id="review-comment-{{ $item->id }}" name="comment" rows="4" required minlength="3" maxlength="5000" placeholder="{{ __('Share your experience with this product') }}" @if($reviewingThisItem && $errors->has('comment')) aria-invalid="true" @endif>{{ $reviewingThisItem ? old('comment') : $review?->comment }}</textarea>
-                                        @if($reviewingThisItem)
-                                            @error('comment')<p class="field-error">{{ $message }}</p>@enderror
-                                        @endif
-                                    </div>
-                                    @if($reviewingThisItem)
-                                        @error('review')<p class="field-error">{{ $message }}</p>@enderror
-                                    @endif
-                                    <div class="order-reviews__actions"><x-button type="submit">{{ $review ? 'Save Review' : 'Submit Review' }}</x-button></div>
-                                </form>
-                            </details>
-                        </div>
-                    @endforeach
-                </section>
-            @endif
             <div class="order-receipt__bottom">
                 <section><h2><x-admin.icon name="payment" size="20" />{{ __('Payment Information') }}</h2><dl><div><dt>{{ __('Payment method') }}</dt><dd>{{ __($order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment') }}</dd></div><div><dt>{{ __('Payment status') }}</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>{{ __('Reference') }}</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>{{ __('Paid at') }}</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif @if($order->payment?->status === 'REFUNDED' && $order->payment->refunded_at)<div><dt>{{ __('Simulated refund') }}</dt><dd>{{ number_format((int) $order->payment->amount_mmk) }} MMK</dd></div><div><dt>{{ __('Refunded at') }}</dt><dd>{{ $order->payment->refunded_at->format('d M Y, H:i') }}</dd></div>@endif @if($order->cancellation_reason && $order->payment?->status !== 'REFUNDED')<div><dt>{{ __('Reason') }}</dt><dd>{{ __($order->cancellation_reason) }}</dd></div>@endif @if($order->payment?->status === 'REFUNDED')<div><dt>{{ __('Refund Reason') }}</dt><dd>{{ $order->status === 'REJECTED' ? __('Farmer rejected the order before acceptance.') : __($order->cancellation_reason ?: '—') }}</dd></div>@endif</dl></section>
                 <section><h2><x-admin.icon name="home" size="20" />{{ __('Delivery Information') }}</h2><dl><div><dt>{{ __('Delivery address') }}</dt><dd>{{ $order->delivery_address }}, {{ $order->delivery_township }}</dd></div><div><dt>{{ __('Contact') }}</dt><dd>{{ $order->customer_name }}<br>{{ $order->customer_phone }}</dd></div></dl></section>
@@ -87,5 +52,40 @@
         </article>
         <x-order-progress-timeline :order="$order" />
     </div>
+    @if($order->status === 'DELIVERED' && $order->payment?->status === 'PAID')
+        <section class="order-reviews order-reviews--inline" aria-labelledby="order-reviews-title">
+            <h2 id="order-reviews-title"><x-admin.icon name="star" size="21" />{{ __('Product Reviews') }}</h2>
+            @foreach($order->items as $item)
+                @php
+                    $review = $item->review;
+                    $reviewingThisItem = (string) old('review_item_id') === (string) $item->id;
+                @endphp
+                <div class="order-reviews__item">
+                    <strong>{{ $item->product_name }}</strong>
+                    @if($review)<div class="order-reviews__saved"><x-feedback.rating :value="$review->rating" /><p>{{ $review->comment }}</p></div>@endif
+                    @if($review)<details class="order-reviews__details" @if($reviewingThisItem) open @endif>
+                        <summary><span>{{ __('Edit Review') }}</span><x-admin.icon name="chevron-down" size="16" /></summary>@endif
+                        <form class="order-reviews__form" method="POST" action="{{ $review ? route('customer.orders.reviews.update', [$order, $item]) : route('customer.orders.reviews.store', [$order, $item]) }}">
+                            @csrf
+                            @if($review) @method('PUT') @endif
+                            <input type="hidden" name="review_item_id" value="{{ $item->id }}">
+                            <x-feedback.rating-input legend="{{ __('Your rating') }}" :aria-label="'Rate '.$item->product_name" :value="$reviewingThisItem ? old('rating') : $review?->rating" :error="$reviewingThisItem ? $errors->first('rating') : null" />
+                            <div class="form-field">
+                                <label for="review-comment-{{ $item->id }}">{{ __('Your review') }}</label>
+                                <textarea id="review-comment-{{ $item->id }}" name="comment" rows="4" required minlength="3" maxlength="5000" placeholder="{{ __('Share your experience with this product') }}" @if($reviewingThisItem && $errors->has('comment')) aria-invalid="true" @endif>{{ $reviewingThisItem ? old('comment') : $review?->comment }}</textarea>
+                                @if($reviewingThisItem)
+                                    @error('comment')<p class="field-error">{{ $message }}</p>@enderror
+                                @endif
+                            </div>
+                            @if($reviewingThisItem)
+                                @error('review')<p class="field-error">{{ $message }}</p>@enderror
+                            @endif
+                            <div class="order-reviews__actions"><x-button type="submit">{{ __($review ? 'Save Review' : 'Submit Review') }}</x-button></div>
+                        </form>
+                    @if($review)</details>@endif
+                </div>
+            @endforeach
+        </section>
+    @endif
 </div>
 @endsection
