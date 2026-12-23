@@ -28,6 +28,8 @@ class UpdateProfileRequest extends FormRequest
         $isMarketplaceUser = $this->user()->hasRole('CUSTOMER', 'FARMER');
         $locations = \App\Support\FarmerRegistration::locations();
         $region = $this->input('state_region');
+        $townships = array_values($locations[is_string($region) ? $region : '']['townships'] ?? []);
+        if ($region === 'MMR013') $townships[] = 'Kamayut'; // Existing accounts use this spelling.
 
         return [
             'first_name' => ['required', 'string', 'max:120'],
@@ -44,7 +46,7 @@ class UpdateProfileRequest extends FormRequest
             'profile_photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'address' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:2000'],
             'state_region' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in(array_keys($locations))],
-            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in(array_values($locations[is_string($region) ? $region : '']['townships'] ?? []))],
+            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in($townships)],
             'current_password' => ['required_with:password', 'current_password:web'],
             'password' => ['nullable', 'confirmed', Password::min(12)->letters()->numbers()],
             'password_confirmation' => ['nullable', 'string'],

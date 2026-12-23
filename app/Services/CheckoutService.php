@@ -8,6 +8,7 @@ use App\Models\DeliveryFee;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\FarmerRegistration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -135,15 +136,36 @@ class CheckoutService
         if (! $customer->phone || ! $customer->address || ! $customer->township) {
             throw ValidationException::withMessages(['cart' => 'Add your phone and delivery address in Profile before checkout.']);
         }
-        $supported = array_map(fn ($township) => mb_strtolower($township), config('checkout.supported_townships', []));
+        $supported = array_map($this->normalizeTownship(...), config('checkout.supported_townships', []));
         if (($customer->state_region && $customer->state_region !== 'MMR013')
-            || ! in_array(mb_strtolower(trim($customer->township)), $supported, true)) {
+            || ! in_array($this->normalizeTownship($customer->township), $supported, true)
+            || ! $this->townshipMatchesRegion($customer)) {
             throw ValidationException::withMessages(['cart' => 'Delivery is not available for your registered township.']);
         }
         $profile = $farmer->farmerProfile;
-        if (! $profile || ! $farmer->address || ! $farmer->township || ! $farmer->phone) {
+        if (! $profile || ! $farmer->address || ! $farmer->township || ! $farmer->phone
+            || ! $this->townshipMatchesRegion($farmer)) {
             throw ValidationException::withMessages(['cart' => 'This farmer has no complete pickup address.']);
         }
+    }
+
+    private function townshipMatchesRegion(User $user): bool
+    {
+        // Older accounts may have a township but no region yet. Their saved
+        // township remains usable until the next profile update supplies both.
+        if (! $user->state_region) return true;
+
+        $townships = FarmerRegistration::locations()[$user->state_region]['townships'] ?? [];
+
+        return in_array($this->normalizeTownship($user->township),
+            array_map($this->normalizeTownship(...), array_values($townships)), true);
+    }
+
+    private function normalizeTownship(string $township): string
+    {
+        $name = mb_strtolower(trim($township));
+
+        return $name === 'kamaryut' ? 'kamayut' : $name;
     }
 
     private function deliveryFee(bool $lock = false): string
@@ -176,8 +198,8 @@ class CheckoutService
             throw ValidationException::withMessages(['cart' => 'Cart total exceeds the supported limit.']);
         }
         $signature = hash_hmac('sha256', json_encode([
-            $customer->id, $farmer->id, $customer->phone, $customer->address, $customer->township,
-            $farmer->phone, $farmer->address, $farmer->township,
+            $customer->id, $farmer->id, $customer->phone, $customer->address, $customer->state_region, $customer->township,
+            $farmer->phone, $farmer->address, $farmer->state_region, $farmer->township,
             $fee, array_map(fn ($line) => [$line['product']->id, $line['quantity'], $line['price']], $lines),
         ], JSON_THROW_ON_ERROR), config('app.key'));
 
