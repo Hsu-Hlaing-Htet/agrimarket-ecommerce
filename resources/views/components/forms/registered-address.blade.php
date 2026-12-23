@@ -3,7 +3,7 @@
     $locations = \App\Support\FarmerRegistration::locations();
     $regionOptions = collect($locations)->map(fn ($location, $code) => ['value' => $code, 'label' => $location['name']])->values()->all();
     $townshipOptions = collect($locations[$region]['townships'] ?? [])->map(fn ($name) => ['value' => $name, 'label' => $name])->values()->all();
-    if ($township && ((! $region) || ($region === 'MMR013' && $township === 'Kamayut'))) $townshipOptions[] = ['value' => $township, 'label' => $township];
+    if ($township && ((! $region) || ($region === 'MMR013' && in_array($township, ['Kamayut', 'Shwe Pyi Thar'], true)))) $townshipOptions[] = ['value' => $township, 'label' => $township];
 @endphp
 
 <div {{ $attributes->class(['form-grid', 'registered-address'])->merge(['data-registered-address' => '']) }}>

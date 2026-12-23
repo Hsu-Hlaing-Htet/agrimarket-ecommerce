@@ -136,11 +136,8 @@ class CheckoutService
         if (! $customer->phone || ! $customer->address || ! $customer->township) {
             throw ValidationException::withMessages(['cart' => 'Add your phone and delivery address in Profile before checkout.']);
         }
-        $supported = array_map($this->normalizeTownship(...), config('checkout.supported_townships', []));
-        if (($customer->state_region && $customer->state_region !== 'MMR013')
-            || ! in_array($this->normalizeTownship($customer->township), $supported, true)
-            || ! $this->townshipMatchesRegion($customer)) {
-            throw ValidationException::withMessages(['cart' => 'Delivery is not available for your registered township.']);
+        if ($customer->state_region !== 'MMR013' || ! $this->townshipMatchesRegion($customer)) {
+            throw ValidationException::withMessages(['cart' => __('Delivery is available only for a valid address in Yangon Region.')]);
         }
         $profile = $farmer->farmerProfile;
         if (! $profile || ! $farmer->address || ! $farmer->township || ! $farmer->phone
@@ -163,7 +160,7 @@ class CheckoutService
 
     private function normalizeTownship(string $township): string
     {
-        $name = mb_strtolower(trim($township));
+        $name = preg_replace('/\s+/u', '', mb_strtolower(trim($township)));
 
         return $name === 'kamaryut' ? 'kamayut' : $name;
     }
