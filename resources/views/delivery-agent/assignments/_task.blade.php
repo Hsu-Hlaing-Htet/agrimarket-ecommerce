@@ -31,6 +31,16 @@
 
     @if($assignment->reason)<p class="delivery-reason"><strong>{{ __('Assignment note:') }}</strong> {{ $assignment->reason }}</p>@endif
     <div class="delivery-task-actions">
+        @if(!$history && $assignment->status === 'ACCEPTED' && in_array($order->status, ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'], true))
+            <button class="button button--quiet" type="button" data-dialog-open="report-delivery-failure">{{ __('Report Delivery Failure') }}</button>
+            <x-modal id="report-delivery-failure" title="{{ __('Report Delivery Failure') }}" description="{{ __('Explain why this delivery cannot be completed. Admin will resolve the delivery.') }}" :open-on-load="$errors->has('reason')">
+                <form method="POST" action="{{ route('delivery-agent.assignments.transition', ['assignment' => $assignment, 'action' => 'fail']) }}" class="form-stack">@csrf @method('PATCH')
+                    <div class="form-field"><label for="delivery-failure-reason">{{ __('Reason') }} <span class="required-mark">*</span></label><textarea id="delivery-failure-reason" name="reason" rows="3" maxlength="1000" required @error('reason') aria-invalid="true" @enderror>{{ old('reason') }}</textarea>@error('reason')<p class="field-error">{{ $message }}</p>@enderror</div>
+                    <div class="form-actions"><x-button type="button" variant="quiet" data-dialog-close>{{ __('Cancel') }}</x-button><x-button type="submit">{{ __('Report Failure') }}</x-button></div>
+                </form>
+            </x-modal>
+        @endif
+        @if(!$history && $assignment->status === 'ACCEPTED' && $order->status === 'DELIVERY_FAILED')<p>{{ __('Delivery failed. Keep the goods safe and wait for Admin instructions. Do not complete this task.') }}</p>@endif
         @if(!$history && $assignment->status === 'PENDING')
             <button class="button button--quiet" type="button" data-dialog-open="decline-current-assignment">{{ __('Reject') }}</button>
             <form method="POST" data-agent-action-form action="{{ route('delivery-agent.assignments.respond', ['assignment'=>$assignment,'action'=>'accept']) }}">@csrf @method('PATCH')<button class="button button--primary" type="submit">{{ __('Accept') }}</button></form>

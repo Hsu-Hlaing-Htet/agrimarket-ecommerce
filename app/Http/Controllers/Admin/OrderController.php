@@ -7,6 +7,8 @@ use App\Models\DeliveryAssignment;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\DeliveryAssignmentService;
+use App\Services\OrderCancellationService;
+use App\Services\DeliveryRecoveryService;
 use App\Support\TableCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,8 +55,8 @@ class OrderController extends Controller
 
     public function show(Request $request, Order $order): View
     {
-        $order->load(['customer','farmer','items.product.images','payment','deliveryAssignments.agent','deliveryAssignments.offeredByAdmin','statusHistories']);
-        $selectedAgent = $order->status === 'READY_FOR_PICKUP' && $request->old('agent_id')
+        $order->load(['customer','farmer','items.product.images','payment','deliveryAssignments.agent','deliveryAssignments.offeredByAdmin','deliveryAttempts.failedBy','deliveryAttempts.returnConfirmedBy','deliveryAttempts.resolvedBy','statusHistories']);
+        $selectedAgent = in_array($order->status, ['READY_FOR_PICKUP', 'DELIVERY_FAILED'], true) && $request->old('agent_id')
             ? $this->eligibleAgentsQuery()->whereKey($request->old('agent_id'))->first()
             : null;
         $agentOptions = $selectedAgent ? [[
@@ -69,7 +71,7 @@ class OrderController extends Controller
 
     public function eligibleAgents(Request $request, Order $order)
     {
-        abort_unless($order->status === 'READY_FOR_PICKUP', 409);
+        abort_unless(in_array($order->status, ['READY_FOR_PICKUP', 'DELIVERY_FAILED'], true), 409);
         $filters = $request->validate(['search' => ['nullable','string','max:100']]);
         $term = trim($filters['search'] ?? '');
         $agents = $this->eligibleAgentsQuery()->when($term !== '', function ($query) use ($term): void {
@@ -108,5 +110,31 @@ class OrderController extends Controller
         $data = $request->validate(['agent_id' => ['required','integer',Rule::exists('users','id')->where('role',User::ROLE_DELIVERY_AGENT)]]);
         $service->offer($request->user(), $order, (int) $data['agent_id']);
         return back()->with('success','Delivery offer sent. The agent has five minutes to respond.');
+    }
+
+    public function cancel(Request $request, Order $order, OrderCancellationService $cancellations): RedirectResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
+        if ($order->status === 'DELIVERY_FAILED') {
+            app(DeliveryRecoveryService::class)->cancel($request->user(), $order, $data['reason']);
+        } else {
+            $cancellations->cancel($request->user(), $order, $data['reason']);
+        }
+
+        return redirect()->route('admin.orders.show', $order)->with('success', __($order->payment_method === 'MOCK_ONLINE'
+            ? 'Order cancelled. The simulated online payment was fully refunded.'
+            : 'Order cancelled. No cash payment was collected.'));
+    }
+
+    public function recoverDelivery(Request $request, Order $order, string $action, DeliveryRecoveryService $recovery): RedirectResponse
+    {
+        abort_unless(in_array($action, ['retry', 'reassign'], true), 404);
+        if ($action === 'reassign') {
+            $data = $request->validate(['agent_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', User::ROLE_DELIVERY_AGENT)]]);
+            $recovery->reassign($request->user(), $order, (int) $data['agent_id']);
+        } else {
+            $recovery->retry($request->user(), $order);
+        }
+        return redirect()->route('admin.orders.show', $order)->with('success', __($action === 'retry' ? 'Delivery resumed with the same agent.' : 'A new delivery offer was sent.'));
     }
 }

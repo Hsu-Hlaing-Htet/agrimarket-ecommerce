@@ -5,6 +5,7 @@ namespace App\Http\Controllers\DeliveryAgent;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryAssignment;
 use App\Services\DeliveryAssignmentService;
+use App\Services\DeliveryRecoveryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -127,13 +128,18 @@ class AssignmentController extends Controller
         return redirect()->route('delivery-agent.assignments.index')->with('success',$action === 'accept' ? 'Delivery assignment accepted.' : 'Offer declined. The order is available for reassignment.');
     }
 
-    public function transition(Request $request, DeliveryAssignment $assignment, string $action, DeliveryAssignmentService $service): RedirectResponse
+    public function transition(Request $request, DeliveryAssignment $assignment, string $action, DeliveryAssignmentService $service, DeliveryRecoveryService $recovery): RedirectResponse
     {
-        abort_unless(in_array($action, ['pickup','start','deliver'], true), 404);
-        $service->transitionTask($request->user(), $assignment, $action);
+        abort_unless(in_array($action, ['pickup','start','deliver','fail'], true), 404);
+        if ($action === 'fail') {
+            $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
+            $recovery->fail($request->user(), $assignment, $data['reason']);
+        } else {
+            $service->transitionTask($request->user(), $assignment, $action);
+        }
 
         return redirect()->route('delivery-agent.assignments.index')->with('success', match ($action) {
-            'pickup' => 'Pickup confirmed.', 'start' => 'Delivery started.', default => 'Delivery completed successfully.',
+            'pickup' => 'Pickup confirmed.', 'start' => 'Delivery started.', 'fail' => 'Delivery failure reported. Await Admin resolution.', default => 'Delivery completed successfully.',
         });
     }
 }

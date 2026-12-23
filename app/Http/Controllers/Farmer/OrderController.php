@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Farmer;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\FarmerOrderService;
+use App\Services\DeliveryRecoveryService;
 use App\Support\TableCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,7 @@ class OrderController extends Controller
         if ($order->status === 'PENDING' && $order->payment_method === 'MOCK_ONLINE') {
             abort_unless($order->payment()->where('status', 'PAID')->exists(), 404);
         }
-        return view('farmer.orders.show', ['order' => $order->load('items.product.images', 'payment', 'customer', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
+        return view('farmer.orders.show', ['order' => $order->load('items.product.images', 'payment', 'customer', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'deliveryAttempts', 'statusHistories')]);
     }
 
     public function transition(Request $request, Order $order, string $action, FarmerOrderService $service): RedirectResponse
@@ -75,5 +76,11 @@ class OrderController extends Controller
             'reject' => $order->payment_method === 'MOCK_ONLINE' ? 'Order rejected. The simulated online payment was fully refunded.' : 'Order rejected. Reservation released.',
             'ready' => 'Order is ready for pickup.',
         });
+    }
+
+    public function confirmReturn(Request $request, Order $order, DeliveryRecoveryService $recovery): RedirectResponse
+    {
+        $recovery->confirmReturn($request->user(), $order);
+        return redirect()->route('farmer.orders.show', $order)->with('success', __('Returned goods confirmed. Admin can now resolve this delivery.'));
     }
 }
