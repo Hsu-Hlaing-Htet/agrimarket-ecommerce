@@ -7,6 +7,7 @@ import { initializeAdminDataTableAjax } from './data-table-ajax.js';
 import { initializeAdminDataTables } from './data-table.js';
 import { initializeAdminDropdowns } from './dropdown-select.js';
 import { initializeChronoSelects } from './chrono-select.js';
+import { initializeDateWheelPickers } from '../features/date-wheel-picker.js';
 import { initializeNrcSelectors } from './nrc-selector.js';
 import { placeServerErrors } from '../features/inline-validation.js';
 
@@ -92,6 +93,7 @@ export const initializeAdminNavigation = () => {
             initializeAdminDashboard(main);
             initializeAdminDataTableAjax();
             initializeChronoSelects();
+            initializeDateWheelPickers();
             initializeNrcSelectors();
             initializeFarmerRegistration();
             if (!['refresh', 'push-preserve'].includes(historyMode)) window.scrollTo(0, 0);

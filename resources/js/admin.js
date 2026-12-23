@@ -47,4 +47,3 @@ document.addEventListener('keydown', (event) => {
 });
 
 import './admin/farmers.js';
-import './admin/kyc-document-preview.js';

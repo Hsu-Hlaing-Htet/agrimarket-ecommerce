@@ -44,14 +44,18 @@ Route::middleware('guest')->group(function (): void {
         ->name('password.store');
 });
 
+Route::get('/verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['active.account', 'throttle:6,1'])
+    ->name('verification.verify');
+Route::get('/email/verified', [EmailVerificationController::class, 'result'])
+    ->middleware('active.account')
+    ->name('verification.result');
+
 Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'read'])
         ->middleware('throttle:60,1')->name('notifications.read');
     Route::get('/verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    Route::get('/verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
         ->middleware('throttle:6,1')
         ->name('verification.send');

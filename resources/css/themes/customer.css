@@ -3,14 +3,17 @@
     font-size: 14px;
 }
 
+:root[data-app-shell='customer'] .customer-storefront .form-field {
+    --field-control-height: 40px;
+    --field-control-radius: 8px;
+}
+
 :root[data-app-shell='customer'] .customer-storefront :is(.auth-card, .account-card, .public-page-content, .step-card, .principle-card, .landing-section--tinted, .empty-state) {
     border-radius: 12px;
     box-shadow: var(--admin-shadow);
 }
 
-:root[data-app-shell='customer'] .customer-storefront :is(.form-field input, .form-field textarea, .form-field > .admin-dropdown-select .admin-dropdown-select__trigger) {
-    min-height: 40px;
-    border-radius: 8px;
+:root[data-app-shell='customer'] .customer-storefront :is(.form-field input, .form-field select, .form-field textarea, .form-field > .admin-dropdown-select .admin-dropdown-select__trigger) {
     background: var(--admin-input-surface);
     font-size: 13px;
 }

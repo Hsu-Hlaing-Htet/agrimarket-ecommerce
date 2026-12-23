@@ -29,7 +29,7 @@
         @foreach (['first_name' => 'First Name', 'last_name' => 'Last Name', 'gender' => 'Gender', 'email' => 'Email', 'phone' => 'Phone Number', 'township' => 'Township'] as $field => $label)
             <div><dt>{{ $label }}</dt><dd>{{ $farmer->$field ?: '—' }}</dd></div>
         @endforeach
-        <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $farmer->date_of_birth?->format('d/m/y') ?? '—' }}</dd></div>
+        <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $farmer->date_of_birth?->format('d/m/Y') ?? '—' }}</dd></div>
         <div><dt>{{ __('NRC') }}</dt><dd>{{ $submission?->nrc_number ?? $farmer->nrc ?? '—' }}</dd></div>
         <div class="admin-user-details__wide"><dt>{{ __('Registered / Pickup Address') }}</dt><dd>{{ $farmer->address ?: '—' }}</dd></div>
     </dl></section>
@@ -41,30 +41,7 @@
         <div class="admin-user-details__wide"><dt>{{ __('Farm Description') }}</dt><dd>{{ $farm['description'] ?? '—' }}</dd></div>
     </dl></section>
     <section class="admin-user-section"><h2>{{ __('KYC Documents') }}</h2>
-        <div class="farmer-kyc-documents">
-            @foreach (['NRC Front' => 1, 'NRC Back' => 2] as $label => $page)
-                @if ($nrcAvailable && ($page === 1 || $nrcPageCount >= 2))
-                    @php $url = route('admin.farmers.document', [$farmer, $submission, 'nrc']); @endphp
-                    <button type="button" class="farmer-kyc-document" data-dialog-open="farmer-kyc-preview" data-kyc-preview-url="{{ $url }}" data-kyc-preview-type="pdf" data-kyc-preview-page="{{ $page }}" data-kyc-preview-title="{{ $label }}" aria-label="{{ __('Preview :document', ['document' => __($label)]) }}">
-                        <span class="farmer-kyc-document__media"><iframe src="{{ $url }}#page={{ $page }}&toolbar=0&navpanes=0" title="{{ $label }} preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></span>
-                        <span class="farmer-kyc-document__label">{{ $label }} <x-admin.icon name="search" size="16" /></span>
-                        <span class="farmer-kyc-document__hint">NRC PDF · Page {{ $page }}</span>
-                    </button>
-                @else
-                    <div class="farmer-kyc-document farmer-kyc-document--missing"><span class="farmer-kyc-document__media"><x-admin.icon name="folder" size="32" /></span><span class="farmer-kyc-document__label">{{ $label }}</span><span class="farmer-kyc-document__hint">{{ $nrcAvailable ? 'Separate page unavailable' : 'Document unavailable' }}</span></div>
-                @endif
-            @endforeach
-            @if ($photoAvailable)
-                @php $photoUrl = route('admin.farmers.document', [$farmer, $submission, 'photo']); @endphp
-                <button type="button" class="farmer-kyc-document" data-dialog-open="farmer-kyc-preview" data-kyc-preview-url="{{ $photoUrl }}" data-kyc-preview-type="image" data-kyc-preview-title="{{ __('Farm Photo') }}" aria-label="{{ __('Preview Farm Photo') }}">
-                    <span class="farmer-kyc-document__media"><img src="{{ $photoUrl }}" alt="{{ __('Submitted farm photo') }}" loading="lazy"></span>
-                    <span class="farmer-kyc-document__label">{{ __('Farm Photo') }} <x-admin.icon name="search" size="16" /></span>
-                    <span class="farmer-kyc-document__hint">{{ __('Uploaded image') }}</span>
-                </button>
-            @else
-                <div class="farmer-kyc-document farmer-kyc-document--missing"><span class="farmer-kyc-document__media"><x-admin.icon name="product" size="32" /></span><span class="farmer-kyc-document__label">{{ __('Farm Photo') }}</span><span class="farmer-kyc-document__hint">{{ $submission?->farm_photo_path ? 'Document unavailable' : 'Not uploaded' }}</span></div>
-            @endif
-        </div>
+        <x-kyc.document-cards :submission="$submission" :nrc-available="$nrcAvailable" :photo-available="$photoAvailable" :nrc-page-count="$nrcPageCount" :nrc-url="$submission ? route('admin.farmers.document', [$farmer, $submission, 'nrc']) : null" :photo-url="$submission ? route('admin.farmers.document', [$farmer, $submission, 'photo']) : null" />
     </section>
     <section class="admin-user-section"><h2>{{ __('Registration Information') }}</h2><dl class="admin-user-details">
         <div><dt>{{ __('Registration Date') }}</dt><dd>{{ $farmer->created_at->format('d/m/y H:i') }}</dd></div>
@@ -100,10 +77,7 @@
     @endif
 </article>
 </div>
-<x-modal id="farmer-kyc-preview" title="{{ __('Document Preview') }}" size="kyc-preview">
-    <div class="farmer-kyc-preview__toolbar"><span>{{ __('Zoom') }}</span><button type="button" data-kyc-zoom="out" aria-label="{{ __('Zoom out') }}">−</button><output data-kyc-zoom-value>100%</output><button type="button" data-kyc-zoom="in" aria-label="{{ __('Zoom in') }}">+</button><a data-kyc-open-original href="#" target="_blank" rel="noopener noreferrer">{{ __('Open original') }}</a></div>
-    <div class="farmer-kyc-preview__viewport"><iframe title="{{ __('Full-size NRC page') }}" data-kyc-full-pdf hidden></iframe><img alt="{{ __('Full-size farm photo') }}" data-kyc-full-image hidden></div>
-</x-modal>
+<x-kyc.document-preview-modal />
 @foreach ($actions as $action => $label)
 <x-modal :id="'farmer-'.$action" :title="$label" :description="$action === 'unban' ? 'Restore account access? Selling still requires approved KYC and selling permission.' : 'Confirm this action for '.$farmer->full_name.'.'">
     <form method="POST" action="{{ route('admin.farmers.update', $farmer) }}" class="form-stack" data-farmer-action>

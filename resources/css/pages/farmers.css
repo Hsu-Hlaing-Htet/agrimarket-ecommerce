@@ -36,9 +36,7 @@
 .farmer-registration-fields .admin-dropdown-select,
 .farmer-registration-fields .admin-dropdown-select__trigger { width:100%; }
 .farmer-registration-fields .form-field > .admin-dropdown-select .admin-dropdown-select__trigger {
-    min-height:48px;
     padding:11px 13px;
-    border-radius:13px;
     background:var(--page);
     font:inherit;
     line-height:1.45;

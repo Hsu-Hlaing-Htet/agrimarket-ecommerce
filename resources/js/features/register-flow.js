@@ -1,5 +1,5 @@
 import { t } from './i18n.js';
-import { clearInlineError, validateControl, validateStep } from './inline-validation.js';
+import { clearInlineError, showFormValidationErrors, validateControl, validateStep } from './inline-validation.js';
 
 document.querySelectorAll('[data-register-flow]').forEach((form) => {
     const stages = ['personal', 'farm', 'kyc', 'review'];
@@ -11,6 +11,7 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
     const backButton = form.querySelector('[data-register-back]');
     const nextButton = form.querySelector('[data-register-next]');
     const submitButton = form.querySelector('[type="submit"]');
+    const submitError = form.querySelector('[data-register-submit-error]');
     const title = document.querySelector('[data-register-title]');
     const description = document.querySelector('[data-register-description]');
     const password = form.querySelector('#password');
@@ -25,6 +26,11 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
 
     const role = () => roles.find(input => input.checked)?.value;
     let stage = role() ? Math.max(0, stages.indexOf(form.dataset.errorStep)) : -1;
+    let submitting = false;
+
+    const errorStage = (name) => name === 'role' ? -1
+        : name === 'farm' || name.startsWith('farm.') ? 1
+            : ['nrc_number', 'nrc_document', 'farm_photo'].includes(name) ? 2 : 0;
 
     const updatePasswordRequirements = () => {
         const value = password.value;
@@ -169,36 +175,77 @@ document.querySelectorAll('[data-register-flow]').forEach((form) => {
         validateControl(control);
     });
 
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submitting) return;
         if (stage === -1) {
-            event.preventDefault();
             return;
         }
         if (role() === 'CUSTOMER') {
-            if (!validateCurrentStep()) event.preventDefault();
-            return;
-        }
-        if (stage < stages.length - 1) {
-            event.preventDefault();
-            if (!validateCurrentStep()) return;
-            stage += 1;
-            render();
-            return;
-        }
-        for (let index = 0; index < stages.length - 1; index += 1) {
-            stage = index;
-            render();
             if (!validateCurrentStep()) {
-                event.preventDefault();
                 return;
             }
+        } else {
+            if (stage < stages.length - 1) {
+                if (!validateCurrentStep()) return;
+                stage += 1;
+                render();
+                return;
+            }
+            for (let index = 0; index < stages.length - 1; index += 1) {
+                stage = index;
+                render();
+                if (!validateCurrentStep()) return;
+            }
+            stage = stages.length - 1;
+            render();
         }
-        stage = stages.length - 1;
-        render();
-        // Previous steps were checked before reaching Review. Re-enable their
-        // controls for submission; Laravel remains the final validator.
-        form.querySelectorAll('[data-register-step] input, [data-register-step] textarea, [data-register-step] select')
-            .forEach(control => { control.disabled = Boolean(control.closest('[data-customer-nrc]')); });
+        if (role() === 'FARMER') {
+            // Previous steps were checked before reaching Review. Re-enable their
+            // controls for submission; Laravel remains the final validator.
+            form.querySelectorAll('[data-register-step] input, [data-register-step] textarea, [data-register-step] select')
+                .forEach(control => { control.disabled = Boolean(control.closest('[data-customer-nrc]')); });
+        }
+        const payload = new FormData(form);
+        submitting = true;
+        submitButton.disabled = true;
+        backButton.disabled = true;
+        nextButton.disabled = true;
+        submitError.hidden = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: payload,
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (response.status === 422) {
+                const result = await response.json();
+                const errors = result.errors ?? {};
+                if (!Object.keys(errors).length) throw new Error('Missing validation details');
+                stage = Math.min(...Object.keys(errors).map(errorStage), stage);
+                render();
+                const unmatched = showFormValidationErrors(form, errors);
+                if (unmatched.length) {
+                    submitError.textContent = unmatched[0];
+                    submitError.hidden = false;
+                }
+                return;
+            }
+            if (response.ok && response.redirected && new URL(response.url).origin === window.location.origin) {
+                window.location.assign(response.url);
+                return;
+            }
+            throw new Error('Registration request failed');
+        } catch {
+            submitError.textContent = t('Unable to connect. Please try again.');
+            submitError.hidden = false;
+        } finally {
+            submitting = false;
+            backButton.disabled = false;
+            nextButton.disabled = false;
+            render();
+        }
     });
 
     updatePasswordRequirements();

@@ -36,7 +36,7 @@
             <div><dt>{{ __('Gender') }}</dt><dd>{{ $user->gender ? ucfirst(strtolower($user->gender)) : '—' }}</dd></div>
             <div><dt>{{ __('Email') }}</dt><dd>{{ $user->email ?: '—' }}</dd></div>
             <div><dt>{{ __('Phone Number') }}</dt><dd>{{ $user->phone ?: '—' }}</dd></div>
-            <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $user->date_of_birth?->format('d/m/y') ?? '—' }}</dd></div>
+            <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $user->date_of_birth?->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt>{{ __('NRC') }}</dt><dd>{{ $user->nrc ?: '—' }}</dd></div>
             @if ($user->township)
                 <div><dt>{{ __('Township') }}</dt><dd>{{ $user->township }}</dd></div>

@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Support\EmailUniqueness;
 use App\Support\EmailVerificationDelivery;
 use App\Support\KycDocumentPaths;
+use App\Support\KycDocumentPreview;
 use App\Services\ProfilePhotoStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,7 @@ class AccountController extends Controller
 
         return view($user->hasRole('CUSTOMER') ? 'account.customer-profile' : 'account.role-profile', [
             'user' => $user,
+            'kycPreview' => $user->hasRole('FARMER') ? KycDocumentPreview::inspect($user, $user->latestKycSubmission) : null,
         ]);
     }
 
@@ -37,6 +39,7 @@ class AccountController extends Controller
 
         return view($user->hasRole('CUSTOMER') ? 'account.customer-profile' : 'account.role-profile', [
             'user' => $user,
+            'kycPreview' => $user->hasRole('FARMER') ? KycDocumentPreview::inspect($user, $user->latestKycSubmission) : null,
         ]);
     }
 

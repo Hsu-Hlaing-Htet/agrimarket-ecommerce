@@ -13,6 +13,6 @@
 
 @section('content')
 <div class="page-shell customer-profile {{ $farmerAccount ? 'farmer-profile' : '' }}">
-    <x-account.profile-card :user="$user" />
+    <x-account.profile-card :user="$user" :kyc-preview="$kycPreview" />
 </div>
 @endsection

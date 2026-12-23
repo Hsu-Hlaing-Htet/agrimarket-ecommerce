@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Support\MyanmarNrc;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 
 final class DemoAccounts
@@ -18,8 +20,33 @@ final class DemoAccounts
 
     public static function guard(): void
     {
-        if (! app()->environment('local') || config('mail.default') !== 'log') {
-            throw new RuntimeException('Demo seeding requires APP_ENV=local and MAIL_MAILER=log.');
+        if (! app()->environment('local')) {
+            throw new RuntimeException('Demo seeding requires APP_ENV=local.');
+        }
+    }
+
+    public static function withoutOutgoingMail(callable $seed): mixed
+    {
+        self::guard();
+        $originalMail = config('mail');
+        $safeMailers = [];
+        foreach (array_keys($originalMail['mailers'] ?? []) as $name) {
+            $safeMailers[$name] = ['transport' => 'log'];
+        }
+        $safeMailers['log'] = ['transport' => 'log'];
+
+        try {
+            config()->set('mail', array_replace($originalMail, [
+                'default' => 'log',
+                'driver' => 'log',
+                'mailers' => $safeMailers,
+            ]));
+            Mail::forgetMailers();
+            // Queued notifications must not outlive this temporary mail setting.
+            return Queue::fakeFor($seed);
+        } finally {
+            config()->set('mail', $originalMail);
+            Mail::forgetMailers();
         }
     }
 
