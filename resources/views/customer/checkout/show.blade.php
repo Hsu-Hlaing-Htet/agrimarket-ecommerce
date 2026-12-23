@@ -13,8 +13,20 @@
             <x-back-button :href="route('customer.orders.index')" />
             <h1>{{ __('Order Details') }}</h1>
         </div>
-        <x-admin.status-badge :status="$order->status" :label="($order->status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $order->status))))" />
+        <div class="order-detail__heading-actions">
+            @if($order->status === 'PENDING')<x-button type="button" variant="quiet" data-dialog-open="cancel-customer-order">{{ __('Cancel Order') }}</x-button>@endif
+            <x-admin.status-badge :status="$order->status" :label="($order->status === 'READY_FOR_PICKUP' ? 'Ready' : ucwords(strtolower(str_replace('_', ' ', $order->status))))" />
+        </div>
     </header>
+    @error('order')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+    @error('payment')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+    @if($order->status === 'PENDING')
+        <x-modal id="cancel-customer-order" title="{{ __('Cancel Order') }}" description="{{ __('Cancel this order before farmer acceptance?') }}">
+            <form method="POST" action="{{ route('customer.orders.cancel', $order) }}">@csrf @method('PATCH')
+                <div class="form-actions"><x-button type="button" variant="quiet" data-dialog-close>{{ __('Keep Order') }}</x-button><x-button type="submit">{{ __('Cancel Order') }}</x-button></div>
+            </form>
+        </x-modal>
+    @endif
     <div class="order-detail__layout">
         <article class="order-receipt">
             <header class="order-receipt__heading"><span class="order-receipt__icon"><x-admin.icon name="cart" size="23" /></span><div><h2>Order #{{ $order->id }}</h2><time datetime="{{ $order->created_at->toIso8601String() }}">Placed on {{ $order->created_at->format('d M Y, H:i') }}</time></div></header>
@@ -69,7 +81,7 @@
                 </section>
             @endif
             <div class="order-receipt__bottom">
-                <section><h2><x-admin.icon name="payment" size="20" />{{ __('Payment Information') }}</h2><dl><div><dt>{{ __('Payment method') }}</dt><dd>{{ __($order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment') }}</dd></div><div><dt>{{ __('Payment status') }}</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>{{ __('Reference') }}</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>{{ __('Paid at') }}</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif @if($order->payment?->status === 'REFUNDED' && $order->payment->refunded_at)<div><dt>{{ __('Simulated refund') }}</dt><dd>{{ number_format((int) $order->payment->amount_mmk) }} MMK</dd></div><div><dt>{{ __('Refunded at') }}</dt><dd>{{ $order->payment->refunded_at->format('d M Y, H:i') }}</dd></div>@endif @if($order->cancellation_reason)<div><dt>{{ __('Reason') }}</dt><dd>{{ $order->cancellation_reason }}</dd></div>@endif</dl></section>
+                <section><h2><x-admin.icon name="payment" size="20" />{{ __('Payment Information') }}</h2><dl><div><dt>{{ __('Payment method') }}</dt><dd>{{ __($order->payment_method === 'COD' ? 'Cash on Delivery (COD)' : 'Online Payment') }}</dd></div><div><dt>{{ __('Payment status') }}</dt><dd><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="ucwords(strtolower($order->payment?->status ?? '—'))" /></dd></div>@if($order->payment?->reference)<div><dt>{{ __('Reference') }}</dt><dd>{{ $order->payment->reference }}</dd></div>@endif @if($order->payment?->paid_at)<div><dt>{{ __('Paid at') }}</dt><dd>{{ $order->payment->paid_at->format('d M Y, H:i') }}</dd></div>@endif @if($order->payment?->status === 'REFUNDED' && $order->payment->refunded_at)<div><dt>{{ __('Simulated refund') }}</dt><dd>{{ number_format((int) $order->payment->amount_mmk) }} MMK</dd></div><div><dt>{{ __('Refunded at') }}</dt><dd>{{ $order->payment->refunded_at->format('d M Y, H:i') }}</dd></div>@endif @if($order->cancellation_reason && $order->payment?->status !== 'REFUNDED')<div><dt>{{ __('Reason') }}</dt><dd>{{ __($order->cancellation_reason) }}</dd></div>@endif @if($order->payment?->status === 'REFUNDED')<div><dt>{{ __('Refund Reason') }}</dt><dd>{{ $order->status === 'REJECTED' ? __('Farmer rejected the order before acceptance.') : __($order->cancellation_reason ?: '—') }}</dd></div>@endif</dl></section>
                 <section><h2><x-admin.icon name="home" size="20" />{{ __('Delivery Information') }}</h2><dl><div><dt>{{ __('Delivery address') }}</dt><dd>{{ $order->delivery_address }}, {{ $order->delivery_township }}</dd></div><div><dt>{{ __('Contact') }}</dt><dd>{{ $order->customer_name }}<br>{{ $order->customer_phone }}</dd></div></dl></section>
             </div>
         </article>

@@ -27,5 +27,6 @@ class Order extends Model
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }
     public function payment(): HasOne { return $this->hasOne(Payment::class); }
     public function deliveryAssignments(): HasMany { return $this->hasMany(DeliveryAssignment::class)->orderByDesc('id'); }
+    public function deliveryAttempts(): HasMany { return $this->hasMany(DeliveryAttempt::class)->orderByDesc('id'); }
     public function currentDeliveryAssignment(): HasOne { return $this->hasOne(DeliveryAssignment::class)->whereIn('status', ['PENDING', 'ACCEPTED']); }
 }

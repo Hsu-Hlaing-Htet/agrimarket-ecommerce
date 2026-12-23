@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\CheckoutService;
+use App\Services\OrderCancellationService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -94,6 +95,15 @@ class CheckoutController extends Controller
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
         return view('customer.checkout.show', ['order' => $order->load('items.product.images', 'items.review', 'payment', 'currentDeliveryAssignment.agent', 'deliveryAssignments', 'statusHistories')]);
+    }
+
+    public function cancel(Request $request, Order $order, OrderCancellationService $cancellations): RedirectResponse
+    {
+        $cancellations->cancel($request->user(), $order);
+
+        return redirect()->route('customer.orders.show', $order)->with('success', __($order->payment_method === 'MOCK_ONLINE'
+            ? 'Order cancelled. The simulated online payment was fully refunded.'
+            : 'Order cancelled. No cash payment was collected.'));
     }
 
     private function ready(): bool

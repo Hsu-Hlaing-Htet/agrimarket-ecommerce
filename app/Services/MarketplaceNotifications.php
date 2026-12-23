@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CustomerFeedback;
 use App\Models\DeliveryAssignment;
+use App\Models\DeliveryAttempt;
 use App\Models\KycSubmission;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
@@ -77,6 +78,13 @@ class MarketplaceNotifications
                     'The offer for order #'.$order->id.' has expired.', route('delivery-agent.assignments.index'));
             }
         }
+    }
+
+    public function deliveryReturnConfirmed(DeliveryAttempt $attempt): void
+    {
+        $this->send($this->adminIds(), 'delivery-attempt:'.$attempt->id.':returned',
+            'Returned goods confirmed', 'The farmer confirmed the return for order #'.$attempt->order_id.'.',
+            route('admin.deliveries.show', $attempt->order_id));
     }
 
     public function kyc(KycSubmission $submission): void

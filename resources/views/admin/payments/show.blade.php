@@ -52,9 +52,7 @@
                     <div><dt>{{ __('Refunded At') }}</dt><dd>
                         @if($payment->refunded_at)<time datetime="{{ $payment->refunded_at->toAtomString() }}">{{ $payment->refunded_at->format('d M Y, H:i') }}</time>@else — @endif
                     </dd></div>
-                    @if($payment->order->cancellation_reason)
-                        <div class="admin-user-details__wide"><dt>{{ __('Order Cancellation Reason') }}</dt><dd>{{ $payment->order->cancellation_reason }}</dd></div>
-                    @endif
+                    <div class="admin-user-details__wide"><dt>{{ __('Refund Reason') }}</dt><dd>{{ $payment->order->status === 'REJECTED' ? __('Farmer rejected the order before acceptance.') : __($payment->order->cancellation_reason ?: '—') }}</dd></div>
                 </dl>
             </section>
         @endif

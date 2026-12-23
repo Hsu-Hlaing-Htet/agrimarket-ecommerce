@@ -88,6 +88,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     });
     Route::get('/orders', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->middleware(['role:CUSTOMER', 'verified'])->name('customer.orders.index');
     Route::get('/orders/{order}', [\App\Http\Controllers\Customer\CheckoutController::class, 'show'])->middleware(['role:CUSTOMER', 'verified'])->name('customer.orders.show');
+    Route::patch('/orders/{order}/cancel', [\App\Http\Controllers\Customer\CheckoutController::class, 'cancel'])->middleware(['role:CUSTOMER', 'throttle:6,1'])->name('customer.orders.cancel');
     Route::post('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'store'])->middleware(['role:CUSTOMER', 'verified', 'throttle:6,1'])->name('customer.orders.reviews.store');
     Route::put('/orders/{order}/items/{item}/review', [\App\Http\Controllers\Customer\OrderReviewController::class, 'update'])->middleware(['role:CUSTOMER', 'verified', 'throttle:6,1'])->name('customer.orders.reviews.update');
     Route::middleware(['role:CUSTOMER', 'verified'])->prefix('feedback')->name('customer.feedback.')->group(function (): void {
@@ -102,6 +103,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
         Route::get('farmer/orders', [\App\Http\Controllers\Farmer\OrderController::class, 'index'])->name('farmer.orders.index');
         Route::get('farmer/orders/{order}', [\App\Http\Controllers\Farmer\OrderController::class, 'show'])->name('farmer.orders.show');
         Route::patch('farmer/orders/{order}/{action}', [\App\Http\Controllers\Farmer\OrderController::class, 'transition'])->whereIn('action', ['accept', 'reject', 'ready'])->middleware('throttle:30,1')->name('farmer.orders.transition');
+        Route::patch('farmer/orders/{order}/confirm-return', [\App\Http\Controllers\Farmer\OrderController::class, 'confirmReturn'])->middleware('throttle:6,1')->name('farmer.orders.confirm-return');
         Route::get('farmer/inventory', [\App\Http\Controllers\Farmer\InventoryController::class, 'index'])->name('farmer.inventory.index');
         Route::post('farmer/inventory/{product}/adjust', [\App\Http\Controllers\Farmer\InventoryController::class, 'adjust'])->name('farmer.inventory.adjust');
         Route::patch('farmer/products/{product}/status', [\App\Http\Controllers\Farmer\ProductController::class, 'status'])->name('farmer.products.status');
@@ -116,7 +118,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
         Route::get('history', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'history'])->name('history');
         Route::get('assignments/{assignment}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'show'])->name('assignments.show');
         Route::patch('assignments/{assignment}/{action}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'respond'])->whereIn('action', ['accept','reject'])->middleware('throttle:30,1')->name('assignments.respond');
-        Route::patch('assignments/{assignment}/task/{action}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'transition'])->whereIn('action', ['pickup','start','deliver'])->middleware('throttle:30,1')->name('assignments.transition');
+        Route::patch('assignments/{assignment}/task/{action}', [\App\Http\Controllers\DeliveryAgent\AssignmentController::class, 'transition'])->whereIn('action', ['pickup','start','deliver','fail'])->middleware('throttle:30,1')->name('assignments.transition');
     });
 
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function (): void {
@@ -134,6 +136,8 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
         Route::get('deliveries', [\App\Http\Controllers\Admin\DeliveryController::class, 'index'])->name('deliveries.index');
         Route::get('deliveries/{order}', [\App\Http\Controllers\Admin\DeliveryController::class, 'show'])->name('deliveries.show');
         Route::get('orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
+        Route::patch('orders/{order}/cancel', [\App\Http\Controllers\Admin\OrderController::class, 'cancel'])->middleware('throttle:6,1')->name('orders.cancel');
+        Route::patch('orders/{order}/delivery-recovery/{action}', [\App\Http\Controllers\Admin\OrderController::class, 'recoverDelivery'])->whereIn('action', ['retry', 'reassign'])->middleware('throttle:6,1')->name('orders.delivery-recovery');
         Route::get('orders/{order}/eligible-delivery-agents', [\App\Http\Controllers\Admin\OrderController::class, 'eligibleAgents'])->name('orders.eligible-agents');
         Route::post('orders/{order}/delivery-assignment', [\App\Http\Controllers\Admin\OrderController::class, 'assign'])->middleware('throttle:30,1')->name('orders.assign');
         Route::get('farmers', [\App\Http\Controllers\Admin\FarmerController::class, 'index'])->name('farmers.index');

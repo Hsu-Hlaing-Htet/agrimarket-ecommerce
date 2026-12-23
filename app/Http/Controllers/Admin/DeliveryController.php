@@ -27,6 +27,7 @@ class DeliveryController extends Controller
         $perPage = (int) ($filters['per_page'] ?? 15);
         $statusSql = "CASE WHEN attempts.status = 'PENDING' AND attempts.expires_at <= CURRENT_TIMESTAMP THEN 'EXPIRED' "
             ."WHEN attempts.status = 'COMPLETED' THEN 'DELIVERED' "
+            ."WHEN attempts.status = 'ACCEPTED' AND orders.status = 'DELIVERY_FAILED' THEN 'FAILED' "
             ."WHEN attempts.status = 'ACCEPTED' AND attempts.ended_at IS NULL AND orders.status IN ('PICKED_UP','IN_TRANSIT') THEN orders.status "
             ."WHEN attempts.status = 'ACCEPTED' THEN 'ACCEPTED' ELSE attempts.status END";
 
@@ -70,6 +71,7 @@ class DeliveryController extends Controller
                     $status = match (true) {
                         $assignment->status === 'PENDING' && $assignment->expires_at->isPast() => 'EXPIRED',
                         $assignment->status === 'COMPLETED' => 'DELIVERED',
+                        $assignment->status === 'ACCEPTED' && $order->status === 'DELIVERY_FAILED' => 'FAILED',
                         $assignment->status === 'ACCEPTED' && ! $assignment->ended_at && in_array($order->status, ['PICKED_UP', 'IN_TRANSIT'], true) => $order->status,
                         default => $assignment->status,
                     };
@@ -89,7 +91,7 @@ class DeliveryController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'farmer', 'items.product.images', 'payment', 'deliveryAssignments.agent', 'deliveryAssignments.offeredByAdmin', 'statusHistories']);
+        $order->load(['customer', 'farmer', 'items.product.images', 'payment', 'deliveryAssignments.agent', 'deliveryAssignments.offeredByAdmin', 'deliveryAttempts.failedBy', 'deliveryAttempts.returnConfirmedBy', 'deliveryAttempts.resolvedBy', 'statusHistories']);
         $assignment = $order->deliveryAssignments->first();
         abort_unless($assignment, 404);
 

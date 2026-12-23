@@ -22,20 +22,7 @@ class FarmerOrderService
 
             if ($action === 'reject') {
                 $this->requireStatus($lockedOrder, 'PENDING');
-                if ($lockedOrder->payment_method === 'MOCK_ONLINE') {
-                    if ($payment->method !== 'MOCK_ONLINE' || $payment->status !== 'PAID' || ! $payment->paid_at || ! str_starts_with((string) $payment->reference, 'MOCK-')
-                        || bccomp((string) $payment->amount_mmk, (string) $lockedOrder->total_mmk, 0) !== 0) {
-                        throw ValidationException::withMessages(['payment' => 'Online payment must be confirmed before this order can be rejected.']);
-                    }
-                    $payment->status = 'REFUNDED';
-                    $payment->refunded_at = now();
-                } else {
-                    if ($payment->method !== 'COD' || $payment->status !== 'PENDING' || $payment->paid_at) {
-                        throw ValidationException::withMessages(['payment' => 'COD payment is not awaiting collection.']);
-                    }
-                    $payment->status = 'CANCELLED';
-                }
-                $payment->save();
+                app(RefundService::class)->settleUnfulfilledOrder($lockedOrder, $payment);
                 app(OrderStatusService::class)->transition($lockedOrder, 'REJECTED', $farmer);
             } elseif ($action === 'accept') {
                 $this->requireStatus($lockedOrder, 'PENDING');

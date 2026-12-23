@@ -1,6 +1,6 @@
 # AgriMarket ERD
 
-Schema source: the repository's Laravel migrations and Eloquent relationships, including `2026_12_16_000001_create_order_status_histories_table.php` and `2026_12_16_000003_remove_delivery_location_fields.php`. This document describes the resulting schema; it does not claim the migration has run on a database.
+Schema source: the repository's Laravel migrations and Eloquent relationships, including `2026_12_16_000001_create_order_status_histories_table.php` and `2026_12_23_000001_create_delivery_attempts_table.php`. This document describes the resulting schema; it does not claim the migration has run on a database.
 
 `PK` = primary key, `FK` = foreign key, `UK` = unique key. Attribute comments mark nullable values. Laravel `timestamps()` columns are nullable timestamps. IDs are unsigned BIGINT unless noted. The diagram covers all currently implemented business tables; framework infrastructure and approved but unimplemented entities are listed separately below.
 
@@ -22,8 +22,13 @@ erDiagram
     products ||--o{ order_items : references
     orders ||--o| payments : payment
     orders ||--o{ delivery_assignments : assignment_attempts
+    orders ||--o{ delivery_attempts : failed_delivery_attempts
+    delivery_assignments ||--o{ delivery_attempts : failures
     users ||--o{ delivery_assignments : agent
     users ||--o{ delivery_assignments : offering_admin
+    users ||--o{ delivery_attempts : reporting_agent
+    users o|--o{ delivery_attempts : confirming_farmer
+    users o|--o{ delivery_attempts : resolving_admin
     orders ||--o{ order_status_histories : transitions
     users o|--o{ order_status_histories : changed_by
 
@@ -197,6 +202,22 @@ erDiagram
         timestamp created_at "nullable"
         timestamp updated_at "nullable"
     }
+    delivery_attempts {
+        bigint id PK
+        bigint order_id FK
+        bigint delivery_assignment_id FK
+        bigint failed_by FK
+        varchar(32) from_status
+        text reason
+        timestamp failed_at
+        bigint return_confirmed_by FK "nullable"
+        timestamp return_confirmed_at "nullable"
+        bigint resolved_by FK "nullable"
+        varchar(16) resolution "nullable; RETRY,REASSIGN,CANCEL"
+        timestamp resolved_at "nullable"
+        timestamp created_at "nullable"
+        timestamp updated_at "nullable"
+    }
     order_status_histories {
         bigint id PK
         bigint order_id FK
@@ -214,7 +235,8 @@ Decimal notation `decimal(14_0)` means SQL `DECIMAL(14,0)` (the underscore avoid
 - All business foreign keys use `RESTRICT ON DELETE`, including history actors. No cascading deletion of history, orders, payments, or assignments. Products use soft deletion. Role membership is enforced by application authorization, not by a separate roles table.
 - Unique pairs: `product_images(product_id,position)`, `cart_items(customer_id,product_id)`, `order_items(order_id,product_id)`. Image count and exactly one main image are application rules, not database uniqueness constraints.
 - Assignment generated columns are the order/agent IDs when assignment status is PENDING or ACCEPTED, otherwise NULL. Each generated column has its own unique index, preventing concurrent active offers/tasks for an order or agent. They are not additional foreign keys. Multiple assignment attempts remain attached to one order.
-- Other indexes: users(role,account_status); kyc_submissions(farmer_id,id), (status,created_at); products(farmer_id,status); cart_items(customer_id,created_at); orders(farmer_id,status), (customer_id,created_at); order_items(product_id,order_id); delivery_assignments(agent_id,status,expires_at), (order_id,created_at); order_status_histories(order_id,created_at,id), (order_id,to_status). All FK columns also have the supporting indexes supplied by MySQL/Laravel.
+- A failed delivery attempt references its one order and the accepted assignment that failed. An assignment can fail more than once after Admin retries it. Rejected or expired offers never create delivery attempts. Failure/return/resolution events remain retained with their actor and actual timestamps; the migration refuses rollback to protect this audit history. `orders.status` remains authoritative; the order row lock serializes attempt creation and resolution.
+- Other indexes: users(role,account_status); kyc_submissions(farmer_id,id), (status,created_at); products(farmer_id,status); cart_items(customer_id,created_at); orders(farmer_id,status), (customer_id,created_at); order_items(product_id,order_id); delivery_assignments(agent_id,status,expires_at), (order_id,created_at); delivery_attempts(order_id,failed_at), (delivery_assignment_id,failed_at); order_status_histories(order_id,created_at,id), (order_id,to_status). All FK columns also have the supporting indexes supplied by MySQL/Laravel.
 - `delivery_fees` has a CHECK enforcing `id=1 AND amount_mmk>=0`; orders retain fee snapshots without an FK to the mutable singleton. User CHECK constraints restrict non-NULL `selling_enabled` to farmers and non-NULL `is_online` to agents.
 - One farmer per checkout/order is represented by orders.farmer_id. Checkout transaction enforces at least one item and all items belonging to that farmer; SQL FKs alone cannot enforce those cross-row rules. `payments.order_id` is unique: the diagram shows database optionality (zero or one); the checkout service creates exactly one payment atomically.
 - There is no separate deliveries table: the logical delivery lives on the order. Order delivery states plus assignment attempts represent **One Farmer = One Checkout = One Order = One Payment = One Delivery**. Rejected/expired offers are assignment attempts, not additional logical deliveries or failed delivery attempts.
@@ -233,7 +255,11 @@ The shared timeline reads persisted histories plus these verifiable legacy times
 
 ## Pending entities and framework infrastructure
 
-Approved but without current business-table migrations: favourites, delivery_attempts, reviews, notifications, contact_messages. They are not included as implemented entities or invented relationships. Separate deliveries, refunds and inventory/reservation tables are not implemented/approved separate entities. Checkout and delivery use address and township snapshots.
+The `delivery_attempts` table is additive and is not applied until its migration is explicitly run. Separate deliveries, refunds and inventory/reservation tables are not implemented/approved separate entities. Checkout and delivery use address and township snapshots.
+
+## Approved delivery recovery decision
+
+An agent reports failure with a reason from an accepted assignment. The order becomes DELIVERY_FAILED and a delivery attempt records the previous stage and reporting agent. The accepted assignment remains active, retaining custody and agent availability lock. Paid online payment remains PAID; COD remains PENDING. Admin may retry the same agent, returning to ASSIGNED before pickup or IN_TRANSIT after pickup. After pickup, reassignment or cancellation requires the order's farmer to confirm actual return of the goods; the return confirmation alone does not release custody or restore stock. Admin then closes the failed assignment and either creates a new offer for a different agent or cancels the order. Approved cancellation makes one full simulated refund for a paid mock online order, or cancels uncollected COD. Stock stays deducted after acceptance; farmers may separately inspect and manually restore only sellable goods under existing inventory rules. The affected modules are Delivery Agent tasks, Farmer order details, Admin order/delivery details, order status history, payment/refund records and notifications. No additional logical delivery, payment or order is created.
 
 Framework tables: migrations, password_reset_tokens, sessions, cache, cache_locks, jobs, job_batches, failed_jobs. sessions.user_id is indexed and nullable but has no declared foreign key. These are infrastructure rather than marketplace entities.
 

@@ -36,6 +36,7 @@
                         $status = match(true) {
                             $assignment->status === 'PENDING' && $assignment->expires_at->isPast() => 'EXPIRED',
                             $assignment->status === 'COMPLETED' => 'DELIVERED',
+                            $assignment->status === 'ACCEPTED' && $order->status === 'DELIVERY_FAILED' => 'FAILED',
                             $assignment->status === 'ACCEPTED' && ! $assignment->ended_at && in_array($order->status, ['PICKED_UP','IN_TRANSIT'], true) => $order->status,
                             default => $assignment->status,
                         };
