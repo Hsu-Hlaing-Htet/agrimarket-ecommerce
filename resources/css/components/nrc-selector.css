@@ -5,6 +5,7 @@
 }
 .admin-nrc-field__parts input,
 .admin-nrc-field__parts > .admin-dropdown-select { min-width: 0; }
+.admin-nrc-field__parts .admin-dropdown-select__trigger { width: 100%; }
 @media (max-width: 520px) {
     .admin-nrc-field__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

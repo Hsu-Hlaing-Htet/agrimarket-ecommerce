@@ -8,7 +8,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
+        DemoAccounts::withoutOutgoingMail(fn () => $this->call([
             AdminSeeder::class,
             CategorySeeder::class,
             CustomerSeeder::class,
@@ -18,6 +18,6 @@ class DatabaseSeeder extends Seeder
             DeliveryAgentSeeder::class,
             ProductSeeder::class,
             OrderWorkflowSeeder::class,
-        ]);
+        ]));
     }
 }

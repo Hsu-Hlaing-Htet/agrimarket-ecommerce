@@ -1,4 +1,4 @@
-@props(['user'])
+@props(['user', 'kycPreview' => null])
 @php
     $editing = $errors->any();
     $marketplaceUser = $user->hasRole('CUSTOMER', 'FARMER');
@@ -23,6 +23,7 @@
                 <div><dt>{{ __('First Name') }}</dt><dd>{{ $user->first_name }}</dd></div>
                 <div><dt>{{ __('Last Name') }}</dt><dd>{{ $user->last_name ?: '—' }}</dd></div>
                 <div><dt>{{ __('Gender') }}</dt><dd>{{ $user->gender ? ucfirst(strtolower($user->gender)) : '—' }}</dd></div>
+                @if ($marketplaceUser)<div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $user->date_of_birth?->format('d/m/Y') ?? '—' }}</dd></div>@endif
                 <div><dt>{{ __('Email') }}</dt><dd>{{ $user->email }}</dd></div>
                 <div><dt>{{ __('Phone Number') }}</dt><dd>{{ $user->phone ?: '—' }}</dd></div>
                 @if($marketplaceUser)<div><dt>{{ __('State / Region') }}</dt><dd>{{ \App\Support\FarmerRegistration::locations()[$user->state_region ?? '']['name'] ?? '—' }}</dd></div><div><dt>{{ __('Township') }}</dt><dd>{{ $user->township ?: '—' }}</dd></div>
@@ -64,3 +65,6 @@
         <div class="form-actions customer-profile__actions"><button class="button button--quiet" type="button" data-profile-cancel>{{ __('Cancel') }}</button><button class="button button--primary" type="submit">{{ __('Save Changes') }}</button></div>
     </form>
 </section>
+@if ($user->hasRole('FARMER'))
+    <x-kyc.document-preview-modal />
+@endif

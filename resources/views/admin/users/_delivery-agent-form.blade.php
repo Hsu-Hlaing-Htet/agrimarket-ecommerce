@@ -77,10 +77,10 @@
 
     <x-forms.gender-select :value="old('gender', $agent->gender)" />
 
-    <x-forms.chrono-select
+    <x-forms.date-wheel-picker
         id="date_of_birth"
         name="date_of_birth"
-        label="Date of birth"
+        label="Date of Birth"
         :value="old('date_of_birth', $agent->date_of_birth?->format('Y-m-d'))"
         :max-date="now()->toDateString()"
         :required="true"

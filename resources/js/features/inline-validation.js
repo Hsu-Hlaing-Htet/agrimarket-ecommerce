@@ -22,6 +22,8 @@ export const placeServerErrors = (root = document) => {
 
             const target = control.matches('[data-dropdown-value]')
                 ? control.closest('[data-admin-dropdown-select]')?.querySelector('[data-dropdown-trigger]') ?? control
+                : control.matches('[data-date-wheel-input]')
+                    ? control.closest('[data-date-wheel]')?.querySelector('[data-date-wheel-trigger]') ?? control
                 : control.matches('[data-nrc-value]')
                     ? control.closest('[data-nrc-selector]')?.querySelector('[data-nrc-number]') ?? control
                     : control;
@@ -151,6 +153,10 @@ export const showFormValidationErrors = (form, errors) => {
             if (!control) { unmatched.push(message); continue; }
             const target = control.matches('[data-dropdown-value]')
                 ? control.closest('[data-admin-dropdown-select]')?.querySelector('[data-dropdown-trigger]') ?? control
+                : control.matches('[data-date-wheel-input]')
+                    ? control.closest('[data-date-wheel]')?.querySelector('[data-date-wheel-trigger]') ?? control
+                : control.matches('[data-nrc-value]')
+                    ? control.closest('[data-nrc-selector]')?.querySelector('[data-nrc-number]') ?? control
                 : control;
             showInlineError(target, message);
             firstInvalid ??= target;

@@ -41,6 +41,7 @@ class RegisterRequest extends FormRequest
             'gender' => ['nullable', Rule::in(['MALE', 'FEMALE', 'OTHER'])],
             'email' => ['required', 'string', 'email:rfc', 'max:254', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s().-]{6,30}$/'],
+            'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'address' => ['required', 'string', 'max:2000'],
             'state_region' => ['required', Rule::in(array_keys($locations))],
             'township' => ['required', Rule::in(array_values($locations[is_string($region) ? $region : '']['townships'] ?? []))],

@@ -40,6 +40,7 @@ class RegisteredUserController extends Controller
         try {
             $user = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $role, &$submission) {
                 $user = new User(\Illuminate\Support\Arr::except($data, ['farm', 'nrc', 'nrc_number', 'nrc_document', 'farm_photo']));
+                $user->date_of_birth = $data['date_of_birth'] ?? null;
                 $canonicalNrc = MyanmarNrc::canonicalize($role === User::ROLE_FARMER ? $data['nrc_number'] : $data['nrc']);
                 $user->nrc = $canonicalNrc;
                 $user->nrc_fingerprint = MyanmarNrc::fingerprint($canonicalNrc);

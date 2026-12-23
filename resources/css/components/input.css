@@ -14,6 +14,8 @@
     align-content: start;
     gap: 7px;
     min-width: 0;
+    --field-control-height: 48px;
+    --field-control-radius: 13px;
 }
 
 .form-field label,
@@ -27,10 +29,10 @@
 .form-field select,
 .form-field textarea {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--field-control-height);
     padding: 11px 13px;
     border: 1px solid var(--border);
-    border-radius: 13px;
+    border-radius: var(--field-control-radius);
     background: var(--page);
     color: var(--text);
     font: inherit;
@@ -90,7 +92,7 @@
 }
 
 .form-field :is(input, select, textarea)[aria-invalid='true']:focus-visible {
-    border: 2px solid var(--danger);
+    border-color: var(--danger);
     outline: none;
     box-shadow: none;
 }

@@ -12,10 +12,12 @@
 }
 
 :is(.admin-body, .customer-storefront) .form-field input,
+:is(.admin-body, .customer-storefront) .form-field select,
 :is(.admin-body, .customer-storefront) .form-field textarea {
     background: var(--admin-input-surface);
-    font-size: 13px;
 }
+
+:is(.admin-body, .customer-storefront) .form-field { font-size: 13px; }
 
 :is(.admin-body, .customer-storefront) .form-field label {
     font-size: 13px;

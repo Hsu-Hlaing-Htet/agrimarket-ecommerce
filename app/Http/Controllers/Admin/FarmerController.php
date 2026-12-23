@@ -85,20 +85,8 @@ class FarmerController extends Controller
         abort_unless($farmer->hasRole(User::ROLE_FARMER), 404);
         $farmer->load(['farmerProfile', 'latestKycSubmission.reviewer', 'farmerAccountActions']);
         $list = $request->validate(['tab' => ['nullable', Rule::in(['verified', 'new'])], 'search' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'string', 'max:20'], 'sort' => ['nullable', Rule::in(['name', 'email', 'phone', 'farm', 'status', 'date'])], 'direction' => ['nullable', Rule::in(['asc', 'desc'])], 'page' => ['nullable', 'integer', 'min:1']]);
-        $submission = $farmer->latestKycSubmission;
-        $disk = Storage::disk('local');
-        $nrcAvailable = KycDocumentPaths::belongsToFarmer($submission?->document_path, (int) $farmer->id, 'nrc')
-            && $disk->exists($submission->document_path)
-            && $disk->mimeType($submission->document_path) === 'application/pdf';
-        $photoAvailable = KycDocumentPaths::belongsToFarmer($submission?->farm_photo_path, (int) $farmer->id, 'photo')
-            && $disk->exists($submission->farm_photo_path)
-            && in_array($disk->mimeType($submission->farm_photo_path), ['image/jpeg', 'image/png', 'image/webp'], true);
-        $nrcPageCount = null;
-        if ($nrcAvailable) {
-            // A best-effort count of page objects. Unknown PDFs keep the back preview unavailable.
-            $pdf = $disk->get($submission->document_path);
-            $nrcPageCount = preg_match_all('/\/Type\s*\/Page\b/', $pdf);
-        }
+        ['nrcAvailable' => $nrcAvailable, 'photoAvailable' => $photoAvailable, 'nrcPageCount' => $nrcPageCount]
+            = \App\Support\KycDocumentPreview::inspect($farmer, $farmer->latestKycSubmission);
         return view('admin.farmers.show', compact('farmer', 'list', 'nrcAvailable', 'photoAvailable', 'nrcPageCount'));
     }
 

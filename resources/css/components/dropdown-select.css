@@ -22,9 +22,9 @@
     transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.form-field > .admin-dropdown-select .admin-dropdown-select__trigger {
-    min-height: 48px;
-    border-radius: 13px;
+.form-field .admin-dropdown-select__trigger {
+    min-height: var(--field-control-height);
+    border-radius: var(--field-control-radius);
     font-size: inherit;
 }
 
@@ -43,7 +43,7 @@
 }
 
 .admin-dropdown-select .admin-dropdown-select__trigger[aria-invalid='true']:focus-visible {
-    border: 2px solid var(--danger);
+    border-color: var(--danger);
     outline: none;
     box-shadow: none;
 }

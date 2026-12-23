@@ -135,8 +135,7 @@
     opacity: 1;
 }
 
-.admin-category-filters select,
-:is(.admin-body, .customer-storefront) .form-field select {
+.admin-category-filters select {
     min-height: 40px;
     padding: 8px 30px 8px 10px;
     border: 1px solid var(--border);
@@ -146,6 +145,14 @@
     font: inherit;
     font-size: 12px;
     transition: border-color 160ms ease;
+}
+
+:is(.admin-body, .customer-storefront) .form-field select {
+    min-height: var(--field-control-height);
+    padding: 11px 30px 11px 13px;
+    border-radius: var(--field-control-radius);
+    background-color: var(--admin-input-surface);
+    font-size: inherit;
 }
 
 .admin-category-filters select:focus-visible,

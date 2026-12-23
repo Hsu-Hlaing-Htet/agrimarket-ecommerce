@@ -60,6 +60,8 @@
 
                 <x-forms.gender-select :value="old('gender')" />
 
+                <x-forms.date-wheel-picker id="date_of_birth" name="date_of_birth" :value="old('date_of_birth')" :max-date="now()->toDateString()" />
+
                 <div class="form-field">
                     <label for="email">{{ __('Email address') }} <span class="required-mark">*</span></label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="254" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
@@ -106,6 +108,7 @@
                 <div data-register-step="review" hidden><h3>{{ __('Review & Submit') }}</h3><p>{{ __('Check your information and selected verification documents. Farmer selling requires KYC approval.') }}</p><dl class="register-review" data-register-review></dl></div>
                 <div class="register-flow__nav" hidden><button class="button button--quiet" type="button" data-register-back hidden>{{ __('Back') }}</button><button class="button button--primary" type="button" data-register-next hidden>{{ __('Next') }}</button></div>
 
+                <p class="field-error" role="alert" data-register-submit-error hidden></p>
                 <button class="button button--primary button--wide" type="submit" hidden>{{ __(old('role') === 'FARMER' ? 'Submit Registration' : 'Register') }}</button>
             </form>
 
