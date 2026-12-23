@@ -29,7 +29,7 @@ class UpdateProfileRequest extends FormRequest
         $locations = \App\Support\FarmerRegistration::locations();
         $region = $this->input('state_region');
         $townships = array_values($locations[is_string($region) ? $region : '']['townships'] ?? []);
-        if ($region === 'MMR013') $townships[] = 'Kamayut'; // Existing accounts use this spelling.
+        if ($region === 'MMR013') $townships = [...$townships, 'Kamayut', 'Shwe Pyi Thar']; // Existing account spellings.
 
         return [
             'first_name' => ['required', 'string', 'max:120'],

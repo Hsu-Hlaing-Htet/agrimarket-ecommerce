@@ -1234,5 +1234,6 @@
   "No unresolved delivery failure was found.": "မဖြေရှင်းရသေးသော ပို့ဆောင်မှု မအောင်မြင်ချက် မတွေ့ပါ။",
   "The failed assignment is no longer active.": "မအောင်မြင်သော ပို့ဆောင်ရေးတာဝန်သည် လက်ရှိ မသက်ဆိုင်တော့ပါ။",
   "The assigned agent must be active and online to retry.": "ပြန်ကြိုးစားရန် လက်ရှိပို့ဆောင်သူသည် active ဖြစ်ပြီး online ရှိရပါမည်။",
-  "Choose a different delivery agent for reassignment.": "ထပ်မံတာဝန်ပေးရန် အခြားပို့ဆောင်သူကို ရွေးပါ။"
+  "Choose a different delivery agent for reassignment.": "ထပ်မံတာဝန်ပေးရန် အခြားပို့ဆောင်သူကို ရွေးပါ။",
+  "Delivery is available only for a valid address in Yangon Region.": "ရန်ကုန်တိုင်းဒေသကြီးအတွင်းရှိ မှန်ကန်သော လိပ်စာများသို့သာ ပို့ဆောင်နိုင်ပါသည်။"
 }
