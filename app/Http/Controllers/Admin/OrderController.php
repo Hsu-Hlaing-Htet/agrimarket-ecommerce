@@ -96,7 +96,9 @@ class OrderController extends Controller
         return User::query()->where('role', User::ROLE_DELIVERY_AGENT)
             ->where('account_status', User::STATUS_ACTIVE)
             ->where('is_online', true)
-            ->whereDoesntHave('deliveryAssignments', fn ($query) => $query->whereIn('status', ['PENDING','ACCEPTED']))
+            ->whereDoesntHave('deliveryAssignments', fn ($query) => $query
+                ->where('status', 'ACCEPTED')
+                ->orWhere(fn ($pending) => $pending->where('status', 'PENDING')->where('expires_at', '>', now())))
             ->orderBy('first_name')->orderBy('last_name');
     }
 
