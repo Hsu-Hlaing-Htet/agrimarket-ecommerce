@@ -136,7 +136,8 @@ class CheckoutService
             throw ValidationException::withMessages(['cart' => 'Add your phone and delivery address in Profile before checkout.']);
         }
         $supported = array_map(fn ($township) => mb_strtolower($township), config('checkout.supported_townships', []));
-        if (! in_array(mb_strtolower(trim($customer->township)), $supported, true)) {
+        if (($customer->state_region && $customer->state_region !== 'MMR013')
+            || ! in_array(mb_strtolower(trim($customer->township)), $supported, true)) {
             throw ValidationException::withMessages(['cart' => 'Delivery is not available for your registered township.']);
         }
         $profile = $farmer->farmerProfile;

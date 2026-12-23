@@ -23,7 +23,7 @@ class AccountController extends Controller
 {
     public function show(): View
     {
-        $user = request()->user();
+        $user = request()->user()->fresh();
         if ($user->hasRole('FARMER')) $user->loadMissing(['farmerProfile', 'latestKycSubmission']);
 
         return view($user->hasRole('CUSTOMER') ? 'account.customer-profile' : 'account.role-profile', [
@@ -34,7 +34,7 @@ class AccountController extends Controller
 
     public function edit(): View
     {
-        $user = request()->user();
+        $user = request()->user()->fresh();
         if ($user->hasRole('FARMER')) $user->loadMissing(['farmerProfile', 'latestKycSubmission']);
 
         return view($user->hasRole('CUSTOMER') ? 'account.customer-profile' : 'account.role-profile', [

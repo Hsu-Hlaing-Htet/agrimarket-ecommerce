@@ -31,6 +31,7 @@
         @endforeach
         <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $farmer->date_of_birth?->format('d/m/Y') ?? '—' }}</dd></div>
         <div><dt>{{ __('NRC') }}</dt><dd>{{ $submission?->nrc_number ?? $farmer->nrc ?? '—' }}</dd></div>
+        <div><dt>{{ __('State / Region') }}</dt><dd>{{ \App\Support\FarmerRegistration::locations()[$farmer->state_region ?? '']['name'] ?? '—' }}</dd></div>
         <div class="admin-user-details__wide"><dt>{{ __('Registered / Pickup Address') }}</dt><dd>{{ $farmer->address ?: '—' }}</dd></div>
     </dl></section>
     <section class="admin-user-section"><h2>{{ __('Farm Information') }}</h2><dl class="admin-user-details">

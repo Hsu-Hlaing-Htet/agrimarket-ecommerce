@@ -38,6 +38,9 @@
             <div><dt>{{ __('Phone Number') }}</dt><dd>{{ $user->phone ?: '—' }}</dd></div>
             <div><dt>{{ __('Date of Birth') }}</dt><dd>{{ $user->date_of_birth?->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt>{{ __('NRC') }}</dt><dd>{{ $user->nrc ?: '—' }}</dd></div>
+            @if ($user->hasRole('CUSTOMER', 'FARMER'))
+                <div><dt>{{ __('State / Region') }}</dt><dd>{{ \App\Support\FarmerRegistration::locations()[$user->state_region ?? '']['name'] ?? '—' }}</dd></div>
+            @endif
             @if ($user->township)
                 <div><dt>{{ __('Township') }}</dt><dd>{{ $user->township }}</dd></div>
             @endif

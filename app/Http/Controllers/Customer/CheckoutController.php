@@ -56,13 +56,16 @@ class CheckoutController extends Controller
             return back()->withErrors(['cart' => 'Checkout setup is pending.']);
         }
         if (! $farmer->hasRole(User::ROLE_FARMER)) abort(404);
+        $customer = $request->user()->fresh();
+        $farmer = $farmer->fresh();
         try {
-            $quote = $checkout->preview($request->user(), $farmer);
+            $quote = $checkout->preview($customer, $farmer);
         } catch (ValidationException $exception) {
             return redirect()->route('customer.cart.index')->withErrors($exception->errors());
         }
         return view('customer.checkout.create', [
             'farmer' => $farmer,
+            'customer' => $customer,
             'quote' => $quote,
             'token' => Str::isUuid((string) $request->old('checkout_token'))
                 ? (string) $request->old('checkout_token') : (string) Str::uuid(),

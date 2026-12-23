@@ -43,10 +43,8 @@ class UpdateProfileRequest extends FormRequest
             'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9\s().-]{6,30}$/'],
             'profile_photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'address' => [$isMarketplaceUser ? 'required' : 'prohibited', 'string', 'max:2000'],
-            'state_region' => [$isMarketplaceUser ? 'nullable' : 'prohibited', Rule::in(array_keys($locations))],
-            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in($region
-                ? array_values($locations[is_string($region) ? $region : '']['townships'] ?? [])
-                : [$this->user()->township])],
+            'state_region' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in(array_keys($locations))],
+            'township' => [$isMarketplaceUser ? 'required' : 'prohibited', Rule::in(array_values($locations[is_string($region) ? $region : '']['townships'] ?? []))],
             'current_password' => ['required_with:password', 'current_password:web'],
             'password' => ['nullable', 'confirmed', Password::min(12)->letters()->numbers()],
             'password_confirmation' => ['nullable', 'string'],
