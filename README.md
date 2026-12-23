@@ -130,7 +130,7 @@ php artisan storage:link
 
 New Farmer KYC uploads use the private `local` disk under `storage/app/private/kyc/farmer-{id}/`, with separate `nrc-documents/`, `farm-documents/`, and `farm-photos/` folders. Files are named `{farmer-name-slug}_{id}_{document-type}_{uuid}.{extension}`; database records keep relative paths. The existing registration uploads an NRC PDF and optional farm photo; the farm documents folder is reserved for any already approved document workflow. Existing KYC files keep their original names and paths and remain accessible to authorized users. Never put these private files under `public/` or commit them.
 
-`storage/framework/uploads-tmp/` is kept in Git with only a `.gitignore` placeholder; temporary upload files remain excluded. Standard `php artisan serve` uses the PHP installation's configured temporary directory. PHP upload error code 6 or an “unable to create a temporary file” warning means the PHP web-serving process cannot use that directory. Use the project-local fallback below when this occurs. Laravel's existing KYC, profile, and product upload validation remains in place.
+`storage/framework/uploads-tmp/` is kept in Git with only a `.gitignore` placeholder; temporary upload files remain excluded. AgriMarket's `serve` command extends Laravel's standard development server and gives its PHP web-serving child process this writable project-local upload directory before it handles multipart requests. It leaves the PHP INI scan path, extensions, upload limits, and Laravel's KYC, profile, and product validation unchanged. PHP upload error code 6 or an “unable to create a temporary file” warning means the PHP process serving the request still cannot use its upload directory.
 
 ### Optional local product photos
 
@@ -164,7 +164,7 @@ npm run dev
 
 Open `http://127.0.0.1:8000`. Stop each server with Ctrl+C. The template uses `QUEUE_CONNECTION=sync`, so jobs normally run immediately; Reverb is not used.
 
-If PHP reports upload error 6, first ensure `storage/framework/uploads-tmp/` exists and is writable by your user. It is included after cloning, but you can recreate it if missing:
+The server creates `storage/framework/uploads-tmp/` if needed and checks that it can create a temporary file there. If startup reports a permission error, ensure the checkout is writable by your user. You can recreate the directory if missing:
 
 Windows PowerShell:
 
@@ -184,7 +184,7 @@ macOS Terminal:
 mkdir -p storage/framework/uploads-tmp
 ```
 
-For a project-local fallback without changing global `php.ini`, stop `php artisan serve` in terminal 1 and start PHP's built-in server directly with an explicit upload temporary directory. Keep Vite running in terminal 2. The Laravel router requires `public/` as the working directory.
+If upload error 6 still occurs, confirm the browser is using `http://127.0.0.1:8000` served by this `php artisan serve` process, then restart it. To diagnose a different PHP server or a local PHP installation that cannot honor the child-process setting, use this project-local fallback without changing global `php.ini`: stop `php artisan serve` in terminal 1 and start PHP's built-in server directly with an explicit upload temporary directory. Keep Vite running in terminal 2. The Laravel router requires `public/` as the working directory.
 
 In Windows PowerShell, from the project directory:
 
@@ -216,7 +216,7 @@ cd public
 php -d "upload_tmp_dir=$PWD/../storage/framework/uploads-tmp" -d upload_max_filesize=5M -d post_max_size=12M -d max_file_uploads=2 -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
 ```
 
-These `-d` options configure the PHP process that handles browser requests. Passing `-d` only to `php artisan serve` would not configure its child server. If uploads still fail, check `php --ini`, directory permissions, and whether your browser is using this server. Herd `.test` domains use a separate PHP runtime and need their own upload configuration.
+These `-d` options configure the PHP process that handles browser requests. Passing `-d` only to `php artisan serve` would not configure its child server. If uploads still fail, check `php --ini`, directory permissions, and whether your browser is using this server. Herd `.test` domains use a separate PHP runtime and need their own upload configuration. The earlier upload implementation depended on a removed combined startup command and a `PHP_INI_SCAN_DIR` override; the current `serve` integration sets only `upload_tmp_dir` on the web-serving child, so removing the combined startup workflow cannot disable uploads or change loaded extensions.
 
 If you intentionally configure `QUEUE_CONNECTION=database`, also start the default queue worker in a third terminal:
 
