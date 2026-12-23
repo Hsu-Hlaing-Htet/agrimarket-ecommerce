@@ -10,7 +10,7 @@
 
     if (! in_array($errorCode, [500, 503], true) && auth()->check()) {
         $dashboardRoute = match (auth()->user()->role) {
-            \App\Models\User::ROLE_CUSTOMER => 'portal.customer',
+            \App\Models\User::ROLE_CUSTOMER => 'home',
             \App\Models\User::ROLE_FARMER => 'portal.farmer',
             \App\Models\User::ROLE_ADMIN => 'portal.admin',
             \App\Models\User::ROLE_DELIVERY_AGENT => 'portal.delivery-agent',

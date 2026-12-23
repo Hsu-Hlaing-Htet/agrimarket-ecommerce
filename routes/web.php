@@ -66,7 +66,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/account/kyc-documents/{submission}/{kind}', [AccountController::class, 'document'])->name('account.kyc-document');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('/customer', [PortalController::class, 'show'])->middleware(['role:CUSTOMER', 'verified'])->name('portal.customer');
+    Route::get('/customer', [PortalController::class, 'customer'])->middleware(['role:CUSTOMER', 'verified'])->name('portal.customer');
     Route::get('/farmer', [PortalController::class, 'show'])->middleware('role:FARMER')->name('portal.farmer');
     Route::get('/admin', [PortalController::class, 'show'])->middleware('role:ADMIN')->name('portal.admin');
     Route::get('/delivery-agent', [PortalController::class, 'show'])->middleware('role:DELIVERY_AGENT')->name('portal.delivery-agent');

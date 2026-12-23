@@ -121,7 +121,7 @@ class EmailVerificationController extends Controller
     private function portalRoute(Request $request): string
     {
         return match ($request->user()->role) {
-            'CUSTOMER' => 'portal.customer',
+            'CUSTOMER' => 'home',
             'FARMER' => 'portal.farmer',
             'ADMIN' => 'portal.admin',
             'DELIVERY_AGENT' => 'portal.delivery-agent',
