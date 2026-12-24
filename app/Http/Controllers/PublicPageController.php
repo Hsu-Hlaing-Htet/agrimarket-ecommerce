@@ -91,7 +91,25 @@ class PublicPageController extends Controller
         abort_unless($query, 404);
         $product = $query->where('slug', $slug)->firstOrFail();
         $cartReady = Schema::hasTable('cart_items');
-        return view('public.product-details', compact('product', 'cartReady'));
+        $reviews = null;
+        $ratingDistribution = array_fill_keys(range(1, 5), 0);
+        if (Schema::hasTable('reviews')) {
+            $reviews = $product->visibleReviews()
+                ->with('customer:id,first_name,last_name')
+                ->orderByDesc('reviews.created_at')
+                ->orderByDesc('reviews.id')
+                ->paginate(6, ['reviews.*'], 'review_page')
+                ->fragment('customer-reviews');
+
+            $counts = $product->visibleReviews()
+                ->selectRaw('reviews.rating, COUNT(*) as review_count')
+                ->groupBy('reviews.rating')
+                ->pluck('review_count', 'reviews.rating');
+            foreach ($counts as $rating => $count) {
+                $ratingDistribution[(int) $rating] = (int) $count;
+            }
+        }
+        return view('public.product-details', compact('product', 'cartReady', 'reviews', 'ratingDistribution'));
     }
 
     private function catalog(): ?Builder

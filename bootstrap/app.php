@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([\App\Console\Commands\ServeWithProjectUploadTemp::class])
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->web(
+            prepend: [\App\Http\Middleware\MeasureLocalWriteRequests::class],
+            append: [\App\Http\Middleware\SetLocale::class],
+        );
         $middleware->alias([
             'active.account' => EnsureAccountIsActive::class,
             'selling.eligible' => \App\Http\Middleware\EnsureFarmerCanSell::class,
