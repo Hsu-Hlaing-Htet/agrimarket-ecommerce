@@ -32,7 +32,7 @@
         @endforeach
     </ol>
     @if ($terminal)
-        <div class="order-progress__terminal"><span class="order-progress__terminal-mark"><x-admin.icon name="clock" size="18" /></span><div><strong>{{ __(ucwords(strtolower(str_replace('_', ' ', $order->status)))) }}</strong>@if($terminalEvent)<time datetime="{{ $terminalEvent->created_at->toIso8601String() }}">{{ $terminalEvent->created_at->format('d M Y, H:i') }}</time>@endif</div></div>
+        <div class="order-progress__terminal"><span class="order-progress__terminal-mark"><x-admin.icon name="clock" size="18" /></span><div><strong>{{ __($order->status === 'DELIVERY_FAILED' ? 'Failed' : ucwords(strtolower(str_replace('_', ' ', $order->status)))) }}</strong>@if($terminalEvent)<time datetime="{{ $terminalEvent->created_at->toIso8601String() }}">{{ $terminalEvent->created_at->format('d M Y, H:i') }}</time>@endif</div></div>
     @endif
     <p class="order-progress__message"><x-admin.icon name="help" size="18" /><span>{{ __($message) }}</span></p>
     @if($order->payment?->status === 'REFUNDED' && $order->payment->refunded_at)<p class="order-progress__refund">{{ __($order->payment->method === 'MOCK_ONLINE' ? 'Simulated refund' : 'Refunded') }} {{ $order->payment->refunded_at->format('d M Y, H:i') }}</p>@endif

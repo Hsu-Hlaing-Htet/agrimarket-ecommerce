@@ -1244,6 +1244,8 @@
   "Farmer return confirmation is required before reassignment or finalizing this failure.": "အခြားပို့ဆောင်သူထံ တာဝန်ပြန်ပေးခြင်း သို့မဟုတ် ဤမအောင်မြင်မှုကို အပြီးသတ်ခြင်းမပြုမီ လယ်သမားက ပစ္စည်းပြန်ရရှိကြောင်း အတည်ပြုရပါမည်။",
   "No cash payment was collected. This failure will be finalized without a refund. Stock is not automatically restored.": "ငွေသားလက်ခံရရှိထားခြင်းမရှိပါ။ ငွေပြန်အမ်းခြင်းမရှိဘဲ ဤမအောင်မြင်မှုကို အပြီးသတ်မည်။ စတော့ကို အလိုအလျောက် ပြန်မဖြည့်ပါ။",
   "Three failed delivery attempts have been recorded. Retry and reassignment are no longer available.": "ပို့ဆောင်မှု မအောင်မြင်ခြင်း ၃ ကြိမ် မှတ်တမ်းတင်ပြီးဖြစ်သည်။ ထပ်ကြိုးစားခြင်းနှင့် အခြားပို့ဆောင်သူထံ တာဝန်ပြန်ပေးခြင်း မရနိုင်တော့ပါ။",
+  "Three failed delivery attempts have been recorded. Reassignment is no longer available.": "ပို့ဆောင်မှု မအောင်မြင်ခြင်း ၃ ကြိမ် မှတ်တမ်းတင်ပြီးဖြစ်သည်။ ပို့ဆောင်သူကို ထပ်မံတာဝန်ပေး၍ မရနိုင်တော့ပါ။",
+  "Choose the current agent to resume delivery, or confirm returned goods before choosing another agent.": "လက်ရှိပို့ဆောင်သူဖြင့် ဆက်လက်ပို့ဆောင်ရန် ရွေးပါ။ အခြားပို့ဆောင်သူကို ရွေးမည်ဆိုပါက ပစ္စည်းပြန်ရရှိကြောင်း လယ်သမား၏ အတည်ပြုချက်ကို ဦးစွာရယူပါ။",
   "This delivery has reached the maximum number of failed attempts.": "ဤပို့ဆောင်မှုသည် မအောင်မြင်နိုင်သည့် အများဆုံးကြိမ်ရေသို့ ရောက်ရှိပြီးဖြစ်သည်။",
   "Resolve the remaining delivery attempts before finalizing this failure.": "ကျန်ရှိသော ပို့ဆောင်ရန် ကြိုးပမ်းမှုများကို ဆက်လက်ဖြေရှင်းပြီးမှ ဤမအောင်မြင်မှုကို အပြီးသတ်ပါ။",
   "Returned goods confirmed": "ပြန်ပို့ထားသော ပစ္စည်းများကို အတည်ပြုပြီးပါပြီ",

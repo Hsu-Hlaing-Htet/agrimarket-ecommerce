@@ -18,7 +18,7 @@
         <div><span>{{ __('Farmer') }}</span><strong>{{ $order->farmer_name }}</strong></div>
         @if ($variant === 'completed')
             <div><span>{{ __('Delivery agent') }}</span><strong>{{ $deliveryAgent?->full_name ?? '—' }}</strong></div>
-            <div><span>{{ __('Payment / delivery') }}</span><strong>{{ __(ucwords(strtolower($order->payment?->status ?? '—'))) }} / {{ __(ucwords(strtolower(str_replace('_', ' ', $order->status)))) }}</strong></div>
+            <div><span>{{ __('Payment / delivery') }}</span><strong>{{ __(ucwords(strtolower($order->payment?->status ?? '—'))) }} / {{ __($order->status === 'DELIVERY_FAILED' ? 'Failed' : ucwords(strtolower(str_replace('_', ' ', $order->status)))) }}</strong></div>
             <div><span>{{ __('Completed') }}</span><strong>{{ $order->completed_at?->format('d M Y, H:i') ?? '—' }}</strong></div>
         @else
             <div><span>{{ __('Payment status') }}</span><x-admin.status-badge :status="$order->payment?->status ?? 'PENDING'" :label="$order->payment?->status ?? '—'" /></div>

@@ -62,8 +62,10 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): View
     {
         $order->load(['customer','farmer','items.product.images','payment','deliveryAssignments.agent','deliveryAssignments.offeredByAdmin','deliveryAttempts.failedBy','deliveryAttempts.returnConfirmedBy','deliveryAttempts.resolvedBy','statusHistories']);
+        $recoveryAgentId = $order->status === 'DELIVERY_FAILED' && $order->currentDeliveryAssignment?->status === 'ACCEPTED'
+            ? $order->currentDeliveryAssignment->agent_id : null;
         $selectedAgent = in_array($order->status, ['READY_FOR_PICKUP', 'DELIVERY_FAILED'], true) && $request->old('agent_id')
-            ? $this->eligibleAgentsQuery()->whereKey($request->old('agent_id'))->first()
+            ? $this->eligibleAgentsQuery($recoveryAgentId)->whereKey($request->old('agent_id'))->first()
             : null;
         $agentOptions = $selectedAgent ? [[
             'value' => (string) $selectedAgent->id,
@@ -78,12 +80,17 @@ class OrderController extends Controller
     public function eligibleAgents(Request $request, Order $order)
     {
         abort_unless(in_array($order->status, ['READY_FOR_PICKUP', 'DELIVERY_FAILED'], true), 409);
+        $recoveryAgentId = null;
         if ($order->status === 'DELIVERY_FAILED') {
             abort_if($order->deliveryAttempts()->count() >= DeliveryRecoveryService::MAX_FAILED_ATTEMPTS, 409);
+            $assignment = $order->currentDeliveryAssignment;
+            abort_unless($assignment?->status === 'ACCEPTED' && ! $assignment->ended_at
+                && $order->deliveryAttempts()->where('delivery_assignment_id', $assignment->id)->whereNull('resolved_at')->exists(), 409);
+            $recoveryAgentId = $assignment->agent_id;
         }
         $filters = $request->validate(['search' => ['nullable','string','max:100']]);
         $term = NameSearch::normalize($filters['search'] ?? '');
-        $agents = $this->eligibleAgentsQuery()->when($term !== '', function ($query) use ($term): void {
+        $agents = $this->eligibleAgentsQuery($recoveryAgentId)->when($term !== '', function ($query) use ($term): void {
             $query->where(fn ($matches) => NameSearch::orWhere($matches, ['users.first_name', 'users.last_name'], $term));
         })->limit(30)->get(['id','first_name','last_name','profile_photo_path']);
 
@@ -95,14 +102,18 @@ class OrderController extends Controller
         ])])->header('Cache-Control', 'private, no-store');
     }
 
-    private function eligibleAgentsQuery()
+    private function eligibleAgentsQuery(?int $recoveryAgentId = null)
     {
         return User::query()->where('role', User::ROLE_DELIVERY_AGENT)
             ->where('account_status', User::STATUS_ACTIVE)
             ->where('is_online', true)
-            ->whereDoesntHave('deliveryAssignments', fn ($query) => $query
-                ->where('status', 'ACCEPTED')
-                ->orWhere(fn ($pending) => $pending->where('status', 'PENDING')->where('expires_at', '>', now())))
+            ->where(function ($query) use ($recoveryAgentId): void {
+                $query->whereDoesntHave('deliveryAssignments', fn ($assignments) => $assignments
+                    ->where('status', 'ACCEPTED')
+                    ->orWhere(fn ($pending) => $pending->where('status', 'PENDING')->where('expires_at', '>', now())));
+                if ($recoveryAgentId !== null) $query->orWhereKey($recoveryAgentId);
+            })
+            ->when($recoveryAgentId !== null, fn ($query) => $query->orderByRaw('users.id = ? DESC', [$recoveryAgentId]))
             ->orderBy('first_name')->orderBy('last_name');
     }
 
@@ -134,15 +145,11 @@ class OrderController extends Controller
         return redirect()->route('admin.orders.show', $order)->with('success', __($message));
     }
 
-    public function recoverDelivery(Request $request, Order $order, string $action, DeliveryRecoveryService $recovery): RedirectResponse
+    public function recoverDelivery(Request $request, Order $order, DeliveryRecoveryService $recovery): RedirectResponse
     {
-        abort_unless(in_array($action, ['retry', 'reassign'], true), 404);
-        if ($action === 'reassign') {
-            $data = $request->validate(['agent_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', User::ROLE_DELIVERY_AGENT)]]);
-            $recovery->reassign($request->user(), $order, (int) $data['agent_id']);
-        } else {
-            $recovery->retry($request->user(), $order);
-        }
-        return redirect()->route('admin.orders.show', $order)->with('success', __($action === 'retry' ? 'Delivery resumed with the same agent.' : 'A new delivery offer was sent.'));
+        $data = $request->validate(['agent_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', User::ROLE_DELIVERY_AGENT)]]);
+        $resumed = $recovery->reassign($request->user(), $order, (int) $data['agent_id']);
+
+        return redirect()->route('admin.orders.show', $order)->with('success', __($resumed ? 'Delivery resumed with the same agent.' : 'A new delivery offer was sent.'));
     }
 }
