@@ -39,10 +39,11 @@ class PublicPageController extends Controller
         $cartReady = Schema::hasTable('cart_items');
         $publicTestimonials = Schema::hasTable('customer_feedback')
             ? CustomerFeedback::publiclyVisible()->with('customer:id,first_name,last_name')
+                ->select(['id', 'user_id', 'rating', 'message', 'demo_key', 'moderated_at'])
                 ->latest('moderated_at')->latest('id')->limit(18)->get()
                 ->map(fn ($feedback) => [
                     'name' => $feedback->customer->full_name, 'comment' => $feedback->message,
-                    'rating' => $feedback->rating, 'label' => 'Customer',
+                    'rating' => $feedback->rating,
                     'sample' => $feedback->demo_key !== null,
                 ])->all()
             : [];

@@ -4,13 +4,6 @@ document.querySelectorAll('[data-testimonials]').forEach(section => {
     const sizes = new WeakMap();
     if (!rows.length) return;
 
-    const prepareImage = image => {
-        const showFallback = () => { image.hidden = true; };
-        image.addEventListener('error', showFallback, { once: true });
-        if (image.complete && image.naturalWidth === 0) showFallback();
-    };
-    section.querySelectorAll('[data-testimonial-image]').forEach(prepareImage);
-
     const visualCopy = source => {
         const copy = source.cloneNode(true);
         copy.setAttribute('aria-hidden', 'true');
@@ -18,7 +11,6 @@ document.querySelectorAll('[data-testimonials]').forEach(section => {
         copy.removeAttribute('id');
         copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
         copy.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(node => node.setAttribute('tabindex', '-1'));
-        copy.querySelectorAll('[data-testimonial-image]').forEach(prepareImage);
         return copy;
     };
 
