@@ -445,7 +445,6 @@
 .testimonials__heading .eyebrow { margin: 0 0 10px; color: var(--action); }
 .testimonials__heading h2 { margin: 0; color: var(--text); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.2; }
 .testimonials__heading > p:not(.eyebrow) { margin: 12px 0 0; color: var(--text-muted); line-height: 1.6; }
-.testimonials__heading .testimonials__sample-note { padding: 10px 14px; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; }
 .testimonials__rows { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--testimonial-gap); }
 .testimonials__viewport { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 6px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 .testimonials__viewport[data-animated='true'] { overflow-x: hidden; -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); }
@@ -461,11 +460,8 @@
 .testimonial-card { display: flex; flex: 0 0 auto; flex-direction: column; width: clamp(260px, 30vw, 320px); height: 244px; margin: 0; padding: 20px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--text); box-shadow: 0 3px 10px color-mix(in srgb, var(--text) 5%, transparent); }
 .testimonial-card__identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .testimonial-card__avatar { position: relative; display: grid; flex: 0 0 42px; width: 42px; height: 42px; overflow: hidden; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface-muted); color: var(--action); font-size: 13px; font-weight: 700; }
-.testimonial-card__avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.testimonial-card__avatar img[hidden] { display: none; }
-.testimonial-card__person { display: grid; min-width: 0; gap: 3px; }
-.testimonial-card__person strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; }
-.testimonial-card__person > span { color: var(--text-muted); font-size: 12px; }
+.testimonial-card__person { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; gap: 5px; }
+.testimonial-card__person strong { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; }
 .testimonial-card blockquote { min-width: 0; margin: 16px 0 12px; }
 .testimonial-card blockquote p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow-wrap: anywhere; color: var(--text-muted); font-size: 14px; line-height: 1.65; }
 .testimonial-card__rating { display: flex; align-items: center; gap: 3px; margin-top: auto; color: var(--border); }
