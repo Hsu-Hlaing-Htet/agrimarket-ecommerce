@@ -57,8 +57,13 @@ class OrderWorkflowSeeder extends Seeder
         if ($missingProducts->isNotEmpty()) {
             throw new RuntimeException('Approved demo farmers need at least three purchasable demo products. Farmer IDs: '.$missingProducts->implode(', '));
         }
+        $availableAgentEmails = array_map(
+            fn (int $number) => DemoAccounts::email(User::ROLE_DELIVERY_AGENT, $number),
+            DeliveryAgentSeeder::AVAILABLE_AGENT_NUMBERS
+        );
         $agents = $this->demoUsers(User::ROLE_DELIVERY_AGENT, 15)
-            ->filter(fn (User $user) => $user->isActive() && $user->is_online)->values();
+            ->filter(fn (User $user) => $user->isActive() && $user->is_online
+                && ! in_array($user->email, $availableAgentEmails, true))->values();
         $admin = User::query()->where('email', DemoAccounts::email(User::ROLE_ADMIN, 1))
             ->where('role', User::ROLE_ADMIN)->first();
         $fee = DeliveryFee::query()->find(1)?->amount_mmk;

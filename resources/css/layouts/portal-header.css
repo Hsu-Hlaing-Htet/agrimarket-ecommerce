@@ -316,13 +316,16 @@
 }
 
 .portal-notification-panel__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.portal-notification-item { display: grid; width: 100%; gap: 4px; padding: 13px 16px; border: 0; border-top: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.portal-notification-item { display: grid; width: 100%; gap: 5px; padding: 13px 16px; border: 0; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.portal-notification-item + .portal-notification-item { border-top: 1px solid var(--border); }
 .portal-notification-item:hover, .portal-notification-item:focus-visible { background: var(--surface-muted); }
 .portal-notification-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.portal-notification-item.is-unread { border-left: 3px solid var(--action); padding-left: 13px; }
-.portal-notification-item strong { font-size: 13px; font-weight: 650; }
-.portal-notification-item span { color: var(--text-muted); font-size: 12px; line-height: 1.45; }
-.portal-notification-item time { color: var(--text-muted); font-size: 11px; }
+.portal-notification-item.is-unread { background: color-mix(in srgb, var(--action) 5%, var(--surface)); }
+.portal-notification-item.is-unread:hover, .portal-notification-item.is-unread:focus-visible { background: color-mix(in srgb, var(--action) 9%, var(--surface)); }
+.portal-notification-item__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; min-width: 0; }
+.portal-notification-item__top strong { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 650; line-height: 1.4; }
+.portal-notification-item__message { color: var(--text-muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.portal-notification-item time { color: var(--text-muted); font-size: 11px; font-weight: 400; line-height: 1.4; white-space: nowrap; }
 .portal-notification-panel__error { margin: 0; padding: 12px 16px; color: var(--danger); font-size: 12px; }
 
 .portal-profile-menu__role {

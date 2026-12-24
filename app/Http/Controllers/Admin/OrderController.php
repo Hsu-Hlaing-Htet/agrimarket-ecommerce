@@ -10,6 +10,7 @@ use App\Services\DeliveryAssignmentService;
 use App\Services\OrderCancellationService;
 use App\Services\DeliveryRecoveryService;
 use App\Support\TableCsvExporter;
+use App\Support\NameSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,11 +35,16 @@ class OrderController extends Controller
         $hasFilters = filled($filters['search'] ?? null) || filled($filters['status'] ?? null);
         $query = Order::query()->with(['farmer','payment','items'])->withCount('items')
             ->when($filters['search'] ?? null, function ($query, string $term): void {
-                $id = preg_replace('/^#+\s*/', '', trim($term));
-                $query->where(function ($search) use ($term, $id): void {
+                $term = NameSearch::normalize($term);
+                if ($term === '') return;
+                $id = preg_replace('/^#+\s*/', '', $term);
+                $like = '%'.addcslashes($term, '\\%_').'%';
+                $query->where(function ($search) use ($term, $id, $like): void {
                     if ($id !== '') $search->where('id', 'like', '%'.$id.'%');
-                    $search->orWhere('customer_name','like','%'.$term.'%')->orWhere('customer_phone','like','%'.$term.'%')
-                        ->orWhere('farmer_name','like','%'.$term.'%')->orWhereHas('items', fn ($items) => $items->where('product_name','like','%'.$term.'%'));
+                    NameSearch::orWhere($search, ['orders.customer_name'], $term);
+                    NameSearch::orWhere($search, ['orders.farmer_name'], $term);
+                    $search->orWhere('customer_phone', 'like', $like)
+                        ->orWhereHas('items', fn ($items) => $items->where('product_name', 'like', $like));
                 });
             })->when($filters['status'] ?? null, fn ($query,$status) => $query->where('status',$status))
             ->orderBy($columns[$sort],$direction)->when($columns[$sort] !== 'id', fn ($query) => $query->orderBy('id',$direction));
@@ -76,14 +82,9 @@ class OrderController extends Controller
             abort_if($order->deliveryAttempts()->count() >= DeliveryRecoveryService::MAX_FAILED_ATTEMPTS, 409);
         }
         $filters = $request->validate(['search' => ['nullable','string','max:100']]);
-        $term = trim($filters['search'] ?? '');
+        $term = NameSearch::normalize($filters['search'] ?? '');
         $agents = $this->eligibleAgentsQuery()->when($term !== '', function ($query) use ($term): void {
-            $like = '%'.addcslashes($term, '\\%_').'%';
-            $query->where(function ($matches) use ($like): void {
-                $matches->where('first_name', 'like', $like)
-                    ->orWhere('last_name', 'like', $like)
-                    ->orWhereRaw("CONCAT(first_name, ' ', COALESCE(last_name, '')) LIKE ?", [$like]);
-            });
+            $query->where(fn ($matches) => NameSearch::orWhere($matches, ['users.first_name', 'users.last_name'], $term));
         })->limit(30)->get(['id','first_name','last_name','profile_photo_path']);
 
         return response()->json(['options' => $agents->map(fn (User $agent) => [

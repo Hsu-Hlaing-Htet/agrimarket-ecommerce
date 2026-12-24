@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DeliveryAgentController as AdminDeliveryAgentController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -63,6 +64,11 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
     Route::get('/account', [AccountController::class, 'show'])->name('account.show');
     Route::get('/account/profile', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/account/profile', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/account/security', [AccountSecurityController::class, 'show'])->name('account.security');
+    Route::put('/account/security/email', [AccountSecurityController::class, 'updateEmail'])
+        ->middleware('throttle:6,1')->name('account.security.email');
+    Route::put('/account/security/password', [AccountSecurityController::class, 'updatePassword'])
+        ->middleware('throttle:6,1')->name('account.security.password');
     Route::get('/account/kyc-documents/{submission}/{kind}', [AccountController::class, 'document'])->name('account.kyc-document');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

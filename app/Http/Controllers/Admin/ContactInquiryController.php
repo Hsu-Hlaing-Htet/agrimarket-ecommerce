@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Support\NameSearch;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
@@ -30,14 +31,16 @@ class ContactInquiryController extends Controller
         ]);
 
         $query = ContactMessage::query();
-        $search = trim($filters['search'] ?? '');
+        $search = NameSearch::normalize($filters['search'] ?? '');
         if ($search !== '') {
             $term = '%'.addcslashes($search, '\\%_').'%';
-            $query->where(fn ($matches) => $matches->where('name', 'like', $term)
-                ->orWhere('email', 'like', $term)
-                ->orWhere('phone', 'like', $term)
-                ->orWhere('subject', 'like', $term)
-                ->orWhere('message', 'like', $term));
+            $query->where(function ($matches) use ($search, $term): void {
+                NameSearch::orWhere($matches, ['contact_messages.name'], $search);
+                $matches->orWhere('email', 'like', $term)
+                    ->orWhere('phone', 'like', $term)
+                    ->orWhere('subject', 'like', $term)
+                    ->orWhere('message', 'like', $term);
+            });
         }
         if (($filters['status'] ?? null) === 'unread') $query->whereNull('read_at');
         if (($filters['status'] ?? null) === 'read') $query->whereNotNull('read_at');

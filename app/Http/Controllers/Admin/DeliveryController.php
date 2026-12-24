@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Support\TableCsvExporter;
+use App\Support\NameSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -38,16 +39,14 @@ class DeliveryController extends Controller
             ->join('users as agents', 'agents.id', '=', 'attempts.agent_id')
             ->with(['deliveryAssignments.agent'])
             ->when($filters['search'] ?? null, function ($query, string $term): void {
-                $term = trim($term);
-                $like = '%'.addcslashes($term, '\\%_').'%';
+                $term = NameSearch::normalize($term);
+                if ($term === '') return;
                 $number = ltrim($term, '#');
-                $query->where(function ($search) use ($like, $number): void {
+                $query->where(function ($search) use ($number, $term): void {
                     if (ctype_digit($number)) $search->where('orders.id', (int) $number);
-                    $search->orWhere('agents.first_name', 'like', $like)
-                        ->orWhere('agents.last_name', 'like', $like)
-                        ->orWhereRaw("CONCAT(agents.first_name, ' ', COALESCE(agents.last_name, '')) LIKE ?", [$like])
-                        ->orWhere('orders.farmer_name', 'like', $like)
-                        ->orWhere('orders.customer_name', 'like', $like);
+                    NameSearch::orWhere($search, ['agents.first_name', 'agents.last_name'], $term);
+                    NameSearch::orWhere($search, ['orders.farmer_name'], $term);
+                    NameSearch::orWhere($search, ['orders.customer_name'], $term);
                 });
             })
             ->when($filters['status'] ?? null, fn ($query, string $status) => $query->whereRaw($statusSql.' = ?', [$status]));

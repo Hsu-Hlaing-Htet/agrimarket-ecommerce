@@ -60,6 +60,7 @@
                                     </div>
                                     <nav aria-label="{{ __('Customer account') }}">
                                         <a href="{{ route('account.edit') }}"><x-admin.icon name="users" size="18" />{{ __('Profile') }}</a>
+                                        <a href="{{ route('account.security') }}"><x-admin.icon name="shield-check" size="18" />{{ __('Security') }}</a>
                                         <a href="{{ route('customer.orders.index') }}"><x-admin.icon name="order" size="18" />{{ __('Orders') }}</a>
                                         <a href="{{ route('customer.feedback.index') }}"><x-admin.icon name="star" size="18" />{{ __('Customer Feedback') }}</a>
                                         <a href="{{ route('customer.favourites.index') }}"><x-admin.icon name="heart" size="18" />{{ __('Favorites') }}</a>

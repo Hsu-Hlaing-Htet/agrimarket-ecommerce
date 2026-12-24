@@ -21,6 +21,19 @@ const notificationText = (value) => {
     return t(value);
 };
 
+const notificationTime = (value) => {
+    const elapsed = Math.max(0, Date.now() - Date.parse(value));
+    if (!Number.isFinite(elapsed)) return '';
+    const count = (amount) => new Intl.NumberFormat(document.documentElement.lang === 'my' ? 'my-MM' : 'en-GB').format(amount);
+    const minutes = Math.floor(elapsed / 60_000);
+    if (minutes < 1) return t('Just now');
+    if (minutes < 60) return minutes === 1 ? t('1 min ago') : t(':count mins ago', { count: count(minutes) });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours === 1 ? t('1 hr ago') : t(':count hrs ago', { count: count(hours) });
+    const days = Math.floor(hours / 24);
+    return days === 1 ? t('1 day ago') : t(':count days ago', { count: count(days) });
+};
+
 export const initializeNotificationMenus = () => {
     document.querySelectorAll('[data-notification-menu]').forEach((menu) => {
         if (menu.dataset.notificationsInitialized === 'true') return;
@@ -49,6 +62,13 @@ export const initializeNotificationMenus = () => {
             button.setAttribute('aria-label', unread ? t('Notifications, :count unread', { count: unread }) : t('Open notifications'));
         };
 
+        const updateTimes = () => {
+            if (!menu.isConnected || document.hidden) return;
+            list.querySelectorAll('time[data-notification-time]').forEach((time) => {
+                time.textContent = notificationTime(time.dateTime);
+            });
+        };
+
         const render = (items) => {
             const fingerprint = JSON.stringify(items.map((item) => [item.id, item.read]));
             if (fingerprint === rendered) return;
@@ -62,16 +82,22 @@ export const initializeNotificationMenus = () => {
                 row.className = 'portal-notification-item';
                 row.dataset.notificationId = item.id;
                 if (!item.read) row.classList.add('is-unread');
+                const top = document.createElement('span');
+                top.className = 'portal-notification-item__top';
                 const heading = document.createElement('strong');
                 heading.textContent = notificationText(item.title);
                 const message = document.createElement('span');
+                message.className = 'portal-notification-item__message';
                 message.textContent = notificationText(item.message);
                 const time = document.createElement('time');
                 time.dateTime = item.created_at || '';
-                time.textContent = item.created_at ? new Intl.DateTimeFormat(document.documentElement.lang === 'my' ? 'my-MM' : 'en-GB', {
+                time.dataset.notificationTime = '';
+                time.textContent = item.created_at ? notificationTime(item.created_at) : '';
+                time.title = item.created_at ? new Intl.DateTimeFormat(document.documentElement.lang === 'my' ? 'my-MM' : 'en-GB', {
                     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Yangon',
                 }).format(new Date(item.created_at)) : '';
-                row.append(heading, message, time);
+                top.append(heading, time);
+                row.append(top, message);
                 list.append(row);
             }
             if (focusedId) list.querySelector(`[data-notification-id="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
@@ -206,6 +232,7 @@ export const initializeNotificationMenus = () => {
 
         refresh();
         window.setInterval(refresh, 5_000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+        window.setInterval(updateTimes, 30_000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateTimes(); refresh(); } });
     });
 };

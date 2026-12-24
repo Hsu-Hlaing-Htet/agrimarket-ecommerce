@@ -6,6 +6,8 @@
         'account-created' => ['variant' => 'success', 'title' => 'Account created', 'message' => 'Check your inbox and verify your email address.'],
         'email-verified' => ['variant' => 'success', 'title' => 'Email verified', 'message' => 'Your email address is verified.'],
         'email-changed' => ['variant' => 'warning', 'title' => 'Verify your new email', 'message' => 'Verify your new email address to continue.'],
+        'email-unchanged' => ['variant' => 'info', 'title' => 'Email unchanged', 'message' => 'Your email address is already up to date.'],
+        'password-changed' => ['variant' => 'success', 'title' => 'Password changed', 'message' => 'Your new password was saved.'],
         'profile-updated' => ['variant' => 'success', 'title' => 'Profile updated', 'message' => 'Your account details were saved.'],
         'verification-link-sent' => ['variant' => 'success', 'title' => 'Verification link sent', 'message' => 'Check your email for the verification link.'],
         'Category created.' => ['variant' => 'success', 'title' => 'Category created', 'message' => 'The new category was saved.'],

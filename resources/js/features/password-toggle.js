@@ -1,5 +1,5 @@
 import { t } from './i18n.js';
-const setPasswordVisible = (control, visible) => {
+export const setPasswordVisible = (control, visible) => {
     const input = control.querySelector('input');
     const button = control.querySelector('[data-password-toggle]');
     if (!input || !button) return;

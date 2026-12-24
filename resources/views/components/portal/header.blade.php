@@ -80,6 +80,7 @@
                             <a href="{{ route('delivery-agent.assignments.index') }}"><x-admin.icon name="order" size="18" />{{ __('Orders') }}</a>
                             <a href="{{ route('delivery-agent.history') }}"><x-admin.icon name="clock" size="18" />{{ __('History') }}</a>
                             <a href="{{ route('account.edit') }}"><x-admin.icon name="users" size="18" />{{ __('Profile') }}</a>
+                            <a href="{{ route('account.security') }}"><x-admin.icon name="shield-check" size="18" />{{ __('Security') }}</a>
                             <span class="site-profile-menu__divider" role="separator"></span>
                             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="site-profile-menu__logout"><x-admin.icon name="logout" size="18" />{{ __('Logout') }}</button></form>
                         </nav>
@@ -104,6 +105,7 @@
                         </div>
                         <nav aria-label="{{ __(':role account', ['role' => $displayRole]) }}">
                             <a href="{{ $farmerProfileMenu ? route('account.edit') : route('account.show') }}"><x-admin.icon name="users" size="18" />{{ __('Profile') }}</a>
+                            <a href="{{ route('account.security') }}"><x-admin.icon name="shield-check" size="18" />{{ __('Security') }}</a>
                             <span class="site-profile-menu__divider" role="separator"></span>
                             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="site-profile-menu__logout"><x-admin.icon name="logout" size="18" />{{ __('Logout') }}</button></form>
                         </nav>

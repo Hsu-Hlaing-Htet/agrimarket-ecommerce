@@ -349,6 +349,7 @@
 .order-ticket__details { display:grid; grid-template-columns:1fr 1fr; gap:15px 20px; padding:20px 0; }
 .order-ticket__details>div { display:grid; gap:5px; min-width:0; }
 .order-ticket__details>div>span:first-child { color:var(--text-muted); font-size:12px; }
+.order-ticket__details .admin-status-badge { justify-self:start; align-self:start; width:fit-content; max-width:100%; }
 .order-ticket__details strong { overflow-wrap:anywhere; font-size:14px; }
 .order-ticket__total { grid-column:1/-1; display:flex!important; align-items:center; justify-content:space-between; padding-top:14px; border-top:1px dashed var(--border); }
 .order-ticket__total>strong { font-size:20px; }
