@@ -31,14 +31,34 @@ class DashboardMetrics
         $customerCount = User::where('role', User::ROLE_CUSTOMER)->count();
         $farmerCount = User::where('role', User::ROLE_FARMER)->count();
         $productCount = Product::count();
-        $activeDeliveries = DeliveryAssignment::where('status', 'ACCEPTED')->whereNull('ended_at')->count();
+        ['activeDeliveries' => $activeDeliveries, 'agents' => $agents] = $this->live();
         $registered = fn ($role, $from, $to) => User::where('role', $role)->whereBetween('created_at', [$from, $to])->count();
 
         $salesRows = $sales($previous, $end)->selectRaw('DATE(p.paid_at) as day, SUM(o.subtotal_mmk) as amount')->groupByRaw('DATE(p.paid_at)')->pluck('amount', 'day');
         $orderRows = $orders($start, $end)->selectRaw('DATE(created_at) as day, COUNT(*) as total')->groupByRaw('DATE(created_at)')->pluck('total', 'day');
-        $registrationRows = User::whereIn('role', [User::ROLE_CUSTOMER, User::ROLE_FARMER])->where('created_at', '<=', $end)
+        $registrationRows = User::whereIn('role', [User::ROLE_CUSTOMER, User::ROLE_FARMER])->where('created_at', '<=', $now)
             ->selectRaw('role, DATE(created_at) as day, COUNT(*) as total')->groupBy('role')->groupByRaw('DATE(created_at)')->get();
-        $productRows = Product::withTrashed()->where('created_at', '<=', $end)->get(['created_at', 'deleted_at']);
+        $productRows = Product::withTrashed()->where('created_at', '<=', $now)->get(['created_at', 'deleted_at']);
+        $registrationDays = [];
+        foreach ($registrationRows as $row) {
+            $registrationDays[$row->day][$row->role] = (int) $row->total;
+        }
+        ksort($registrationDays);
+        $registrationDates = array_keys($registrationDays);
+        $registrationCursor = 0;
+        $registeredCustomers = $registeredFarmers = 0;
+        $productDays = [];
+        foreach ($productRows as $product) {
+            $createdDay = $product->created_at->toDateString();
+            $productDays[$createdDay] = ($productDays[$createdDay] ?? 0) + 1;
+            if ($product->deleted_at && $product->deleted_at <= $now) {
+                $deletedDay = $product->deleted_at->toDateString();
+                $productDays[$deletedDay] = ($productDays[$deletedDay] ?? 0) - 1;
+            }
+        }
+        ksort($productDays);
+        $productDates = array_keys($productDays);
+        $productCursor = $runningProducts = 0;
         $labels = $currentSales = $priorSales = $orderTrend = $customerTrend = $farmerTrend = $productTrend = [];
         $buckets = $months ? 12 : $days;
         for ($i = 0; $i < $buckets; $i++) {
@@ -49,18 +69,23 @@ class DashboardMetrics
             $priorSales[] = $this->bucketSum($salesRows, $priorDate, $months);
             $orderTrend[] = $this->bucketSum($orderRows, $date, $months);
             $bucketEnd = $months ? $date->endOfMonth()->min($now) : $date->endOfDay()->min($now);
-            $customerTrend[] = $registrationRows->where('role', User::ROLE_CUSTOMER)->filter(fn ($row) => $row->day <= $bucketEnd->toDateString())->sum('total');
-            $farmerTrend[] = $registrationRows->where('role', User::ROLE_FARMER)->filter(fn ($row) => $row->day <= $bucketEnd->toDateString())->sum('total');
-            $productTrend[] = $productRows->filter(fn ($product) => $product->created_at <= $bucketEnd && (! $product->deleted_at || $product->deleted_at > $bucketEnd))->count();
+            $lastDay = $bucketEnd->toDateString();
+            while (isset($registrationDates[$registrationCursor]) && $registrationDates[$registrationCursor] <= $lastDay) {
+                $counts = $registrationDays[$registrationDates[$registrationCursor++]];
+                $registeredCustomers += $counts[User::ROLE_CUSTOMER] ?? 0;
+                $registeredFarmers += $counts[User::ROLE_FARMER] ?? 0;
+            }
+            while (isset($productDates[$productCursor]) && $productDates[$productCursor] <= $lastDay) {
+                $runningProducts += $productDays[$productDates[$productCursor++]];
+            }
+            $customerTrend[] = $registeredCustomers;
+            $farmerTrend[] = $registeredFarmers;
+            $productTrend[] = $runningProducts;
         }
         $topFarmers = $sales($start, $end)->join('users as u', 'u.id', '=', 'o.farmer_id')
             ->selectRaw('u.id, u.first_name, u.last_name, u.profile_photo_path, COUNT(DISTINCT o.id) as completed_orders, SUM(o.subtotal_mmk) as sales_mmk')
             ->groupBy('u.id', 'u.first_name', 'u.last_name', 'u.profile_photo_path')->orderByDesc('sales_mmk')->limit(5)->get();
         $recentOrders = $orders($start, $end)->latest()->limit(6)->get();
-        $agents = User::query()->where('role', User::ROLE_DELIVERY_AGENT)->where('account_status', User::STATUS_ACTIVE)
-            ->where(function ($q) { $q->where('is_online', true)->orWhereHas('deliveryAssignments', fn ($a) => $a->where('status', 'ACCEPTED')->whereNull('ended_at')); })
-            ->withExists(['deliveryAssignments as is_busy' => fn ($q) => $q->where('status', 'ACCEPTED')->whereNull('ended_at')])
-            ->orderBy('first_name')->get(['id', 'first_name', 'last_name', 'profile_photo_path', 'is_online']);
         $activity = collect();
         foreach (User::whereIn('role', [User::ROLE_CUSTOMER, User::ROLE_FARMER])->whereBetween('created_at', [$start, $end])->latest()->limit(5)->get(['id', 'role', 'first_name', 'last_name', 'created_at']) as $user) {
             $activity->push(['label' => $user->role === User::ROLE_FARMER ? 'New farmer registration' : 'New customer registration', 'detail' => $user->full_name, 'at' => $user->created_at]);
@@ -78,6 +103,16 @@ class DashboardMetrics
                 'products' => $this->change($productCount, $productRows->filter(fn ($product) => $product->created_at <= $previousEnd && (! $product->deleted_at || $product->deleted_at > $previousEnd))->count()),
             ],
         ];
+    }
+
+    public function live(): array
+    {
+        $activeDeliveries = DeliveryAssignment::where('status', 'ACCEPTED')->whereNull('ended_at')->count();
+        $agents = User::query()->where('role', User::ROLE_DELIVERY_AGENT)->where('account_status', User::STATUS_ACTIVE)
+            ->where(function ($q) { $q->where('is_online', true)->orWhereHas('deliveryAssignments', fn ($a) => $a->where('status', 'ACCEPTED')->whereNull('ended_at')); })
+            ->orderBy('first_name')->get(['id', 'first_name', 'last_name', 'profile_photo_path', 'is_online']);
+
+        return compact('activeDeliveries', 'agents');
     }
 
     private function bucketSum($rows, CarbonImmutable $date, bool $months): int

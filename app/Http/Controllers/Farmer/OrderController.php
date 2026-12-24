@@ -32,7 +32,6 @@ class OrderController extends Controller
             ->where(fn ($orders) => $orders->where('payment_method', 'COD')
                 ->orWhere('status', '!=', 'PENDING')
                 ->orWhereHas('payment', fn ($payment) => $payment->where('status', 'PAID')))
-            ->with(['customer', 'payment', 'items'])
             ->withCount('items')
             ->when($filters['search'] ?? null, function ($query, $term): void {
                 $orderNumber = preg_replace('/^#+\s*/', '', trim($term));

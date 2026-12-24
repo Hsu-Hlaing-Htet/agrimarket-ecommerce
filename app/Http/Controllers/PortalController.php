@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Admin\DashboardMetrics;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class PortalController extends Controller
@@ -13,6 +14,17 @@ class PortalController extends Controller
     public function customer(): RedirectResponse
     {
         return redirect()->route('home');
+    }
+
+    public function adminLive(Request $request, DashboardMetrics $metrics): JsonResponse
+    {
+        abort_unless($request->user()?->hasRole(User::ROLE_ADMIN) && $request->user()->isActive(), 403);
+        $data = $metrics->live();
+
+        return response()->json([
+            'active_deliveries' => $data['activeDeliveries'],
+            'agents_html' => view('admin.dashboard-agents', ['agents' => $data['agents']])->render(),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Request $request): View|RedirectResponse

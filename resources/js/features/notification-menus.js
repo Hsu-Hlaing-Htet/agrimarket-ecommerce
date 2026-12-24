@@ -53,6 +53,7 @@ export const initializeNotificationMenus = () => {
         let loading = false;
         let opening = false;
         let rendered = '';
+        let refreshTimer = null;
         const isOpen = () => button.getAttribute('aria-expanded') === 'true';
 
         const showCount = (value) => {
@@ -122,6 +123,15 @@ export const initializeNotificationMenus = () => {
             }
         };
 
+        const scheduleRefresh = () => {
+            if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+            if (!menu.isConnected) return;
+            refreshTimer = window.setTimeout(async () => {
+                await refresh();
+                scheduleRefresh();
+            }, isOpen() ? 5_000 : 15_000);
+        };
+
         const hidePanel = () => {
             panel.hidden = true;
             panel.inert = false;
@@ -149,6 +159,7 @@ export const initializeNotificationMenus = () => {
             }
 
             if (restoreFocus) button.focus();
+            scheduleRefresh();
         };
 
         const open = () => {
@@ -172,6 +183,7 @@ export const initializeNotificationMenus = () => {
                 if (isOpen()) panel.dataset.state = 'open';
             });
             refresh();
+            scheduleRefresh();
         };
 
         list.addEventListener('click', async (event) => {
@@ -231,8 +243,8 @@ export const initializeNotificationMenus = () => {
         }
 
         refresh();
-        window.setInterval(refresh, 5_000);
+        scheduleRefresh();
         window.setInterval(updateTimes, 30_000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateTimes(); refresh(); } });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateTimes(); refresh(); scheduleRefresh(); } });
     });
 };

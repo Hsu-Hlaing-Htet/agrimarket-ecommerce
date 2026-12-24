@@ -65,14 +65,20 @@ window.setInterval(async () => {
     if (!current || document.hidden || agentsRefresh) return;
     agentsRefresh = true;
     try {
-        const response = await fetch(window.location.href, { headers: { Accept: 'text/html' } });
-        if (!response.ok) return;
-        const nextDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const next = nextDocument.querySelector('[data-dashboard-agents]');
-        if (next && current.isConnected) current.replaceWith(next);
+        const response = await fetch(current.dataset.dashboardAgentsUrl, {
+            headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store',
+        });
+        if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('application/json')) return;
+        const data = await response.json();
+        if (typeof data.agents_html !== 'string') return;
+        const nextDocument = new DOMParser().parseFromString(`<div>${data.agents_html}</div>`, 'text/html');
+        const next = nextDocument.body.firstElementChild;
+        if (next && current.isConnected && next.innerHTML !== current.innerHTML) {
+            current.replaceChildren(...Array.from(next.childNodes));
+        }
         const active = document.querySelector('[data-dashboard-active-deliveries] strong');
-        const nextActive = nextDocument.querySelector('[data-dashboard-active-deliveries] strong');
-        if (active && nextActive) active.textContent = nextActive.textContent;
+        const nextActive = Number(data.active_deliveries);
+        if (active && Number.isInteger(nextActive) && nextActive >= 0) active.textContent = nextActive.toLocaleString();
     } catch { /* Keep the last visible state until the next refresh. */ }
     finally { agentsRefresh = false; }
 }, 15000);

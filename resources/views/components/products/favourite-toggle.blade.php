@@ -1,8 +1,16 @@
 @props(['product'])
 @php
     $customer = auth()->user()?->hasRole(\App\Models\User::ROLE_CUSTOMER) ?? false;
+    $hasFavourites = false;
+    if ($customer) {
+        $hasFavourites = request()->attributes->get('favourites_table_exists');
+        if ($hasFavourites === null) {
+            $hasFavourites = \Illuminate\Support\Facades\Schema::hasTable('favourites');
+            request()->attributes->set('favourites_table_exists', $hasFavourites);
+        }
+    }
 @endphp
-@if($customer && \Illuminate\Support\Facades\Schema::hasTable('favourites'))
+@if($customer && $hasFavourites)
     @php
         $savedIds = request()->attributes->get('customer_favourite_ids');
         if ($savedIds === null) {

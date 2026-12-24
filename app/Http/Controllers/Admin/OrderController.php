@@ -33,7 +33,7 @@ class OrderController extends Controller
         $direction = $filters['direction'] ?? 'desc';
         $perPage = (int) ($filters['per_page'] ?? 15);
         $hasFilters = filled($filters['search'] ?? null) || filled($filters['status'] ?? null);
-        $query = Order::query()->with(['farmer','payment','items'])->withCount('items')
+        $query = Order::query()->withCount('items')
             ->when($filters['search'] ?? null, function ($query, string $term): void {
                 $term = NameSearch::normalize($term);
                 if ($term === '') return;
