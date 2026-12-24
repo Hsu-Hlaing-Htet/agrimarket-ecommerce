@@ -88,7 +88,7 @@ class AssignmentController extends Controller
                 if ($tab === 'history' || ($tab === 'assignments' && $status === 'PENDING')) $q->where('delivery_assignments.status', $status);
                 else $q->where('orders.status', $status);
             })
-            ->select('delivery_assignments.*')->with(['order.items.product.images','order.farmer','order.customer','order.payment']);
+            ->select('delivery_assignments.*')->with('order');
         if ($sort === 'date') $query->orderByRaw($dateSort.' '.$direction);
         elseif ($sort === 'status' && $tab === 'history') $query->orderBy('delivery_assignments.status', $direction);
         elseif ($sort === 'status') $query->orderByRaw("CASE WHEN delivery_assignments.status = 'PENDING' THEN delivery_assignments.status ELSE orders.status END ".$direction);

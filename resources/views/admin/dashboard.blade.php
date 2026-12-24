@@ -39,12 +39,8 @@
     </div>
     <div class="admin-dashboard-overview-row">
         <x-admin.dashboard-chart title="{{ __('Active Delivery Agents') }}" subtitle="{{ __('Currently online or busy') }}">
-            <div data-dashboard-agents>
-                @forelse($agents as $agent)
-                    <div class="admin-dashboard-agent"><span class="admin-dashboard-agent__avatar"><x-portal.avatar :user="$agent" /><span class="admin-dashboard-agent__dot" aria-label="{{ __('Online or busy') }}"></span></span><span class="admin-dashboard-agent__name">{{ $agent->full_name }}</span></div>
-                @empty
-                    <p class="admin-dashboard-empty">{{ __('No agents online right now.') }}</p>
-                @endforelse
+            <div data-dashboard-agents data-dashboard-agents-url="{{ route('portal.admin.live') }}">
+                @include('admin.dashboard-agents')
             </div>
         </x-admin.dashboard-chart>
         <x-admin.dashboard-chart title="{{ __('Recent Activity') }}">
