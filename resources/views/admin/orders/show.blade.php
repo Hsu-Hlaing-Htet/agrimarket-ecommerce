@@ -79,12 +79,11 @@
             @endif
             @if($canResolveFailure)
                 <section class="admin-order-assignment"><h2>{{ __('Delivery Recovery') }}</h2>
-                    @if($returnRequired && !$failedAttempt->return_confirmed_at)<p>{{ __('Farmer return confirmation is required before reassignment or finalizing this failure.') }}</p>@endif
-                    @if($failureAtLimit)<p>{{ __('Three failed delivery attempts have been recorded. Retry and reassignment are no longer available.') }}</p>@endif
-                    @if(!$failureAtLimit && !$failedAttempt->return_confirmed_at)<form method="POST" action="{{ route('admin.orders.delivery-recovery', ['order' => $order, 'action' => 'retry']) }}">@csrf @method('PATCH')<x-button type="submit" variant="quiet">{{ __('Retry Same Agent') }}</x-button></form>@endif
-                    @if(!$failureAtLimit && (!$returnRequired || $failedAttempt->return_confirmed_at))
-                        <form method="POST" action="{{ route('admin.orders.delivery-recovery', ['order' => $order, 'action' => 'reassign']) }}" class="form-stack">@csrf @method('PATCH')
-                            <div class="admin-order-assignment__controls"><x-admin.dropdown-select id="reassign-agent" name="agent_id" label="{{ __('New delivery agent') }}" :value="$selectedAgent?->id ?? ''" :options="$agentOptions" placeholder="{{ __('Search delivery agents') }}" :async-url="route('admin.orders.eligible-agents', $order)" :searchable="true" :option-avatar="true" :required="true" :invalid="$errors->has('agent_id')" /><x-button type="submit">{{ __('Reassign') }}</x-button></div>
+                    @if($returnRequired && !$failedAttempt->return_confirmed_at && !$failureAtLimit)<p>{{ __('Choose the current agent to resume delivery, or confirm returned goods before choosing another agent.') }}</p>@endif
+                    @if($failureAtLimit)<p>{{ __('Three failed delivery attempts have been recorded. Reassignment is no longer available.') }}</p>@endif
+                    @if(!$failureAtLimit)
+                        <form method="POST" action="{{ route('admin.orders.delivery-recovery', $order) }}" class="form-stack">@csrf @method('PATCH')
+                            <div class="admin-order-assignment__controls"><x-admin.dropdown-select id="reassign-agent" name="agent_id" label="{{ __('Delivery agent') }}" :value="$selectedAgent?->id ?? ''" :options="$agentOptions" placeholder="{{ __('Search delivery agents') }}" :async-url="route('admin.orders.eligible-agents', $order)" :searchable="true" :option-avatar="true" :required="true" :invalid="$errors->has('agent_id')" /><x-button type="submit">{{ __('Reassign') }}</x-button></div>
                             @error('agent_id')<p class="field-error">{{ $message }}</p>@enderror
                         </form>
                     @endif

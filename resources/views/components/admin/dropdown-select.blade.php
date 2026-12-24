@@ -22,7 +22,7 @@
 
 @php($selectedValue = (string) $value)
 @php($selectedLabel = __($placeholder))
-@php($optionLabel = fn ($option) => (string) ($option['value'] ?? '') === '' || preg_match('/^[A-Z_]+$/', (string) ($option['value'] ?? '')) || in_array((string) ($option['value'] ?? ''), ['visible', 'hidden', 'pending', 'approved', 'rejected', 'expired', 'active', 'inactive'], true) ? __($option['label']) : $option['label'])
+@php($optionLabel = fn ($option) => (string) ($option['value'] ?? '') === 'DELIVERY_FAILED' ? __('Failed') : ((string) ($option['value'] ?? '') === '' || preg_match('/^[A-Z_]+$/', (string) ($option['value'] ?? '')) || in_array((string) ($option['value'] ?? ''), ['visible', 'hidden', 'pending', 'approved', 'rejected', 'expired', 'active', 'inactive'], true) ? __($option['label']) : $option['label']))
 @php($triggerDescription = trim(($describedBy ?? '').($required ? ' '.$id.'-dropdown-error' : '')))
 @php($selectedAvatar = null)
 @php($selectedInitials = '')

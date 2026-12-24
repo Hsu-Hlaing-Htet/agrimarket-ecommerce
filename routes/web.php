@@ -143,7 +143,7 @@ Route::middleware(['auth', 'active.account'])->group(function (): void {
         Route::get('deliveries/{order}', [\App\Http\Controllers\Admin\DeliveryController::class, 'show'])->name('deliveries.show');
         Route::get('orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}/cancel', [\App\Http\Controllers\Admin\OrderController::class, 'cancel'])->middleware('throttle:6,1')->name('orders.cancel');
-        Route::patch('orders/{order}/delivery-recovery/{action}', [\App\Http\Controllers\Admin\OrderController::class, 'recoverDelivery'])->whereIn('action', ['retry', 'reassign'])->middleware('throttle:6,1')->name('orders.delivery-recovery');
+        Route::patch('orders/{order}/delivery-recovery/reassign', [\App\Http\Controllers\Admin\OrderController::class, 'recoverDelivery'])->middleware('throttle:6,1')->name('orders.delivery-recovery');
         Route::get('orders/{order}/eligible-delivery-agents', [\App\Http\Controllers\Admin\OrderController::class, 'eligibleAgents'])->name('orders.eligible-agents');
         Route::post('orders/{order}/delivery-assignment', [\App\Http\Controllers\Admin\OrderController::class, 'assign'])->middleware('throttle:30,1')->name('orders.assign');
         Route::get('farmers', [\App\Http\Controllers\Admin\FarmerController::class, 'index'])->name('farmers.index');

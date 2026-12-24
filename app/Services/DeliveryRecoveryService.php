@@ -58,40 +58,26 @@ class DeliveryRecoveryService
         }, 3);
     }
 
-    public function retry(User $admin, Order $order): void
+    public function reassign(User $admin, Order $order, int $agentId): bool
     {
-        DB::transaction(function () use ($admin, $order): void {
+        return DB::transaction(function () use ($admin, $order, $agentId): bool {
             $locked = $this->lockedAdminOrder($admin, $order);
             $attempt = $this->unresolvedAttempt($locked);
             $this->assertCanRecover($locked);
-            if ($attempt->return_confirmed_at) {
-                throw ValidationException::withMessages(['order' => __('Returned goods must be reassigned or cancelled.')]);
-            }
             $assignment = $this->activeAssignment($locked, $attempt);
             $this->assertPaymentState($locked);
-            $agent = User::query()->whereKey($assignment->agent_id)->lockForUpdate()->firstOrFail();
-            if (! $agent->hasRole(User::ROLE_DELIVERY_AGENT) || ! $agent->isActive() || ! $agent->is_online) {
-                throw ValidationException::withMessages(['order' => __('The assigned agent must be active and online to retry.')]);
-            }
-            $next = $this->hadCustody($attempt) ? 'IN_TRANSIT' : 'ASSIGNED';
-            $this->resolve($attempt, $admin, 'RETRY');
-            app(OrderStatusService::class)->transition($locked, $next, $admin);
-        }, 3);
-    }
+            if ($assignment->agent_id === $agentId && ! $attempt->return_confirmed_at) {
+                $agent = User::query()->whereKey($agentId)->lockForUpdate()->firstOrFail();
+                if (! $agent->hasRole(User::ROLE_DELIVERY_AGENT) || ! $agent->isActive() || ! $agent->is_online) {
+                    throw ValidationException::withMessages(['agent_id' => __('Choose an active delivery agent who is online.')]);
+                }
+                $this->resolve($attempt, $admin, 'RETRY');
+                app(OrderStatusService::class)->transition($locked, $this->hadCustody($attempt) ? 'IN_TRANSIT' : 'ASSIGNED', $admin);
 
-    public function reassign(User $admin, Order $order, int $newAgentId): void
-    {
-        DB::transaction(function () use ($admin, $order, $newAgentId): void {
-            $locked = $this->lockedAdminOrder($admin, $order);
-            $attempt = $this->unresolvedAttempt($locked);
-            $this->assertCanRecover($locked);
-            $assignment = $this->activeAssignment($locked, $attempt);
-            $this->assertPaymentState($locked);
+                return true;
+            }
             if ($this->hadCustody($attempt) && ! $attempt->return_confirmed_at) {
                 throw ValidationException::withMessages(['order' => __('The farmer must confirm the returned goods before reassignment.')]);
-            }
-            if ($assignment->agent_id === $newAgentId) {
-                throw ValidationException::withMessages(['agent_id' => __('Choose a different delivery agent for reassignment.')]);
             }
             $assignment->status = 'FAILED';
             $assignment->reason = $attempt->reason;
@@ -99,7 +85,9 @@ class DeliveryRecoveryService
             $assignment->save();
             $this->resolve($attempt, $admin, 'REASSIGN');
             app(OrderStatusService::class)->transition($locked, 'READY_FOR_PICKUP', $admin);
-            app(DeliveryAssignmentService::class)->offer($admin, $locked, $newAgentId);
+            app(DeliveryAssignmentService::class)->offer($admin, $locked, $agentId);
+
+            return false;
         }, 3);
     }
 
@@ -168,7 +156,7 @@ class DeliveryRecoveryService
     private function assertCanRecover(Order $order): void
     {
         if ($this->failedAttemptCount($order) >= self::MAX_FAILED_ATTEMPTS) {
-            throw ValidationException::withMessages(['order' => __('Three failed delivery attempts have been recorded. Retry and reassignment are no longer available.')]);
+            throw ValidationException::withMessages(['order' => __('Three failed delivery attempts have been recorded. Reassignment is no longer available.')]);
         }
     }
 
