@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserStatusRequest;
 use App\Models\User;
+use App\Support\NameSearch;
 use App\Support\TableCsvExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,17 +26,16 @@ class UserController extends Controller
             'export' => ['nullable', Rule::in(['csv'])],
         ]);
 
-        $search = trim((string) ($filters['search'] ?? ''));
+        $search = NameSearch::normalize((string) ($filters['search'] ?? ''));
         $query = User::query()
             ->withExists(['deliveryAssignments as has_active_delivery' => fn ($query) => $query->where('status', 'ACCEPTED')])
             ->where('role', $role)
             ->when($search !== '', function ($query) use ($search): void {
                 $term = '%'.addcslashes($search, '\\%_').'%';
 
-                $query->where(function ($userQuery) use ($term): void {
-                    $userQuery->where('first_name', 'like', $term)
-                        ->orWhere('last_name', 'like', $term)
-                        ->orWhere('email', 'like', $term)
+                $query->where(function ($userQuery) use ($term, $search): void {
+                    NameSearch::orWhere($userQuery, ['first_name', 'last_name'], $search);
+                    $userQuery->orWhere('email', 'like', $term)
                         ->orWhere('phone', 'like', $term);
                 });
             })

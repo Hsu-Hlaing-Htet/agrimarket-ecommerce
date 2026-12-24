@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomerFeedback;
 use App\Services\CustomerFeedbackService;
 use App\Support\TableCsvExporter;
+use App\Support\NameSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -26,9 +27,12 @@ class FeedbackController extends Controller
         $sort = $filters['sort'] ?? 'date'; $direction = $filters['direction'] ?? 'desc';
         $query = CustomerFeedback::query()->select('customer_feedback.*')->join('users', 'users.id', '=', 'customer_feedback.user_id')
             ->with('customer:id,first_name,last_name,role');
-        if ($search = trim($filters['search'] ?? '')) {
+        if ($search = NameSearch::normalize($filters['search'] ?? '')) {
             $term = '%'.addcslashes($search, '\\%_').'%';
-            $query->where(fn ($q) => $q->where('users.first_name', 'like', $term)->orWhere('users.last_name', 'like', $term)->orWhere('customer_feedback.message', 'like', $term));
+            $query->where(function ($q) use ($search, $term): void {
+                NameSearch::orWhere($q, ['users.first_name', 'users.last_name'], $search);
+                $q->orWhere('customer_feedback.message', 'like', $term);
+            });
         }
         if (($filters['status'] ?? null) === 'visible') {
             $query->whereIn('customer_feedback.id', CustomerFeedback::publiclyVisible()->select('customer_feedback.id'));

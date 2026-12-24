@@ -8,6 +8,7 @@ use App\Models\KycSubmission;
 use App\Services\FarmerReviewService;
 use App\Support\TableCsvExporter;
 use App\Support\KycDocumentPaths;
+use App\Support\NameSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -43,11 +44,13 @@ class FarmerController extends Controller
         $query = User::query()->where('role', User::ROLE_FARMER)
             ->with(['farmerProfile', 'latestKycSubmission'])
             ->whereHas('latestKycSubmission', fn ($q) => $q->whereIn('status', $tab === 'verified' ? ['APPROVED'] : ['PENDING', 'REJECTED']));
-        if ($search = trim($filters['search'] ?? '')) {
+        if ($search = NameSearch::normalize($filters['search'] ?? '')) {
             $term = '%'.addcslashes($search, '\\%_').'%';
-            $query->where(fn ($q) => $q->where('first_name', 'like', $term)->orWhere('last_name', 'like', $term)
-                ->orWhere('email', 'like', $term)->orWhere('phone', 'like', $term)
-                ->orWhereHas('farmerProfile', fn ($farm) => $farm->where('farm_name', 'like', $term)));
+            $query->where(function ($q) use ($search, $term): void {
+                NameSearch::orWhere($q, ['users.first_name', 'users.last_name'], $search);
+                $q->orWhere('users.email', 'like', $term)->orWhere('users.phone', 'like', $term)
+                    ->orWhereHas('farmerProfile', fn ($farm) => $farm->where('farm_name', 'like', $term));
+            });
         }
         if ($status = $filters['status'] ?? null) {
             $tab === 'verified' ? $query->where('account_status', $status)

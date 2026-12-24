@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Support\TableCsvExporter;
+use App\Support\NameSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -41,7 +42,7 @@ class PaymentController extends Controller
             'export' => ['nullable', Rule::in(['csv'])],
         ]);
 
-        $term = trim($filters['search'] ?? '');
+        $term = NameSearch::normalize($filters['search'] ?? '');
         $sort = $filters['sort'] ?? 'date';
         $direction = $filters['direction'] ?? 'desc';
         $query = Payment::query()->select('payments.*')
@@ -51,10 +52,10 @@ class PaymentController extends Controller
         if ($term !== '') {
             $like = '%'.addcslashes($term, '\\%_').'%';
             $orderNumber = ltrim(ltrim($term, '#'));
-            $query->where(function (Builder $matches) use ($like, $orderNumber): void {
-                $matches->where('orders.customer_name', 'like', $like)
-                    ->orWhere('orders.farmer_name', 'like', $like)
-                    ->orWhere('payments.reference', 'like', $like);
+            $query->where(function (Builder $matches) use ($like, $orderNumber, $term): void {
+                NameSearch::orWhere($matches, ['orders.customer_name'], $term);
+                NameSearch::orWhere($matches, ['orders.farmer_name'], $term);
+                $matches->orWhere('payments.reference', 'like', $like);
                 if (ctype_digit($orderNumber)) {
                     $matches->orWhere('payments.order_id', $orderNumber);
                 }

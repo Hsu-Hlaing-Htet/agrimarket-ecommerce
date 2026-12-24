@@ -45,7 +45,7 @@ class DeliveryAgentController extends Controller
                 $agent->selling_enabled = null;
                 $agent->is_online = false;
                 $agent->email_verified_at = null;
-                $agent->password = Hash::make(Str::random(64));
+                $agent->password = Hash::make(app()->environment('local') ? 'p@ssword' : Str::random(64));
                 $agent->save();
 
                 return $agent;

@@ -132,6 +132,11 @@ final class DemoAccounts
                 $changes = [];
                 if ($existing->email !== $email) $changes['email'] = $email;
                 if ($existing->address === $address.' (synthetic demo)') $changes['address'] = $address;
+                if ($existing->state_region === null
+                    && in_array($existing->township, ['Kamayut', 'Hlaing', 'Insein', 'Mingaladon', 'Thanlyin', 'Hmawbi', 'Hlegu'], true)
+                    && in_array($existing->address, [$address, $address.' (synthetic demo)'], true)) {
+                    $changes['state_region'] = 'MMR013';
+                }
                 if ($changes) {
                     DB::table('users')->where('id', $existing->id)->update($changes);
                     $existing->forceFill($changes);

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\TableCsvExporter;
+use App\Support\NameSearch;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -42,15 +43,15 @@ class ProductController extends Controller
             ->withVisibleRating()
             ->where('farmers.role', User::ROLE_FARMER)
             ->when($filters['search'] ?? null, function ($products, string $term): void {
-                $like = '%'.addcslashes(trim($term), '\\%_').'%';
-                $products->where(function ($query) use ($like): void {
+                $term = NameSearch::normalize($term);
+                if ($term === '') return;
+                $like = '%'.addcslashes($term, '\\%_').'%';
+                $products->where(function ($query) use ($like, $term): void {
                     $query->where('products.name', 'like', $like)
                         ->orWhere('products.description', 'like', $like)
                         ->orWhere('categories.name', 'like', $like)
-                        ->orWhereRaw("CONCAT(farmers.first_name, ' ', COALESCE(farmers.last_name, '')) LIKE ?", [$like])
-                        ->orWhere('farmers.first_name', 'like', $like)
-                        ->orWhere('farmers.last_name', 'like', $like)
                         ->orWhere('farmers.email', 'like', $like);
+                    NameSearch::orWhere($query, ['farmers.first_name', 'farmers.last_name'], $term);
                 });
             })
             ->when($filters['category'] ?? null, fn ($products, $category) => $products->where('products.category_id', $category))

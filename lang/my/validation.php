@@ -23,6 +23,7 @@ return [
     'min' => ['string' => ':attribute သည် အနည်းဆုံး :min စာလုံး ရှိရပါမည်။', 'numeric' => ':attribute သည် အနည်းဆုံး :min ဖြစ်ရပါမည်။', 'file' => ':attribute သည် အနည်းဆုံး :min KB ဖြစ်ရပါမည်။', 'array' => ':attribute တွင် အနည်းဆုံး :min ခု ပါရပါမည်။'],
     'not_in' => 'ရွေးထားသော :attribute မမှန်ကန်ပါ။',
     'numeric' => ':attribute သည် ကိန်းဂဏန်းဖြစ်ရပါမည်။',
+    'password' => ['letters' => ':attribute တွင် အက္ခရာ အနည်းဆုံးတစ်လုံး ပါရပါမည်။', 'numbers' => ':attribute တွင် ဂဏန်း အနည်းဆုံးတစ်လုံး ပါရပါမည်။'],
     'prohibited' => ':attribute ကို ဖြည့်ခွင့်မပြုပါ။',
     'regex' => ':attribute ၏ ပုံစံ မမှန်ကန်ပါ။',
     'required' => ':attribute ဖြည့်ရန် လိုအပ်ပါသည်။',
@@ -34,5 +35,5 @@ return [
     'uploaded' => ':attribute ကို အပ်လုဒ်လုပ်၍ မရပါ။ ထပ်မံရွေးချယ်ပါ။',
     'url' => ':attribute သည် မှန်ကန်သော URL ဖြစ်ရပါမည်။',
     'uuid' => ':attribute သည် မှန်ကန်သော UUID ဖြစ်ရပါမည်။',
-    'attributes' => ['email' => 'အီးမေးလ်', 'password' => 'စကားဝှက်', 'first_name' => 'အမည်ပထမပိုင်း', 'phone' => 'ဖုန်းနံပါတ်', 'address' => 'လိပ်စာ', 'township' => 'မြို့နယ်'],
+    'attributes' => ['email' => 'အီးမေးလ်', 'password' => 'စကားဝှက်', 'password_confirmation' => 'စကားဝှက်အတည်ပြုချက်', 'current_password' => 'လက်ရှိစကားဝှက်', 'first_name' => 'အမည်ပထမပိုင်း', 'phone' => 'ဖုန်းနံပါတ်', 'address' => 'လိပ်စာ', 'township' => 'မြို့နယ်'],
 ];

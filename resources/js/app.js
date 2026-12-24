@@ -26,6 +26,7 @@ import './theme.js';
 import './features/error-page.js';
 import './features/customer-profile-menu.js';
 import './features/customer-profile.js';
+import './features/account-security.js';
 import './features/customer-feedback.js';
 import './features/customer-cart.js';
 import './features/customer-checkout.js';

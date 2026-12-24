@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\{Order, User};
 use App\Services\Farmer\SalesReport;
+use App\Support\NameSearch;
 use Illuminate\Support\Facades\DB;
 
 class Reports
@@ -21,38 +22,38 @@ class Reports
                     ->selectRaw("u.id, {$name} as farmer, COUNT(DISTINCT o.id) as completed, SUM(o.subtotal_mmk) as amount")
                     ->groupBy('u.id','u.first_name','u.last_name'),
                     'columns'=>['farmer'=>['Farmer','text'],'completed'=>['Completed Orders','number'],'amount'=>['Total Sales (MMK)','money']],
-                    'search'=>['o.farmer_name'],'name_search'=>$name,'key'=>'u.id','default'=>'amount','link'=>'farmer'],
+                    'search'=>[],'name_columns'=>[['u.first_name','u.last_name'],['o.farmer_name']],'key'=>'u.id','default'=>'amount','link'=>'farmer'],
                 'products'=>['title'=>'Product Sales Report','query'=>$sales()->join('order_items as i','i.order_id','=','o.id')
                     ->join('products as pr','pr.id','=','i.product_id')->join('categories as c','c.id','=','pr.category_id')
                     ->selectRaw('pr.id, MAX(pr.deleted_at) as deleted_at, MAX(i.product_name) as product, MAX(o.farmer_name) as farmer, c.name as category, SUM(i.quantity_kg) as quantity, COUNT(DISTINCT o.id) as completed, SUM(i.subtotal_mmk) as amount')
                     ->groupBy('pr.id','c.name'),
                     'columns'=>['product'=>['Product','text'],'farmer'=>['Farmer','text'],'category'=>['Category','text'],'quantity'=>['Quantity Sold (kg)','quantity'],'completed'=>['Completed Orders','number'],'amount'=>['Total Sales (MMK)','money']],
-                    'search'=>['i.product_name','o.farmer_name'],'key'=>'pr.id','default'=>'amount','link'=>'product'],
+                    'search'=>['i.product_name'],'name_columns'=>[['o.farmer_name']],'key'=>'pr.id','default'=>'amount','link'=>'product'],
             ],
             'orders'=>['orders'=>['title'=>'Order Records','query'=>DB::table('orders as o')->whereBetween('o.created_at',[$start,$end])
                 ->select('o.id','o.id as number','o.customer_name as customer','o.farmer_name as farmer','o.total_mmk as amount','o.status','o.created_at as date'),
                 'columns'=>['number'=>['Order Number','order'],'customer'=>['Customer','text'],'farmer'=>['Farmer','text'],'amount'=>['Total Amount (MMK)','money'],'status'=>['Status','status'],'date'=>['Order Date','date']],
-                'search'=>['o.customer_name','o.farmer_name'],'number'=>'o.id','status'=>'o.status','options'=>Order::STATUSES,'key'=>'o.id','default'=>'date','link'=>'order']],
+                'search'=>[],'name_columns'=>[['o.customer_name'],['o.farmer_name']],'number'=>'o.id','status'=>'o.status','options'=>Order::STATUSES,'key'=>'o.id','default'=>'date','link'=>'order']],
             'payments'=>['payments'=>['title'=>'Payment Records','query'=>DB::table('payments as p')->join('orders as o','o.id','=','p.order_id')
                 ->whereBetween(DB::raw("CASE WHEN p.status = 'REFUNDED' THEN p.refunded_at WHEN p.status = 'PAID' THEN p.paid_at ELSE p.created_at END"),[$start,$end])
                 ->select('p.id','o.id as number','o.customer_name as customer','o.farmer_name as farmer','p.method','p.amount_mmk as amount','p.status','p.paid_at as date','p.refunded_at'),
                 'columns'=>['number'=>['Order Number','order'],'customer'=>['Customer','text'],'farmer'=>['Farmer','text'],'method'=>['Payment Method','method'],'amount'=>['Amount (MMK)','money'],'status'=>['Status','status'],'date'=>['Payment Date','date'],'refunded_at'=>['Refunded At','date']],
-                'search'=>['o.customer_name','o.farmer_name','p.reference'],'number'=>'o.id','status'=>'p.status','options'=>['PENDING','PAID','FAILED','CANCELLED','REFUNDED'],'key'=>'p.id','default'=>'date','link'=>'payment']],
+                'search'=>['p.reference'],'name_columns'=>[['o.customer_name'],['o.farmer_name']],'number'=>'o.id','status'=>'p.status','options'=>['PENDING','PAID','FAILED','CANCELLED','REFUNDED'],'key'=>'p.id','default'=>'date','link'=>'payment']],
             'deliveries'=>['agents'=>['title'=>'Delivery Agent Performance','query'=>DB::table('delivery_assignments as a')->join('users as u','u.id','=','a.agent_id')
                 ->whereBetween('a.offered_at',[$start,$end])->selectRaw("u.id, u.first_name, u.profile_photo_path, {$name} as agent, COUNT(*) as assignments, COUNT(DISTINCT CASE WHEN a.status = 'COMPLETED' THEN a.order_id END) as completed, SUM(a.status = 'REJECTED') as rejected, SUM(a.status = 'EXPIRED') as expired")
                 ->groupBy('u.id','u.first_name','u.last_name','u.profile_photo_path'),
                 'columns'=>['agent'=>['Delivery Agent','avatar'],'assignments'=>['Total Assignments','number'],'completed'=>['Completed Deliveries','number'],'rejected'=>['Rejected Assignments','number'],'expired'=>['Expired Assignments','number']],
-                'search'=>['u.first_name','u.last_name'],'name_search'=>$name,'key'=>'u.id','default'=>'completed','link'=>'agent']],
+                'search'=>[],'name_columns'=>[['u.first_name','u.last_name']],'key'=>'u.id','default'=>'completed','link'=>'agent']],
             'users'=>['users'=>['title'=>'User Registrations','query'=>DB::table('users as u')->whereIn('u.role',[User::ROLE_CUSTOMER,User::ROLE_FARMER,User::ROLE_DELIVERY_AGENT])
                 ->whereBetween('u.created_at',[$start,$end])->selectRaw("u.id, {$name} as name, u.role, u.account_status as status, u.created_at as date"),
                 'columns'=>['name'=>['Full Name','text'],'role'=>['Role','role'],'status'=>['Account Status','status'],'date'=>['Registration Date','date']],
-                'search'=>['u.first_name','u.last_name'],'name_search'=>$name,'status'=>'u.account_status','options'=>['ACTIVE','SUSPENDED','BANNED'],'key'=>'u.id','default'=>'date','link'=>'user']],
+                'search'=>[],'name_columns'=>[['u.first_name','u.last_name']],'status'=>'u.account_status','options'=>['ACTIVE','SUSPENDED','BANNED'],'key'=>'u.id','default'=>'date','link'=>'user']],
         };
         foreach($tables as $key=>&$table){
-            $term=trim($filters[$key.'_search']??'');
+            $term=NameSearch::normalize($filters[$key.'_search']??'');
             if($term!=='')$table['query']->where(function($q)use($table,$term){
                 foreach($table['search'] as $column)$q->orWhere($column,'like','%'.addcslashes($term,'\\%_').'%');
-                if(isset($table['name_search']))$q->orWhereRaw($table['name_search'].' LIKE ?', ['%'.addcslashes($term,'\\%_').'%']);
+                foreach($table['name_columns']??[] as $columns)NameSearch::orWhere($q,$columns,$term);
                 $number=ltrim($term,'#');if(isset($table['number'])&&ctype_digit($number))$q->orWhere($table['number'],$number);
             });
             if(isset($table['status'])&&filled($filters[$key.'_status']??null))$table['query']->where($table['status'],$filters[$key.'_status']);
