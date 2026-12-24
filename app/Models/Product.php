@@ -12,6 +12,11 @@ class Product extends Model {
     public function images() { return $this->hasMany(ProductImage::class)->orderBy('position'); }
     public function favourites() { return $this->hasMany(Favourite::class); }
     public function reviews(): HasManyThrough { return $this->hasManyThrough(Review::class, OrderItem::class, 'product_id', 'order_item_id'); }
+    public function visibleReviews(): HasManyThrough {
+        $reviews = $this->reviews();
+        (self::visibleReviewConstraint())($reviews);
+        return $reviews;
+    }
     private static function visibleReviewConstraint(): Closure {
         return static fn ($reviews) => $reviews->where('is_hidden', false)
             ->whereHas('orderItem.order', fn ($order) => $order->where('status', 'DELIVERED')

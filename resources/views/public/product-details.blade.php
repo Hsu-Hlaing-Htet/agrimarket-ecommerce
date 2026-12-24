@@ -31,5 +31,6 @@
             <x-products.cart-action :product="$product" :cart-ready="$cartReady" :available="$available" />
         </section>
     </div>
+    <x-products.public-reviews :product="$product" :reviews="$reviews" :distribution="$ratingDistribution" />
 </div>
 @endsection
