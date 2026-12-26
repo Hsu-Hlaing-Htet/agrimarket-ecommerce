@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'enabled' => env('GEMINI_ENABLED', false),
+        'api_key' => env('GEMINI_API_KEY'),
+        // Fixed to a model with a Free Tier; never fall back to a paid model.
+        'model' => 'gemini-3.5-flash-lite',
+    ],
+
 ];

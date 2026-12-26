@@ -24,6 +24,10 @@ Route::get('/contact', [PublicPageController::class, 'contact'])->name('contact'
 Route::post('/contact', [\App\Http\Controllers\ContactMessageController::class, 'store'])
     ->middleware('throttle:5,1')->name('contact.store');
 Route::get('/faq', [PublicPageController::class, 'faq'])->name('faq');
+Route::get('/assistant/status', [\App\Http\Controllers\AiAssistantController::class, 'status'])
+    ->middleware('throttle:20,1')->name('assistant.status');
+Route::post('/assistant/message', [\App\Http\Controllers\AiAssistantController::class, 'message'])
+    ->middleware('throttle:6,1')->name('assistant.message');
 Route::get('/privacy', [PublicPageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PublicPageController::class, 'terms'])->name('terms');
 
