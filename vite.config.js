@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/css/error.css',
                 'resources/js/app.js',
                 'resources/js/admin.js',
+                'resources/css/components/ai-chat.css',
+                'resources/js/features/ai-chat.js',
             ],
             refresh: true,
         }),

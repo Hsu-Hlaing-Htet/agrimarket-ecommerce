@@ -1,14 +1,73 @@
 # AgriMarket
 
-AgriMarket is a Myanmar crop marketplace. Customers buy from individual farmers; each checkout creates one order, one payment, and one delivery. Customers can browse, save favourites, order, and review delivered products. Farmers manage KYC, products, stock, orders, and sales reports. Admins manage marketplace operations. Delivery agents handle assignments and deliveries.
+AgriMarket is a Laravel crop marketplace for customers, farmers, administrators, and delivery agents in Myanmar. Its goal is to help customers discover local harvests and place orders directly with verified farmers, while giving each role the tools needed to manage its part of the transaction. The application is a development project; its current online payment and refund flows are **simulations**, not transactions with a payment provider.
 
-The application uses PHP 8.3+, Laravel 13, MySQL 8.0.16+, Blade, Tailwind CSS 4, Vite 8, vanilla JavaScript, Chart.js, and Laravel notifications with AJAX polling. It does not need WebSockets, maps, or GPS.
+## Contents
 
-## Prerequisites
+- [Features and roles](#features-and-roles)
+- [How the marketplace works](#how-the-marketplace-works)
+- [Technology and architecture](#technology-and-architecture)
+- [Project structure](#project-structure)
+- [System requirements](#system-requirements)
+- [Local installation](#1-get-the-project)
+- [Running the application](#4-start-locally)
+- [Email verification and Gmail SMTP](#email-verification-and-gmail-smtp)
+- [AI Assistant](#optional-ai-assistant-gemini-free-tier)
+- [Local login credentials](#login-credentials)
+- [Production considerations](#production-deployment)
+- [Troubleshooting](#common-problems)
 
-Install Git, PHP 8.3+ with Laravel's required extensions plus `pdo_mysql`, `fileinfo`, `gd`, `exif`, and `mbstring`, Composer 2, MySQL 8.0.16+, and Node.js 20.19+ or 22.12+ with npm. Node.js 22.12+ is recommended. Use the committed `composer.lock` and `package-lock.json`.
+## Features and roles
 
-**Windows 11:** Install the supported versions of Git, PHP, Composer, MySQL, and Node.js. Run the commands in PowerShell or CMD with native Windows PHP; WSL, Git Bash, Docker, and a global `upload_tmp_dir` change are not required. Ensure `php`, `composer`, `node`, and `npm` are available on your terminal PATH.
+| Role | Implemented responsibilities |
+| --- | --- |
+| Customer | Browse and filter products, save favourites, maintain a farmer-grouped cart, check out, follow owned orders, submit eligible product reviews and platform feedback. |
+| Farmer | Register and submit private KYC documents, manage eligible products and stock, process own orders, confirm returned goods where required, and view own dashboard and sales reports. |
+| Admin | Review farmer KYC, manage accounts, categories, products, delivery assignments, eligible cancellations and simulated refunds, contact inquiries, feedback visibility, dashboards, and reports. |
+| Delivery Agent | Manage online availability, respond to assignments, record pickup and delivery stages, collect COD on successful handover, and report delivery failures. |
+
+Public visitors can browse the catalogue, read informational pages and reviews, send contact inquiries, and use the public AI Assistant. Protected actions enforce role and account checks. The interface supports English and Myanmar labels; user-written content is not automatically translated.
+
+## How the marketplace works
+
+1. A customer shops from one farmer per checkout: **one farmer → one checkout → one order → one payment → one delivery**. Products in a cart do not reserve stock. Checkout checks current eligibility, stock, price, delivery fee, and the customer's saved address, then records address and item-price snapshots.
+2. The customer selects Cash on Delivery (COD) or simulated Online Payment. Online Payment is marked paid during checkout without charging a bank or card. COD remains unpaid until successful delivery. A farmer can accept an eligible order, prepare it, and mark it Ready for pickup.
+3. Admin assigns an available delivery agent. The agent accepts, picks up, and delivers the order. A rejected or expired assignment is not a delivery failure. The system keeps one logical delivery per order, with assignment history and up to three recorded failed delivery attempts. Admin can reassign after earlier failures according to custody rules.
+4. Eligible paid cancellations receive a **full simulated refund**. Unpaid COD orders do not receive a refund. After pickup, farmer confirmation of returned goods is required before an eligible cancellation refund. Stock is not automatically restored for damaged or unsellable goods.
+5. A customer may review a purchased product through a completed, delivered order. Customer Feedback is separate from product reviews and appears publicly only when the customer consents and Admin makes it visible.
+
+The floating AI Assistant answers approved public FAQs, retrieves currently visible products and prices from MySQL, and shows an authenticated customer's own order statuses. It uses Gemini only for public FAQ wording; customer messages, orders, addresses, and private documents are **not sent to Gemini**. See [AI Assistant](#optional-ai-assistant-gemini-free-tier) for setup and limits.
+
+## Technology and architecture
+
+| Layer | Current implementation |
+| --- | --- |
+| Application | PHP 8.3+, Laravel 13, Blade, one modular monolithic MVC application |
+| Data | MySQL 8.0.16+ with Eloquent models, migrations, transactions, and role/ownership checks |
+| Frontend | Tailwind CSS 4, scoped CSS, vanilla JavaScript, Vite 8, Chart.js, and Fetch/AJAX updates |
+| Background and mail | Laravel notifications; `sync` queue and log mailer by default; optional database worker and Gmail SMTP |
+| Optional AI | Laravel HTTP Client calling a configured Gemini model, with public FAQ-only API data |
+
+No separate frontend, WebSockets, Redis server, GPS, maps, or real payment gateway is required for the documented local setup. A normal application installation uses one MySQL database; development/demo and production must use **different databases**.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `app/Http/Controllers/`, `app/Http/Middleware/` | HTTP entry points, request handling, and access checks |
+| `app/Models/`, `app/Services/`, `app/Support/` | Eloquent data, marketplace workflows, and shared helpers |
+| `routes/web.php` | Public, authentication, and role-specific routes |
+| `resources/views/`, `resources/css/`, `resources/js/` | Blade pages/components, design styles, and browser behavior |
+| `resources/data/faqs.php`, `lang/` | Approved public FAQ copy and interface translations |
+| `database/migrations/`, `database/seeders/` | Schema changes and local-only synthetic data |
+| `config/services.php`, `.env.example` | Optional service configuration and safe environment template |
+| `storage/app/private/`, `storage/app/public/` | Private KYC files and public product/profile images at runtime |
+
+## System requirements
+
+Install Git, PHP 8.3+ with Laravel's required extensions plus `pdo_mysql`, `bcmath`, `fileinfo`, `gd`, `exif`, and `mbstring`, Composer 2, MySQL 8.0.16+, and Node.js 20.19+ or 22.12+ with npm. Node.js 22.12+ is recommended. Use the committed `composer.lock` and `package-lock.json` for repeatable installations.
+
+**Windows 11:** Install Git, a compatible PHP build with the listed extensions, Composer, MySQL, and Node.js using their Windows installers. Add their command-line tools to PATH, then reopen PowerShell or CMD. Native Windows PHP is supported; WSL, Git Bash, and Docker are not required. The upload-temp fallback below is available if a different local PHP server ignores the project's `serve` integration.
 
 If startup reports a missing PHP extension, identify the PHP configuration used by your terminal, enable that extension there, and reopen the terminal:
 
@@ -16,7 +75,7 @@ If startup reports a missing PHP extension, identify the PHP configuration used 
 php --ini
 ```
 
-**macOS with Homebrew:**
+**macOS with Homebrew:** Install Homebrew first if needed, then install and start the prerequisites:
 
 ```sh
 brew install git php composer node mysql
@@ -26,14 +85,14 @@ brew install git php composer node mysql
 brew services start mysql
 ```
 
-**Linux (Ubuntu 24.04):** Install PHP, Composer, Git, and MySQL. Install a compatible Node.js version separately; the default Ubuntu Node.js package may be too old.
+**Linux (Ubuntu 24.04):** Optional. Install PHP, Composer, Git, and MySQL. Install a compatible Node.js version separately; the default Ubuntu Node.js package may be too old.
 
 ```sh
 sudo apt update
 ```
 
 ```sh
-sudo apt install git php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml composer mysql-server
+sudo apt install git php8.3-cli php8.3-mysql php8.3-mbstring php8.3-bcmath php8.3-gd php8.3-xml composer mysql-server
 ```
 
 ```sh
@@ -112,15 +171,38 @@ CREATE USER 'agrimarket'@'127.0.0.1' IDENTIFIED BY 'CHOOSE_A_STRONG_LOCAL_PASSWO
 GRANT ALL PRIVILEGES ON agrimarket.* TO 'agrimarket'@'127.0.0.1';
 ```
 
-Edit the ignored `.env` file to set `APP_ENV=local`, `APP_URL=http://127.0.0.1:8000`, `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=agrimarket`, `DB_USERNAME=agrimarket`, and the matching `DB_PASSWORD`. Demo seeding temporarily uses the log mailer even when `MAIL_MAILER=smtp`; normal application mail settings are unchanged. Do not commit `.env` or share `APP_KEY`.
+Edit the ignored `.env` file to match your local database. These values are examples; replace the password with the one you created:
+
+```dotenv
+APP_ENV=local
+APP_URL=http://127.0.0.1:8000
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=agrimarket
+DB_USERNAME=agrimarket
+DB_PASSWORD=CHOOSE_A_STRONG_LOCAL_PASSWORD
+MAIL_MAILER=log
+GEMINI_ENABLED=false
+```
+
+Do not commit `.env`, share `APP_KEY`, or put real credentials in `.env.example`. The seeded accounts use a fixed, non-secret local password; it must never be used for real users. Demo seeding temporarily uses the log mailer even if SMTP is configured and restores normal mail settings afterward.
 
 ## 3. Prepare tables and storage
 
-After checking that `.env` points to your **local** database, create the tables and seed local accounts:
+After checking that `.env` points to your **local** database, create the tables and synthetic accounts in one command:
 
 ```sh
 php artisan migrate --seed
 ```
+
+If you want an empty local database without synthetic accounts, use this command instead:
+
+```sh
+php artisan migrate
+```
+
+Never run the demo seeders against a production database.
 
 Create the public storage link for product and profile images. KYC files stay private. On Windows, enable Developer Mode or allow directory junction creation if this command reports a permissions error:
 
@@ -257,6 +339,29 @@ php artisan config:clear
 
 The `smtp.gmail.com` server uses port 587 with STARTTLS. Set `APP_URL` to the URL customers will open; production verification links require a correctly configured HTTPS URL. If delivery fails, check SMTP credentials and mail errors in `storage/logs/laravel.log`, then use **Resend verification email**. Local demo seeding does not require switching mailers.
 
+## Optional AI Assistant (Gemini Free Tier)
+
+The public and Customer chat widget can answer approved FAQs, show current public products, and show an authenticated customer's own order statuses. Product and order facts are read from MySQL by Laravel. Only approved public FAQ text is sent to Gemini; customer messages, order data, addresses, and private documents are not sent. Chat history stays in the browser session and is cleared by New Chat or logout. The assistant uses the fixed `gemini-3.5-flash-lite` model with no paid-model fallback.
+
+1. Open [Google AI Studio API Keys](https://aistudio.google.com/apikey) and sign in. Create or select a project **without billing enabled**, then create an API key. Do not enable paid billing for this project.
+2. Check that `gemini-3.5-flash-lite` is available to your project on the [model page](https://aistudio.google.com/docs/models) and review its current RPM, TPM, and RPD in [AI Studio Rate Limits](https://aistudio.google.com/rate-limit). Free-tier limits can change by project and region. If this model is unavailable to your free project, leave the assistant disabled; it will not switch to a paid model.
+3. Put the key only in the ignored `.env` file. Never add it to a `VITE_` variable, JavaScript, or Git:
+
+```dotenv
+GEMINI_ENABLED=true
+GEMINI_API_KEY=YOUR_FREE_TIER_API_KEY
+```
+
+4. Clear cached Laravel configuration after editing `.env`:
+
+```sh
+php artisan config:clear
+```
+
+The widget reports Offline when the API is not configured, a recent availability check failed, or the local AI limit is reached. AgriMarket caps AI FAQ calls at 10 per visitor and 20 application-wide per 24 hours, plus six chat requests per minute. Google may apply lower [project rate limits](https://aistudio.google.com/docs/rate-limits). If the free quota is exhausted or the API fails, Laravel returns the relevant approved FAQ answer when available; product and owned-order lookups remain Laravel database queries. The current model identifier is fixed in `config/services.php`; there is no paid-model fallback. **The application cannot inspect an AI Studio project's billing status or guarantee that a model is available on its Free Tier. Use a project without billing enabled and confirm model access and limits in AI Studio before enabling the key.**
+
+The Assistant supports English, Myanmar, and a limited set of common Myanglish phrases. It is scoped to AgriMarket information, not general-purpose advice. It does not execute AI-generated SQL, store a server-side chat transcript, or send customer messages and private records to Gemini. New Chat or logout clears the browser-session conversation; unsupported questions show a Contact Support option. Google's [Free Tier pricing terms](https://aistudio.google.com/docs/pricing) state that submitted content may be used to improve its products, which is why this application submits only approved public FAQ text.
+
 ## Login Credentials
 
 After running the local seeder, use any of these active accounts:
@@ -268,7 +373,7 @@ After running the local seeder, use any of these active accounts:
 | Farmer | `thantaungsu2@gmail.com` | `p@ssword` |
 | Delivery Agent | `thantaungsu3@gmail.com` | `p@ssword` |
 
-These credentials are for local development only.
+These credentials are for local development only. Log in through `/login`; Customer and Farmer accounts can use their respective portal routes after the normal account and verification checks. Do not publish these accounts or copy the seeded database into production.
 
 Fresh local seeding creates 20 farmer accounts (16 approved and four pending), plus products and a 360-order workflow with payment, delivery recovery, reviews, and in-app notifications. Re-running seeders preserves existing accounts, orders, uploads, and historical transactions; older local databases may retain the previous larger farmer cohort. Demo seeders never run in production.
 
@@ -308,7 +413,15 @@ php artisan storage:link
 php artisan optimize
 ```
 
-Do not use the development command or seed demo records in production. If an asynchronous database queue is configured, run the same default queue-worker command above under a process supervisor.
+Do not use `php artisan serve` or seed demo records in production. Configure an HTTPS web server to serve `public/`, use a separate production database, and keep private KYC files outside the public disk. If an asynchronous database queue is configured, run the default queue worker above under a process supervisor. Deployment, backup validation, and migration execution require owner approval.
+
+## Security and current limitations
+
+- Keep `.env`, `APP_KEY`, SMTP passwords, Gemini keys, MySQL credentials, private KYC files, and runtime logs out of Git. Public product/profile images use the storage link; KYC documents use private, authorized routes.
+- Online Payment and refunds are simulated. No real payment provider, wallet, settlement, or card refund is implemented. Do not treat collected customer payments as platform revenue.
+- Delivery progress is based on recorded status changes and attempts. The application does not provide live GPS, maps, or real-time WebSocket tracking; in-app updates use AJAX polling.
+- Product prices and available stock may change before checkout. The server rechecks both, along with address and delivery fee, during checkout.
+- Gemini responses are limited to approved public FAQ facts, but generated text still needs human review for important decisions. Myanglish recognition covers common phrases rather than every spelling. If the configured model has no Free Tier access in your project or region, leave the Assistant disabled and use the FAQ and Contact pages.
 
 ## Common problems
 
@@ -317,7 +430,11 @@ Do not use the development command or seed demo records in production. If an asy
 | MySQL connection failed | Start MySQL and check the host, port, database, user, and password in `.env`. |
 | Missing application key | Generate a key locally. Never regenerate an existing production key. |
 | Tables missing | Check the database target before running migrations. Never reset a database containing records you need. |
-| Product images missing | Check the storage link and writable `storage/` directory. |
-| Vite manifest missing | Install npm packages, then build assets or start Vite. |
+| Product/profile images missing | Check the public storage link, image files, and writable `storage/app/public/`. Empty seed photo folders intentionally show an image-unavailable placeholder. |
+| Vite manifest missing or unstyled pages | Run `npm ci` and `npm run dev` in the second terminal, or build production assets with `npm run build`. Check the browser's asset request URL. |
+| PHP upload error 6 / missing temp directory | Use this project's `php artisan serve`, check write access to `storage/framework/uploads-tmp/`, and confirm the browser is using that server rather than Herd or another PHP runtime. Use the platform-specific fallback commands above if needed. |
+| Storage link fails on Windows | Enable Developer Mode or permit directory junction creation, then retry `php artisan storage:link`. |
+| Verification email not received | With `MAIL_MAILER=log`, inspect `storage/logs/laravel.log`. With SMTP, check Gmail App Password, sender address, `APP_URL`, and the mail exception in the log. Verification links expire after 60 minutes. |
+| AI Assistant shows Offline or a quota notice | Check `GEMINI_ENABLED`, the private API key, configured model availability, AI Studio limits, and whether billing is disabled. FAQ fallback still works without Gemini. |
 | Demo seeding refused | Check `APP_ENV=local`; never disable the production guard. |
-| Development port already used | Stop the other Laravel or Vite process before restarting the combined command. |
+| Development port already used | Stop the other Laravel or Vite process, then restart the two terminal commands. |

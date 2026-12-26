@@ -50,6 +50,18 @@
         @case('plus')
             <path d="M12 5v14M5 12h14"/>
             @break
+        @case('chat')
+            <path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.6-.8L4 20l1.3-4.4A8 8 0 1 1 20 11.5Z"/><path d="M8.5 11.5h7"/>
+            @break
+        @case('send')
+            <path d="m3 20 18-8L3 4l2 7 8 1-8 1-2 7Z"/>
+            @break
+        @case('minus')
+            <path d="M5 12h14"/>
+            @break
+        @case('close')
+            <path d="M5 5l14 14M19 5 5 19"/>
+            @break
         @case('chart')
             <path d="M3 3v18h18M7 14l5-6 4 3 5-7"/>
             @break

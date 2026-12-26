@@ -2,6 +2,7 @@
     $deliveryAgentShell = ($portalTheme ?? false)
         && auth()->check()
         && auth()->user()->hasRole(\App\Models\User::ROLE_DELIVERY_AGENT);
+    $showAiChat = request()->routeIs('home') || auth()->user()?->hasRole(\App\Models\User::ROLE_CUSTOMER);
 @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" data-app-shell="{{ $deliveryAgentShell ? 'admin' : ((($portalTheme ?? false) && ! ($profileDesign ?? false)) ? 'portal' : 'customer') }}" data-theme="light" data-theme-scope="{{ ($portalTheme ?? false) ? 'portal' : 'public' }}" data-theme-storage-key="agrimarket-theme" data-theme-light-color="{{ $deliveryAgentShell ? '#F5F6F2' : '#F7F6EF' }}" data-theme-dark-color="{{ $deliveryAgentShell ? '#0D0F10' : '#122B1E' }}">
@@ -14,9 +15,12 @@
     <x-site-favicon />
     <title>{{ implode(' · ', array_map(fn ($part) => __(trim($part)), explode(' · ', $title ?? 'AgriMarket'))) }}</title>
     <x-theme-initializer />
-    @vite($deliveryAgentShell
-        ? ['resources/css/app.css', 'resources/css/admin.css', 'resources/js/app.js']
-        : ['resources/css/app.css', 'resources/js/app.js'])
+    @vite(array_merge(
+        $deliveryAgentShell
+            ? ['resources/css/app.css', 'resources/css/admin.css', 'resources/js/app.js']
+            : ['resources/css/app.css', 'resources/js/app.js'],
+        $showAiChat ? ['resources/css/components/ai-chat.css', 'resources/js/features/ai-chat.js'] : []
+    ))
 </head>
 <body @if($deliveryAgentShell) class="delivery-agent-shell admin-body" @elseif(! ($portalTheme ?? false) || ($profileDesign ?? false)) class="customer-storefront" @endif>
     <x-toast-container />
@@ -112,5 +116,8 @@
         <p class="site-footer__copyright">AgriMarket</p>
     </footer>
     @endunless
+    @if ($showAiChat)
+        <x-ai-chat />
+    @endif
 </body>
 </html>
