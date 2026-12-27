@@ -160,10 +160,18 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         if (Date.now() - lastStatusCheck < 60000) return;
         lastStatusCheck = Date.now();
         try {
-            const response = await fetch(widget.dataset.aiChatStatusUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-            const result = response.ok ? await response.json() : { available: false };
-            setAvailability(result.available === true);
-        } catch { setAvailability(false); }
+            const response = await fetch(widget.dataset.aiChatStatusUrl, {
+                headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store',
+            });
+            if (!response.ok) throw new Error('Availability request failed');
+            const result = await response.json();
+            if (typeof result.available !== 'boolean') throw new Error('Invalid availability response');
+            setAvailability(result.available);
+        } catch {
+            // A failed status request cannot establish that the Gemini service is offline.
+            // Allow a fresh check when the user opens the panel after a short delay.
+            lastStatusCheck = Date.now() - 45000;
+        }
     };
     const appendMessage = (content, role, result = {}) => {
         const entry = document.createElement('div');
