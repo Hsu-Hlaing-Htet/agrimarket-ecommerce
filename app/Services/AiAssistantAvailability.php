@@ -35,6 +35,14 @@ final class AiAssistantAvailability
 
     public function available(Request $request, GeminiAssistant $gemini): bool
     {
-        return ! $this->quotaReached($request) && $gemini->available();
+        return $this->status($request, $gemini)['available'];
+    }
+
+    public function status(Request $request, GeminiAssistant $gemini): array
+    {
+        if (! $gemini->configured()) return ['available' => false, 'reason' => 'not_configured'];
+        if ($this->quotaReached($request)) return ['available' => false, 'reason' => 'local_limit'];
+
+        return $gemini->availability();
     }
 }

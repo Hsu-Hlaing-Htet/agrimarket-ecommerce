@@ -144,8 +144,9 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             status.append(link);
         }
     };
-    const setAvailability = available => {
-        const label = t(available ? 'Online' : 'Offline');
+    const setAvailability = (available, reason = '') => {
+        widget.dataset.aiChatReason = reason;
+        const label = t(available ? 'Online' : reason === 'local_limit' ? 'Limit reached' : 'Offline');
         const dot = widget.querySelector('.ai-chat__status-dot');
         dot.classList.toggle('ai-chat__status-dot--online', available);
         dot.classList.toggle('ai-chat__status-dot--offline', !available);
@@ -153,6 +154,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         launcher.setAttribute('aria-label', `${t('Open AgriMarket Assistant')} — ${label}`);
         if (!busy) {
             if (available) status.textContent = t('Ask an AgriMarket question.');
+            else if (reason === 'local_limit') status.textContent = t('AI usage limit reached. Showing approved FAQ guidance instead.');
             else setUnavailable();
         }
     };
@@ -166,7 +168,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             if (!response.ok) throw new Error('Availability request failed');
             const result = await response.json();
             if (typeof result.available !== 'boolean') throw new Error('Invalid availability response');
-            setAvailability(result.available);
+            setAvailability(result.available, result.reason);
         } catch {
             // A failed status request cannot establish that the Gemini service is offline.
             // Allow a fresh check when the user opens the panel after a short delay.
@@ -315,7 +317,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         welcome.hidden = false;
         followLatest = true;
         updatePrompts('default');
-        setAvailability(widget.querySelector('.ai-chat__status-dot').classList.contains('ai-chat__status-dot--online'));
+        setAvailability(widget.querySelector('.ai-chat__status-dot').classList.contains('ai-chat__status-dot--online'), widget.dataset.aiChatReason);
         promptIndex = 0;
         letterIndex = 0;
         deleting = false;
@@ -393,7 +395,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             appendMessage(String(result.reply || ''), 'assistant', result);
             updatePrompts(result.type === 'faq' ? result.topic : result.type);
             save();
-            if (typeof result.available === 'boolean') setAvailability(result.available);
+            if (typeof result.available === 'boolean') setAvailability(result.available, result.reason);
             status.textContent = result.notice || (result.type === 'fallback'
                 ? t('Ask an AgriMarket question.') : result.source === 'ai'
                 ? t('AI response · verify important details before checkout.')

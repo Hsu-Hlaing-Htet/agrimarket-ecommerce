@@ -1,15 +1,21 @@
 @props(['aiServiceAvailable' => null])
 
 @php
-    $launcherOnline = ($aiServiceAvailable ?? app(\App\Services\AiAssistantAvailability::class)
-        ->available(request(), app(\App\Services\GeminiAssistant::class))) === true;
+    $assistantStatus = app(\App\Services\AiAssistantAvailability::class)
+        ->status(request(), app(\App\Services\GeminiAssistant::class));
+    if ($aiServiceAvailable !== null) {
+        $assistantStatus = ['available' => $aiServiceAvailable === true,
+            'reason' => $aiServiceAvailable === true ? 'ready' : 'provider_unavailable'];
+    }
+    $launcherOnline = $assistantStatus['available'];
+    $launcherLabel = __($launcherOnline ? 'Online' : ($assistantStatus['reason'] === 'local_limit' ? 'Limit reached' : 'Offline'));
     $suggestedPrompts = auth()->user()?->hasRole(\App\Models\User::ROLE_CUSTOMER)
         ? ['How can I check my orders?', 'What products are available?', 'How does delivery work?']
         : ['How do I shop?', 'What products are available?', 'How can I become a farmer?'];
 @endphp
 
-<div class="ai-chat" data-ai-chat data-ai-chat-session="{{ hash_hmac('sha256', session()->getId(), config('app.key')) }}" data-ai-chat-logout-url="{{ route('logout') }}" data-ai-chat-status-url="{{ route('assistant.status', [], false) }}" data-ai-chat-message-url="{{ route('assistant.message', [], false) }}" data-ai-chat-contact-url="{{ route('contact') }}">
-    <button type="button" class="ai-chat__launcher" aria-label="{{ __('Open AgriMarket Assistant') }} — {{ $launcherOnline ? __('Online') : __('Offline') }}" aria-expanded="false" aria-controls="agrimarket-ai-chat-panel" data-ai-chat-open>
+<div class="ai-chat" data-ai-chat data-ai-chat-reason="{{ $assistantStatus['reason'] }}" data-ai-chat-session="{{ hash_hmac('sha256', session()->getId(), config('app.key')) }}" data-ai-chat-logout-url="{{ route('logout') }}" data-ai-chat-status-url="{{ route('assistant.status', [], false) }}" data-ai-chat-message-url="{{ route('assistant.message', [], false) }}" data-ai-chat-contact-url="{{ route('contact') }}">
+    <button type="button" class="ai-chat__launcher" aria-label="{{ __('Open AgriMarket Assistant') }} — {{ $launcherLabel }}" aria-expanded="false" aria-controls="agrimarket-ai-chat-panel" data-ai-chat-open>
         <span class="ai-chat__launcher-avatar" aria-hidden="true">
             <img src="{{ asset('images/brand/logo.png') }}" alt="" width="54" height="28">
         </span>
@@ -17,7 +23,7 @@
             <span class="ai-chat__launcher-label">{{ __('Ask AgriMarket') }}</span>
             <span class="ai-chat__launcher-status">
                 <span class="ai-chat__status-dot {{ $launcherOnline ? 'ai-chat__status-dot--online' : 'ai-chat__status-dot--offline' }}" aria-hidden="true"></span>
-                <span class="ai-chat__status-text">{{ $launcherOnline ? __('Online') : __('Offline') }}</span>
+                <span class="ai-chat__status-text">{{ $launcherLabel }}</span>
             </span>
         </span>
     </button>
@@ -57,7 +63,7 @@
                 <textarea id="agrimarket-ai-chat-message" rows="1" maxlength="500" placeholder="{{ __('Ask a question...') }}" data-ai-chat-input></textarea>
                 <button type="button" aria-label="{{ __('Send message') }}" title="{{ __('Send message') }}" data-ai-chat-send><x-admin.icon name="send" size="19" /></button>
             </div>
-            <p class="ai-chat__status" role="status" aria-live="polite" data-ai-chat-status>{{ __('AI service is unavailable. Contact Support for help.') }} <a href="{{ route('contact') }}">{{ __('Contact Support') }}</a></p>
+            <p class="ai-chat__status" role="status" aria-live="polite" data-ai-chat-status>{{ __($launcherOnline ? 'Ask an AgriMarket question.' : ($assistantStatus['reason'] === 'local_limit' ? 'AI usage limit reached. Showing approved FAQ guidance instead.' : 'AI service is unavailable. Contact Support for help.')) }} @unless ($launcherOnline)<a href="{{ route('contact') }}">{{ __('Contact Support') }}</a>@endunless</p>
         </div>
     </section>
     <template data-ai-chat-image-fallback><x-products.image-unavailable class="ai-chat__product-fallback" /></template>

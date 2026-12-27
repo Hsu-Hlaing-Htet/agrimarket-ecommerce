@@ -16,7 +16,7 @@ final class AiAssistantController extends Controller
 {
     public function status(Request $request, GeminiAssistant $gemini, AiAssistantAvailability $availability): JsonResponse
     {
-        return response()->json(['available' => $availability->available($request, $gemini)])
+        return response()->json($availability->status($request, $gemini))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -68,7 +68,9 @@ final class AiAssistantController extends Controller
                     unset($result['facts']);
                 }
             }
-            $result['available'] = ! $localQuotaReached && $availability->available($request, $gemini);
+            $serviceStatus = $availability->status($request, $gemini);
+            $result['available'] = $serviceStatus['available'];
+            $result['reason'] = $serviceStatus['reason'];
             Cache::put($key, $result, now()->addMinutes(5));
             return response()->json($result)->header('Cache-Control', 'private, no-store');
         } catch (Throwable $exception) {
