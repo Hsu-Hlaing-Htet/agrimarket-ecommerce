@@ -1,13 +1,14 @@
-@props(['aiServiceAvailable' => false])
+@props(['aiServiceAvailable' => null])
 
 @php
-    $launcherOnline = $aiServiceAvailable === true;
+    $launcherOnline = ($aiServiceAvailable ?? app(\App\Services\AiAssistantAvailability::class)
+        ->available(request(), app(\App\Services\GeminiAssistant::class))) === true;
     $suggestedPrompts = auth()->user()?->hasRole(\App\Models\User::ROLE_CUSTOMER)
         ? ['How can I check my orders?', 'What products are available?', 'How does delivery work?']
         : ['How do I shop?', 'What products are available?', 'How can I become a farmer?'];
 @endphp
 
-<div class="ai-chat" data-ai-chat data-ai-chat-session="{{ hash_hmac('sha256', session()->getId(), config('app.key')) }}" data-ai-chat-logout-url="{{ route('logout') }}" data-ai-chat-status-url="{{ route('assistant.status') }}" data-ai-chat-message-url="{{ route('assistant.message') }}" data-ai-chat-contact-url="{{ route('contact') }}">
+<div class="ai-chat" data-ai-chat data-ai-chat-session="{{ hash_hmac('sha256', session()->getId(), config('app.key')) }}" data-ai-chat-logout-url="{{ route('logout') }}" data-ai-chat-status-url="{{ route('assistant.status', [], false) }}" data-ai-chat-message-url="{{ route('assistant.message', [], false) }}" data-ai-chat-contact-url="{{ route('contact') }}">
     <button type="button" class="ai-chat__launcher" aria-label="{{ __('Open AgriMarket Assistant') }} — {{ $launcherOnline ? __('Online') : __('Offline') }}" aria-expanded="false" aria-controls="agrimarket-ai-chat-panel" data-ai-chat-open>
         <span class="ai-chat__launcher-avatar" aria-hidden="true">
             <img src="{{ asset('images/brand/logo.png') }}" alt="" width="54" height="28">
