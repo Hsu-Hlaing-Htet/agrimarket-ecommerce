@@ -145,14 +145,17 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             link.textContent = t('Contact Support');
             status.append(link);
         }
+        status.hidden = false;
     };
     const setAvailability = (available, reason = '') => {
         serviceAvailable = available;
         availabilityReason = reason;
-        if (!busy) {
-            if (available) status.textContent = t('Ask an AgriMarket question.');
-            else if (reason === 'local_limit') status.textContent = t('AI usage limit reached. Showing approved FAQ guidance instead.');
-            else setUnavailable();
+        if (!busy && !lastFailed) {
+            if (available) status.hidden = true;
+            else if (reason === 'local_limit') {
+                status.textContent = t('AI usage limit reached. Showing approved FAQ guidance instead.');
+                status.hidden = false;
+            } else setUnavailable();
         }
     };
     const checkAvailability = async () => {
@@ -315,7 +318,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         followLatest = true;
         updatePrompts('default');
         if (serviceAvailable !== null) setAvailability(serviceAvailable, availabilityReason);
-        else status.textContent = t('Ask an AgriMarket question.');
+        else status.hidden = true;
         promptIndex = 0;
         letterIndex = 0;
         deleting = false;
@@ -366,7 +369,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         input.value = '';
         resizeInput();
         stopTypewriter();
-        status.textContent = t('Waiting for a reply');
+        status.hidden = true;
         scrollToEnd(true);
         const aborter = new AbortController();
         const timeout = window.setTimeout(() => aborter.abort(), 18000);
@@ -394,10 +397,8 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             updatePrompts(result.type === 'faq' ? result.topic : result.type);
             save();
             if (typeof result.available === 'boolean') setAvailability(result.available, result.reason);
-            status.textContent = result.notice || (result.type === 'fallback'
-                ? t('Ask an AgriMarket question.') : result.source === 'ai'
-                ? t('AI response · verify important details before checkout.')
-                : t('Based on current AgriMarket records.'));
+            status.textContent = result.notice || '';
+            status.hidden = !result.notice;
         } catch {
             const retry = document.createElement('button');
             retry.type = 'button';
@@ -408,6 +409,7 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             userEntry.append(retry);
             lastFailed = { value, requestId, userEntry };
             status.textContent = failureMessage;
+            status.hidden = false;
             if (contactUrl) {
                 const link = document.createElement('a');
                 link.href = contactUrl;

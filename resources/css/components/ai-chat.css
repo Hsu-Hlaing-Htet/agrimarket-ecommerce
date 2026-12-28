@@ -68,7 +68,7 @@
 .ai-chat__composer textarea::placeholder { color: var(--text-muted); opacity: 1; }
 .ai-chat__composer button { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border: 0; border-radius: 8px; background: var(--action); color: var(--on-action); cursor: pointer; transition: transform 160ms ease, background-color 160ms ease; }
 .ai-chat__composer button:hover { background: var(--action-hover); transform: translateY(-1px); }
-.ai-chat__status { min-height: 14px; margin: 0; color: var(--text-muted); font-size: 10px; line-height: 1.4; }
+.ai-chat__status { margin: 0; color: var(--text-muted); font-size: 10px; line-height: 1.4; }
 .ai-chat :is(button, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ai-chat .ai-chat__launcher:focus-visible { outline-color: var(--text-muted); }
 .ai-chat[data-ai-chat-focus-mode='pointer'] .ai-chat__launcher:focus { outline: none; }
