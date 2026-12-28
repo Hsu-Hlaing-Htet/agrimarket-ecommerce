@@ -17,11 +17,13 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const defaultPlaceholder = input.placeholder;
     const storageKey = `agrimarket-ai-chat:v2:${widget.dataset.aiChatSession}`;
-    const contactUrl = status.querySelector('a')?.href;
+    const contactUrl = widget.dataset.aiChatContactUrl;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const fallbackTemplate = widget.querySelector('[data-ai-chat-image-fallback]');
     let busy = false;
     let lastStatusCheck = 0;
+    let serviceAvailable = null;
+    let availabilityReason = '';
     const saved = (() => {
         try {
             const value = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
@@ -145,13 +147,8 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         }
     };
     const setAvailability = (available, reason = '') => {
-        widget.dataset.aiChatReason = reason;
-        const label = t(available ? 'Online' : reason === 'local_limit' ? 'Limit reached' : 'Offline');
-        const dot = widget.querySelector('.ai-chat__status-dot');
-        dot.classList.toggle('ai-chat__status-dot--online', available);
-        dot.classList.toggle('ai-chat__status-dot--offline', !available);
-        widget.querySelector('.ai-chat__status-text').textContent = label;
-        launcher.setAttribute('aria-label', `${t('Open AgriMarket Assistant')} — ${label}`);
+        serviceAvailable = available;
+        availabilityReason = reason;
         if (!busy) {
             if (available) status.textContent = t('Ask an AgriMarket question.');
             else if (reason === 'local_limit') status.textContent = t('AI usage limit reached. Showing approved FAQ guidance instead.');
@@ -317,7 +314,8 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         welcome.hidden = false;
         followLatest = true;
         updatePrompts('default');
-        setAvailability(widget.querySelector('.ai-chat__status-dot').classList.contains('ai-chat__status-dot--online'), widget.dataset.aiChatReason);
+        if (serviceAvailable !== null) setAvailability(serviceAvailable, availabilityReason);
+        else status.textContent = t('Ask an AgriMarket question.');
         promptIndex = 0;
         letterIndex = 0;
         deleting = false;
