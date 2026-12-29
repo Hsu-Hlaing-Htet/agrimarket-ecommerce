@@ -49,7 +49,6 @@
                 <textarea id="agrimarket-ai-chat-message" rows="1" maxlength="500" placeholder="{{ __('Ask a question...') }}" data-ai-chat-input></textarea>
                 <button type="button" aria-label="{{ __('Send message') }}" title="{{ __('Send message') }}" data-ai-chat-send><x-admin.icon name="send" size="19" /></button>
             </div>
-            <p class="ai-chat__status" role="status" aria-live="polite" data-ai-chat-status hidden></p>
         </div>
     </section>
     <template data-ai-chat-image-fallback><x-products.image-unavailable class="ai-chat__product-fallback" /></template>
