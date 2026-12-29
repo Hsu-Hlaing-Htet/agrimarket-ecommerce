@@ -7,7 +7,6 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
     const send = widget.querySelector('[data-ai-chat-send]');
     const messages = widget.querySelector('[data-ai-chat-messages]');
     const welcome = widget.querySelector('[data-ai-chat-welcome]');
-    const status = widget.querySelector('[data-ai-chat-status]');
     const body = widget.querySelector('[data-ai-chat-body]');
     const loading = widget.querySelector('[data-ai-chat-loading]');
     const prompts = [...widget.querySelectorAll('[data-ai-chat-prompt]')];
@@ -22,8 +21,6 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
     const fallbackTemplate = widget.querySelector('[data-ai-chat-image-fallback]');
     let busy = false;
     let lastStatusCheck = 0;
-    let serviceAvailable = null;
-    let availabilityReason = '';
     const saved = (() => {
         try {
             const value = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
@@ -137,26 +134,8 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         try { sessionStorage.setItem(storageKey, JSON.stringify({ messages: history.slice(-12), draft: input.value.slice(0, 500), context: promptContext })); }
         catch { /* Chat remains usable when browser storage is disabled. */ }
     };
-    const setUnavailable = () => {
-        status.replaceChildren(document.createTextNode(`${t('AI service is unavailable. Contact Support for help.')} `));
-        if (contactUrl) {
-            const link = document.createElement('a');
-            link.href = contactUrl;
-            link.textContent = t('Contact Support');
-            status.append(link);
-        }
-        status.hidden = false;
-    };
     const setAvailability = (available, reason = '') => {
-        serviceAvailable = available;
-        availabilityReason = reason;
-        if (!busy && !lastFailed) {
-            if (available) status.hidden = true;
-            else if (reason === 'local_limit') {
-                status.textContent = t('AI usage limit reached. Showing approved FAQ guidance instead.');
-                status.hidden = false;
-            } else setUnavailable();
-        }
+        widget.dataset.aiChatAvailability = available ? 'ready' : (reason || 'unavailable');
     };
     const checkAvailability = async () => {
         if (Date.now() - lastStatusCheck < 60000) return;
@@ -317,8 +296,6 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         welcome.hidden = false;
         followLatest = true;
         updatePrompts('default');
-        if (serviceAvailable !== null) setAvailability(serviceAvailable, availabilityReason);
-        else status.hidden = true;
         promptIndex = 0;
         letterIndex = 0;
         deleting = false;
@@ -364,12 +341,12 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
         send.disabled = true;
         widget.querySelector('[data-ai-chat-reset]').disabled = true;
         const userEntry = existingEntry || appendMessage(value, 'user');
+        if (existingEntry && lastFailed?.userEntry === existingEntry) lastFailed.errorEntry?.remove();
         userEntry.querySelector('[data-ai-chat-retry]')?.remove();
         loading.hidden = false;
         input.value = '';
         resizeInput();
         stopTypewriter();
-        status.hidden = true;
         scrollToEnd(true);
         const aborter = new AbortController();
         const timeout = window.setTimeout(() => aborter.abort(), 18000);
@@ -393,12 +370,17 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
                 { role: 'assistant', content: String(result.reply || '').slice(0, 1500) });
             while (history.length > 12) history.shift();
             lastFailed = null;
-            appendMessage(String(result.reply || ''), 'assistant', result);
+            const answerEntry = appendMessage(String(result.reply || ''), 'assistant', result);
+            if (result.notice) {
+                const note = document.createElement('p');
+                note.className = 'ai-chat__message-note';
+                note.textContent = String(result.notice);
+                answerEntry.append(note);
+                scrollToEnd();
+            }
             updatePrompts(result.type === 'faq' ? result.topic : result.type);
             save();
             if (typeof result.available === 'boolean') setAvailability(result.available, result.reason);
-            status.textContent = result.notice || '';
-            status.hidden = !result.notice;
         } catch {
             const retry = document.createElement('button');
             retry.type = 'button';
@@ -407,15 +389,10 @@ document.querySelectorAll('[data-ai-chat]').forEach(widget => {
             retry.textContent = t('Retry');
             retry.addEventListener('click', () => sendMessage(value, requestId, userEntry));
             userEntry.append(retry);
-            lastFailed = { value, requestId, userEntry };
-            status.textContent = failureMessage;
-            status.hidden = false;
-            if (contactUrl) {
-                const link = document.createElement('a');
-                link.href = contactUrl;
-                link.textContent = t('Contact Support');
-                status.append(document.createTextNode(' '), link);
-            }
+            const errorEntry = appendMessage(failureMessage, 'assistant', {
+                links: contactUrl ? [{ label: t('Contact Support'), url: contactUrl }] : [],
+            });
+            lastFailed = { value, requestId, userEntry, errorEntry };
             checkAvailability();
         } finally {
             window.clearTimeout(timeout);
